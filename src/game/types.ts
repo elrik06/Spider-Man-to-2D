@@ -1,0 +1,380 @@
+export type GamePhase =
+  | 'TITLE'
+  | 'INTRO'
+  | 'LEVEL_SELECT'
+  | 'PLAYING'
+  | 'PAUSED'
+  | 'LEVEL_COMPLETE'
+  | 'BIOME_TRANSITION'
+  | 'BIOME_TRANSITION_2'
+  | 'BIOME_TRANSITION_3'
+  | 'GAME_OVER'
+  | 'VICTORY_ENDING';
+
+export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert';
+
+export type SuitId =
+  | 'classic'
+  | 'noir'
+  | 'iron'
+  | 'symbiote'
+  | 'volt'
+  | 'cosmic'
+  | 'phoenix'
+  | 'cryo'
+  | 'pharaoh'
+  | 'omega';
+
+export type MountId = 'none' | 'moto' | 'jet';
+
+export type PlatformKind =
+  | 'roof'
+  | 'steel'
+  | 'moving'
+  | 'crumble'
+  | 'ruin'
+  | 'moss'
+  | 'snowroof'
+  | 'ice'
+  | 'sandstone'
+  | 'dune';
+
+export interface Platform {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: PlatformKind;
+  /** Moving platform parameters */
+  moveAxis?: 'x' | 'y';
+  moveRange?: number;
+  moveSpeed?: number;
+  movePhase?: number;
+  baseX: number;
+  baseY: number;
+  vx?: number;
+  vy?: number;
+  /** Crumble state */
+  crumbleTimer?: number;
+  broken?: boolean;
+  respawnTimer?: number;
+  /** Visual decoration hint */
+  decor?:
+    | 'watertower'
+    | 'antenna'
+    | 'billboard'
+    | 'crane'
+    | 'vines'
+    | 'lantern'
+    | 'mushrooms'
+    | 'pine'
+    | 'snowman'
+    | 'lampost'
+    | 'cactus'
+    | 'obelisk'
+    | 'banner'
+    | 'none';
+}
+
+export interface SwingAnchor {
+  id: string;
+  x: number;
+  y: number;
+  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner';
+}
+
+export interface Hazard {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes';
+  pulseOffset?: number;
+}
+
+export interface Pickup {
+  id: string;
+  x: number;
+  y: number;
+  kind: 'token' | 'health' | 'web';
+  collected: boolean;
+  bobOffset: number;
+}
+
+export interface Checkpoint {
+  id: string;
+  x: number;
+  y: number;
+  activated: boolean;
+}
+
+export type EnemyKind = 'drone' | 'thug' | 'turret' | 'stalker';
+
+export interface Enemy {
+  id: string;
+  kind: EnemyKind;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  vy: number;
+  hp: number;
+  maxHp: number;
+  patrolMinX: number;
+  patrolMaxX: number;
+  baseY: number;
+  facing: 1 | -1;
+  state: 'patrol' | 'alert' | 'windup' | 'attack' | 'stunned';
+  stateTimer: number;
+  webbedTimer: number;
+  attackCooldown: number;
+  flashTimer: number;
+  alive: boolean;
+  animTime: number;
+}
+
+export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion';
+
+export interface Boss {
+  kind: BossKind;
+  name: string;
+  subtitle: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  vy: number;
+  hp: number;
+  maxHp: number;
+  phase: 1 | 2 | 3;
+  facing: 1 | -1;
+  state: 'idle' | 'hover' | 'telegraph' | 'swoop' | 'bombard' | 'leap' | 'slam' | 'barrage' | 'stunned';
+  stateTimer: number;
+  attackIndex: number;
+  flashTimer: number;
+  invulnTimer: number;
+  arenaLeft: number;
+  arenaRight: number;
+  arenaFloor: number;
+  animTime: number;
+  targetX: number;
+  targetY: number;
+  defeated: boolean;
+}
+
+export interface Projectile {
+  id: number;
+  owner: 'player' | 'enemy' | 'boss';
+  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  damage: number;
+  life: number;
+  gravity: number;
+  exploded?: boolean;
+}
+
+export interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+  life: number;
+  maxLife: number;
+  gravity: number;
+  kind?: 'spark' | 'smoke' | 'web' | 'leaf' | 'ring' | 'afterimage';
+}
+
+export interface FloatingText {
+  x: number;
+  y: number;
+  vy: number;
+  text: string;
+  color: string;
+  size: number;
+  life: number;
+  maxLife: number;
+}
+
+export interface ExitPortal {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  active: boolean;
+}
+
+export interface LevelDef {
+  id: number; // 1..40
+  world: 1 | 2 | 3 | 4;
+  biome: BiomeId;
+  name: string;
+  subtitle: string;
+  isBoss: boolean;
+  bossKind?: BossKind;
+  width: number;
+  height: number;
+  killY: number;
+  spawnX: number;
+  spawnY: number;
+  platforms: Platform[];
+  anchors: SwingAnchor[];
+  hazards: Hazard[];
+  pickups: Pickup[];
+  checkpoints: Checkpoint[];
+  enemies: Enemy[];
+  exit: ExitPortal;
+  parTime: number;
+  totalTokens: number;
+  bossSpawn?: { x: number; y: number; arenaLeft: number; arenaRight: number; arenaFloor: number };
+}
+
+export interface PlayerState {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  hp: number;
+  maxHp: number;
+  webEnergy: number;
+  maxWebEnergy: number;
+  grounded: boolean;
+  onWall: -1 | 0 | 1;
+  coyoteTimer: number;
+  jumpBuffer: number;
+  jumpsRemaining: number;
+  dashTimer: number;
+  dashCooldown: number;
+  invulnTimer: number;
+  attackTimer: number;
+  attackCooldown: number;
+  comboStep: number;
+  shootCooldown: number;
+  swingAnchor: SwingAnchor | null;
+  swingLength: number;
+  swingCooldown: number;
+  wallJumpLock: number;
+  spiderSenseTimer: number;
+  animTime: number;
+  flashTimer: number;
+  dead: boolean;
+  respawnX: number;
+  respawnY: number;
+  squashX: number;
+  squashY: number;
+  suitId: SuitId;
+  mountId: MountId;
+  killsTowardHeal: number;
+}
+
+export interface LevelRecord {
+  completed: boolean;
+  stars: number; // 0..3
+  bestScore: number;
+  bestTime: number;
+  tokensFound: number;
+  totalTokens: number;
+}
+
+export interface SaveData {
+  unlockedLevel: number; // 1..40
+  unlockAll: boolean;
+  records: Record<number, LevelRecord>;
+  totalScore: number;
+  pointsBalance: number;
+  unlockedSuits: SuitId[];
+  equippedSuit: SuitId;
+  unlockedMounts: MountId[];
+  equippedMount: MountId;
+  muted: boolean;
+  campaignCompleted: boolean;
+}
+
+export type ControllerFamily = 'none' | 'xbox' | 'playstation' | 'nintendo' | 'generic';
+
+export interface GamepadStatus {
+  connected: boolean;
+  id: string;
+  family: ControllerFamily;
+  name: string;
+  pressedButtons: number[];
+  leftStick: { x: number; y: number };
+}
+
+export interface InputSnapshot {
+  moveX: number; // -1..1
+  moveY: number; // -1..1
+  jumpHeld: boolean;
+  jumpPressed: boolean;
+  swingHeld: boolean;
+  swingPressed: boolean;
+  shootPressed: boolean;
+  shootHeld: boolean;
+  meleePressed: boolean;
+  dashPressed: boolean;
+  pausePressed: boolean;
+  confirmPressed: boolean;
+  backPressed: boolean;
+  navX: -1 | 0 | 1;
+  navY: -1 | 0 | 1;
+}
+
+export interface HudSnapshot {
+  levelId: number;
+  levelName: string;
+  world: 1 | 2 | 3 | 4;
+  biome: BiomeId;
+  hp: number;
+  maxHp: number;
+  webEnergy: number;
+  maxWebEnergy: number;
+  score: number;
+  combo: number;
+  tokensCollected: number;
+  totalTokens: number;
+  elapsed: number;
+  isBoss: boolean;
+  bossName?: string;
+  bossSubtitle?: string;
+  bossHp?: number;
+  bossMaxHp?: number;
+  bossPhase?: number;
+  canSwing: boolean;
+  spiderSense: boolean;
+  checkpointNotice: number;
+  gamepadConnected: boolean;
+  controllerFamily: ControllerFamily;
+  suitId: SuitId;
+  suitName: string;
+  mountId: MountId;
+  mountName: string;
+}
+
+export interface LevelSummary {
+  levelId: number;
+  levelName: string;
+  world: 1 | 2 | 3 | 4;
+  biome: BiomeId;
+  score: number;
+  time: number;
+  parTime: number;
+  tokensFound: number;
+  totalTokens: number;
+  stars: number;
+  damageTaken: number;
+  isBoss: boolean;
+  isFinalBoss: boolean;
+}

@@ -14,11 +14,17 @@ import type {
   SwingAnchor,
 } from './types';
 
-export const CITY_BG_URL = '/src/assets/images/biome_city_sunset_1797948196603.jpg';
-export const JUNGLE_BG_URL = '/src/assets/images/biome_jungle_night_1797948196461.jpg';
-export const SNOW_BG_URL = '/src/assets/images/biome_snow_city_1797949314281.jpg';
-export const DESERT_BG_URL = '/src/assets/images/biome_desert_dunes_1797951520180.jpg';
-export const TITLE_ART_URL = '/src/assets/images/title_spider_city_1797948195621.jpg';
+import cityBgImg from '../assets/images/biome_city_sunset_1797948196603.jpg';
+import desertBgImg from '../assets/images/biome_desert_dunes_1797951520180.jpg';
+import jungleBgImg from '../assets/images/biome_jungle_night_1797948196461.jpg';
+import snowBgImg from '../assets/images/biome_snow_city_1797949314281.jpg';
+import titleArtImg from '../assets/images/title_spider_city_1797948195621.jpg';
+
+export const CITY_BG_URL = cityBgImg;
+export const JUNGLE_BG_URL = jungleBgImg;
+export const SNOW_BG_URL = snowBgImg;
+export const DESERT_BG_URL = desertBgImg;
+export const TITLE_ART_URL = titleArtImg;
 
 interface AmbientMote {
   x: number;

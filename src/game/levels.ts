@@ -16,7 +16,7 @@ interface LevelMeta {
   name: string;
   subtitle: string;
   isBoss?: boolean;
-  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion';
+  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus';
   segments: number;
   gapScale: number;
   verticality: number;
@@ -591,7 +591,7 @@ export const LEVEL_METADATA: LevelMeta[] = [
   {
     id: 40,
     name: 'La Citadelle du Scorpion',
-    subtitle: 'Boss Final · Monde 4 · Le Désert',
+    subtitle: 'Boss du Monde 4 · Le Désert',
     isBoss: true,
     bossKind: 'scorpion',
     segments: 1,
@@ -603,6 +603,581 @@ export const LEVEL_METADATA: LevelMeta[] = [
     hazardRatio: 0,
     swingHeavy: true,
     parTime: 130,
+  },
+
+  // MONDE 5 : LE JURASSIQUE (Niveaux 41 à 50)
+  {
+    id: 41,
+    name: 'La Vallée des Fougères',
+    subtitle: 'Un monde perdu s’éveille sous les volcans',
+    segments: 11,
+    gapScale: 1.0,
+    verticality: 0.72,
+    enemyDensity: 1.02,
+    movingRatio: 0.2,
+    crumbleRatio: 0.16,
+    hazardRatio: 0.3,
+    swingHeavy: true,
+    parTime: 84,
+  },
+  {
+    id: 42,
+    name: 'Les Ossements Géants',
+    subtitle: 'Bondis sur les fossiles au-dessus de la brume',
+    segments: 11,
+    gapScale: 1.08,
+    verticality: 0.82,
+    enemyDensity: 1.06,
+    movingRatio: 0.24,
+    crumbleRatio: 0.2,
+    hazardRatio: 0.34,
+    swingHeavy: true,
+    parTime: 88,
+  },
+  {
+    id: 43,
+    name: 'La Rivière de Lave',
+    subtitle: 'Prends de la hauteur sur les branches anciennes',
+    segments: 12,
+    gapScale: 1.1,
+    verticality: 0.84,
+    enemyDensity: 1.1,
+    movingRatio: 0.26,
+    crumbleRatio: 0.22,
+    hazardRatio: 0.4,
+    swingHeavy: true,
+    parTime: 94,
+  },
+  {
+    id: 44,
+    name: 'Le Marais des Brontosaures',
+    subtitle: 'Passerelles instables et embuscades féroces',
+    segments: 12,
+    gapScale: 1.12,
+    verticality: 0.8,
+    enemyDensity: 1.12,
+    movingRatio: 0.28,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.38,
+    swingHeavy: true,
+    parTime: 98,
+  },
+  {
+    id: 45,
+    name: 'Les Falaises Volcaniques',
+    subtitle: 'Ascension au cœur des cendres brûlantes',
+    segments: 12,
+    gapScale: 1.14,
+    verticality: 0.96,
+    enemyDensity: 1.14,
+    movingRatio: 0.28,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.4,
+    swingHeavy: false,
+    parTime: 102,
+  },
+  {
+    id: 46,
+    name: 'La Jungle des Prédateurs',
+    subtitle: 'Rôdeurs rapides et tourelles cachées',
+    segments: 13,
+    gapScale: 1.16,
+    verticality: 0.88,
+    enemyDensity: 1.18,
+    movingRatio: 0.3,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 106,
+  },
+  {
+    id: 47,
+    name: 'Le Nid des Œufs Dorés',
+    subtitle: 'Évite les coulées de magma incandescentes',
+    segments: 13,
+    gapScale: 1.15,
+    verticality: 0.92,
+    enemyDensity: 1.2,
+    movingRatio: 0.3,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 110,
+  },
+  {
+    id: 48,
+    name: 'Le Cratère Fumant',
+    subtitle: 'Voltige extrême au-dessus de la faille',
+    segments: 13,
+    gapScale: 1.2,
+    verticality: 0.94,
+    enemyDensity: 1.22,
+    movingRatio: 0.32,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 114,
+  },
+  {
+    id: 49,
+    name: 'Les Portes de la Préhistoire',
+    subtitle: 'Dernier sprint avant le Roi T-Rex',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.98,
+    enemyDensity: 1.25,
+    movingRatio: 0.34,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 120,
+  },
+  {
+    id: 50,
+    name: 'La Vallée du T-Rex',
+    subtitle: 'Boss du Monde 5 · Le Jurassique',
+    isBoss: true,
+    bossKind: 'trex',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 140,
+  },
+
+  // MONDE 6 : LA CITÉ AQUATIQUE (Niveaux 51 à 60)
+  {
+    id: 51,
+    name: 'La Plongée Turquoise',
+    subtitle: 'Une métropole engloutie brille sous les vagues',
+    segments: 11,
+    gapScale: 1.02,
+    verticality: 0.74,
+    enemyDensity: 1.05,
+    movingRatio: 0.22,
+    crumbleRatio: 0.16,
+    hazardRatio: 0.3,
+    swingHeavy: true,
+    parTime: 88,
+  },
+  {
+    id: 52,
+    name: 'Les Récifs Coralliens',
+    subtitle: 'Balance-toi entre les bouées sous-marines',
+    segments: 12,
+    gapScale: 1.08,
+    verticality: 0.8,
+    enemyDensity: 1.08,
+    movingRatio: 0.25,
+    crumbleRatio: 0.18,
+    hazardRatio: 0.34,
+    swingHeavy: true,
+    parTime: 92,
+  },
+  {
+    id: 53,
+    name: 'La Forêt de Kelp',
+    subtitle: 'Évite les méduses électriques dans les courants',
+    segments: 12,
+    gapScale: 1.1,
+    verticality: 0.84,
+    enemyDensity: 1.12,
+    movingRatio: 0.26,
+    crumbleRatio: 0.2,
+    hazardRatio: 0.4,
+    swingHeavy: true,
+    parTime: 96,
+  },
+  {
+    id: 54,
+    name: 'Les Arches d’Atlantide',
+    subtitle: 'Passerelles de corail et embuscades abyssales',
+    segments: 12,
+    gapScale: 1.12,
+    verticality: 0.82,
+    enemyDensity: 1.14,
+    movingRatio: 0.28,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.38,
+    swingHeavy: true,
+    parTime: 100,
+  },
+  {
+    id: 55,
+    name: 'La Fosse aux Bulles',
+    subtitle: 'Ascension vertigineuse vers la surface dorée',
+    segments: 13,
+    gapScale: 1.14,
+    verticality: 0.96,
+    enemyDensity: 1.16,
+    movingRatio: 0.28,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.4,
+    swingHeavy: false,
+    parTime: 104,
+  },
+  {
+    id: 56,
+    name: 'L’Épave du Métro',
+    subtitle: 'Drones aquatiques et rôdeurs des profondeurs',
+    segments: 13,
+    gapScale: 1.18,
+    verticality: 0.88,
+    enemyDensity: 1.18,
+    movingRatio: 0.3,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 108,
+  },
+  {
+    id: 57,
+    name: 'Les Jardins d’Anémones',
+    subtitle: 'Fraye-toi un chemin entre les tentacules',
+    segments: 13,
+    gapScale: 1.16,
+    verticality: 0.92,
+    enemyDensity: 1.22,
+    movingRatio: 0.3,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 112,
+  },
+  {
+    id: 58,
+    name: 'Le Courant du Léviathan',
+    subtitle: 'Voltige effrénée au-dessus du grand bleu',
+    segments: 14,
+    gapScale: 1.2,
+    verticality: 0.94,
+    enemyDensity: 1.24,
+    movingRatio: 0.32,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 116,
+  },
+  {
+    id: 59,
+    name: 'Les Portes des Abysses',
+    subtitle: 'Dernier sprint avant le Requin Venom',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.98,
+    enemyDensity: 1.28,
+    movingRatio: 0.34,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 124,
+  },
+  {
+    id: 60,
+    name: 'Les Abysses du Requin Venom',
+    subtitle: 'Boss du Monde 6 · Aquatique',
+    isBoss: true,
+    bossKind: 'venomshark',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 150,
+  },
+
+  // MONDE 7 : LE MONDE DU VOLCAN (Niveaux 61 à 70)
+  {
+    id: 61,
+    name: 'Les Flancs de Basalte',
+    subtitle: 'La lave rugit sous les falaises d’obsidienne',
+    segments: 12,
+    gapScale: 1.04,
+    verticality: 0.78,
+    enemyDensity: 1.08,
+    movingRatio: 0.24,
+    crumbleRatio: 0.18,
+    hazardRatio: 0.34,
+    swingHeavy: true,
+    parTime: 92,
+  },
+  {
+    id: 62,
+    name: 'Les Chaînes du Magma',
+    subtitle: 'Balance-toi au-dessus des rivières incandescentes',
+    segments: 12,
+    gapScale: 1.1,
+    verticality: 0.84,
+    enemyDensity: 1.12,
+    movingRatio: 0.26,
+    crumbleRatio: 0.2,
+    hazardRatio: 0.38,
+    swingHeavy: true,
+    parTime: 96,
+  },
+  {
+    id: 63,
+    name: 'Le Pont de Cendres',
+    subtitle: 'Passerelles brûlantes et braises tourbillonnantes',
+    segments: 13,
+    gapScale: 1.12,
+    verticality: 0.86,
+    enemyDensity: 1.15,
+    movingRatio: 0.28,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 100,
+  },
+  {
+    id: 64,
+    name: 'Les Geysers de Feu',
+    subtitle: 'Esquive les jets de lave et les drones ardents',
+    segments: 13,
+    gapScale: 1.14,
+    verticality: 0.88,
+    enemyDensity: 1.18,
+    movingRatio: 0.3,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.44,
+    swingHeavy: true,
+    parTime: 104,
+  },
+  {
+    id: 65,
+    name: 'La Cheminée d’Obsidienne',
+    subtitle: 'Ascension verticale vers la caldeira',
+    segments: 13,
+    gapScale: 1.15,
+    verticality: 0.98,
+    enemyDensity: 1.2,
+    movingRatio: 0.3,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: false,
+    parTime: 108,
+  },
+  {
+    id: 66,
+    name: 'La Forge du Cratère',
+    subtitle: 'Rôdeurs volcaniques et tourelles de basalte',
+    segments: 14,
+    gapScale: 1.18,
+    verticality: 0.9,
+    enemyDensity: 1.22,
+    movingRatio: 0.32,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 112,
+  },
+  {
+    id: 67,
+    name: 'Les Colonnes de Soufre',
+    subtitle: 'Précision extrême entre les flèches de lave',
+    segments: 14,
+    gapScale: 1.18,
+    verticality: 0.94,
+    enemyDensity: 1.24,
+    movingRatio: 0.32,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 116,
+  },
+  {
+    id: 68,
+    name: 'La Tempête de Braises',
+    subtitle: 'Enfourche ton Dragon Araignée à travers les flammes',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.94,
+    enemyDensity: 1.26,
+    movingRatio: 0.34,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 120,
+  },
+  {
+    id: 69,
+    name: 'L’Antre de la Caldeira',
+    subtitle: 'Dernier sprint avant le Dragon de Lave',
+    segments: 15,
+    gapScale: 1.24,
+    verticality: 0.98,
+    enemyDensity: 1.3,
+    movingRatio: 0.34,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 128,
+  },
+  {
+    id: 70,
+    name: 'Le Trône du Dragon',
+    subtitle: 'Boss du Monde 7 · Le Volcan',
+    isBoss: true,
+    bossKind: 'dragon',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 155,
+  },
+  // MONDE 8 : LE ROYAUME DES NUAGES (Niveaux 71 à 80)
+  {
+    id: 71,
+    name: 'L’Escalier des Nuages',
+    subtitle: 'Première ascension vers l’Olympe doré',
+    segments: 13,
+    gapScale: 1.15,
+    verticality: 0.9,
+    enemyDensity: 1.16,
+    movingRatio: 0.3,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.38,
+    swingHeavy: true,
+    parTime: 108,
+  },
+  {
+    id: 72,
+    name: 'Les Jardins de Marbre',
+    subtitle: 'Colonnes antiques suspendues dans le ciel',
+    segments: 13,
+    gapScale: 1.16,
+    verticality: 0.92,
+    enemyDensity: 1.18,
+    movingRatio: 0.3,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.4,
+    swingHeavy: true,
+    parTime: 110,
+  },
+  {
+    id: 73,
+    name: 'Le Pont des Éclairs',
+    subtitle: 'Balance-toi entre les anneaux de tonnerre',
+    segments: 14,
+    gapScale: 1.2,
+    verticality: 0.94,
+    enemyDensity: 1.2,
+    movingRatio: 0.32,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 114,
+  },
+  {
+    id: 74,
+    name: 'La Galerie des Vents',
+    subtitle: 'Plateformes mouvantes au-dessus des cumulonimbus',
+    segments: 14,
+    gapScale: 1.2,
+    verticality: 0.96,
+    enemyDensity: 1.22,
+    movingRatio: 0.36,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 116,
+  },
+  {
+    id: 75,
+    name: 'Le Sanctuaire de la Foudre',
+    subtitle: 'Arcs électriques et gardiens célestes',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.96,
+    enemyDensity: 1.24,
+    movingRatio: 0.34,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 118,
+  },
+  {
+    id: 76,
+    name: 'Les Arches Célestes',
+    subtitle: 'Voltige haute altitude sur les nuages dorés',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.98,
+    enemyDensity: 1.26,
+    movingRatio: 0.34,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 120,
+  },
+  {
+    id: 77,
+    name: 'Le Parvis des Tempêtes',
+    subtitle: 'Tourelles et éclairs enchaînés',
+    segments: 15,
+    gapScale: 1.24,
+    verticality: 0.98,
+    enemyDensity: 1.28,
+    movingRatio: 0.36,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 124,
+  },
+  {
+    id: 78,
+    name: 'La Voie du Mouton Éclair',
+    subtitle: 'Traverse la mer de nuages à pleine vitesse',
+    segments: 15,
+    gapScale: 1.26,
+    verticality: 1.0,
+    enemyDensity: 1.3,
+    movingRatio: 0.36,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 126,
+  },
+  {
+    id: 79,
+    name: 'Les Marches de l’Olympe',
+    subtitle: 'Ultime ascension avant le Trône de Zeus',
+    segments: 15,
+    gapScale: 1.28,
+    verticality: 1.02,
+    enemyDensity: 1.32,
+    movingRatio: 0.36,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.52,
+    swingHeavy: true,
+    parTime: 132,
+  },
+  {
+    id: 80,
+    name: 'Le Trône de Zeus',
+    subtitle: 'Boss Final · Monde 8 · Les Nuages',
+    isBoss: true,
+    bossKind: 'zeus',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 165,
   },
 ];
 
@@ -661,9 +1236,38 @@ function makeEnemy(
 }
 
 function buildBossLevel(meta: LevelMeta): LevelDef {
-  const world: 1 | 2 | 3 | 4 = meta.id <= 10 ? 1 : meta.id <= 20 ? 2 : meta.id <= 30 ? 3 : 4;
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 =
+    meta.id <= 10
+      ? 1
+      : meta.id <= 20
+      ? 2
+      : meta.id <= 30
+      ? 3
+      : meta.id <= 40
+      ? 4
+      : meta.id <= 50
+      ? 5
+      : meta.id <= 60
+      ? 6
+      : meta.id <= 70
+      ? 7
+      : 8;
   const biome: BiomeId =
-    world === 1 ? 'city' : world === 2 ? 'jungle' : world === 3 ? 'snow' : 'desert';
+    world === 1
+      ? 'city'
+      : world === 2
+      ? 'jungle'
+      : world === 3
+      ? 'snow'
+      : world === 4
+      ? 'desert'
+      : world === 5
+      ? 'jurassic'
+      : world === 6
+      ? 'aquatic'
+      : world === 7
+      ? 'volcano'
+      : 'cloud';
   const floorY = 620;
   const arenaW = 1280;
 
@@ -674,7 +1278,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'ruin'
       : biome === 'snow'
       ? 'snowroof'
-      : 'sandstone';
+      : biome === 'desert'
+      ? 'sandstone'
+      : biome === 'jurassic'
+      ? 'fossil'
+      : biome === 'aquatic'
+      ? 'coral'
+      : biome === 'volcano'
+      ? 'obsidian'
+      : 'cloud';
   const ledgeKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -682,7 +1294,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'moss'
       : biome === 'snow'
       ? 'ice'
-      : 'dune';
+      : biome === 'desert'
+      ? 'dune'
+      : biome === 'jurassic'
+      ? 'fern'
+      : biome === 'aquatic'
+      ? 'kelp'
+      : biome === 'volcano'
+      ? 'basalt'
+      : 'marble';
 
   const platforms: Platform[] = [
     {
@@ -701,7 +1321,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'vines'
           : biome === 'snow'
           ? 'pine'
-          : 'obelisk',
+          : biome === 'desert'
+          ? 'obelisk'
+          : biome === 'jurassic'
+          ? 'volcano_rock'
+          : biome === 'aquatic'
+          ? 'coral'
+          : biome === 'volcano'
+          ? 'obsidian_spire'
+          : 'pillar',
     },
     {
       id: 'boss-left-wall',
@@ -741,7 +1369,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'mushrooms'
           : biome === 'snow'
           ? 'snowman'
-          : 'cactus',
+          : biome === 'desert'
+          ? 'cactus'
+          : biome === 'jurassic'
+          ? 'dino_egg'
+          : biome === 'aquatic'
+          ? 'shell'
+          : biome === 'volcano'
+          ? 'ember_pot'
+          : 'cloud_puff',
     },
     {
       id: 'boss-ledge-r',
@@ -759,7 +1395,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'vines'
           : biome === 'snow'
           ? 'lampost'
-          : 'banner',
+          : biome === 'desert'
+          ? 'banner'
+          : biome === 'jurassic'
+          ? 'fern'
+          : biome === 'aquatic'
+          ? 'seaweed'
+          : biome === 'volcano'
+          ? 'volcano_vent'
+          : 'lightning_rod',
     },
     {
       id: 'boss-ledge-mid',
@@ -770,7 +1414,22 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       kind: 'moving',
       moveAxis: 'x',
       moveRange: 140,
-      moveSpeed: biome === 'city' ? 0.9 : biome === 'jungle' ? 1.15 : biome === 'snow' ? 1.3 : 1.45,
+      moveSpeed:
+        biome === 'city'
+          ? 0.9
+          : biome === 'jungle'
+          ? 1.15
+          : biome === 'snow'
+          ? 1.3
+          : biome === 'desert'
+          ? 1.45
+          : biome === 'jurassic'
+          ? 1.55
+          : biome === 'aquatic'
+          ? 1.65
+          : biome === 'volcano'
+          ? 1.75
+          : 1.85,
       movePhase: 0,
       baseX: arenaW / 2 - 115,
       baseY: floorY - 265,
@@ -785,7 +1444,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'vine'
       : biome === 'snow'
       ? 'icicle'
-      : 'banner';
+      : biome === 'desert'
+      ? 'banner'
+      : biome === 'jurassic'
+      ? 'branch'
+      : biome === 'aquatic'
+      ? 'buoy'
+      : biome === 'volcano'
+      ? 'chain'
+      : 'thunder_ring';
   const anchorKindAlt: SwingAnchor['kind'] =
     biome === 'city'
       ? 'lamp'
@@ -793,7 +1460,15 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'vine'
       : biome === 'snow'
       ? 'icicle'
-      : 'banner';
+      : biome === 'desert'
+      ? 'banner'
+      : biome === 'jurassic'
+      ? 'branch'
+      : biome === 'aquatic'
+      ? 'buoy'
+      : biome === 'volcano'
+      ? 'chain'
+      : 'thunder_ring';
 
   const anchors: SwingAnchor[] = [
     { id: 'ba-1', x: 260, y: 215, kind: anchorKind },
@@ -836,7 +1511,10 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
     totalTokens: 3,
     bossSpawn: {
       x: arenaW - 280,
-      y: meta.bossKind === 'goblin' ? 280 : floorY - 120,
+      y:
+        meta.bossKind === 'goblin' || meta.bossKind === 'dragon' || meta.bossKind === 'zeus'
+          ? 250
+          : floorY - 120,
       arenaLeft: 60,
       arenaRight: arenaW - 60,
       arenaFloor: floorY,
@@ -845,17 +1523,61 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
 }
 
 export function buildLevel(levelId: number): LevelDef {
-  const clamped = Math.max(1, Math.min(40, levelId));
+  const clamped = Math.max(1, Math.min(80, levelId));
   const meta = LEVEL_METADATA[clamped - 1];
   if (meta.isBoss) {
     return buildBossLevel(meta);
   }
 
-  const world: 1 | 2 | 3 | 4 = meta.id <= 10 ? 1 : meta.id <= 20 ? 2 : meta.id <= 30 ? 3 : 4;
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 =
+    meta.id <= 10
+      ? 1
+      : meta.id <= 20
+      ? 2
+      : meta.id <= 30
+      ? 3
+      : meta.id <= 40
+      ? 4
+      : meta.id <= 50
+      ? 5
+      : meta.id <= 60
+      ? 6
+      : meta.id <= 70
+      ? 7
+      : 8;
   const biome: BiomeId =
-    world === 1 ? 'city' : world === 2 ? 'jungle' : world === 3 ? 'snow' : 'desert';
+    world === 1
+      ? 'city'
+      : world === 2
+      ? 'jungle'
+      : world === 3
+      ? 'snow'
+      : world === 4
+      ? 'desert'
+      : world === 5
+      ? 'jurassic'
+      : world === 6
+      ? 'aquatic'
+      : world === 7
+      ? 'volcano'
+      : 'cloud';
   const rand = createSeededRandom(
-    meta.id * 97 + (world === 4 ? 2719 : world === 3 ? 1499 : world === 2 ? 733 : 11)
+    meta.id * 97 +
+      (world === 8
+        ? 8893
+        : world === 7
+        ? 7193
+        : world === 6
+        ? 5557
+        : world === 5
+        ? 4111
+        : world === 4
+        ? 2719
+        : world === 3
+        ? 1499
+        : world === 2
+        ? 733
+        : 11)
   );
 
   const platforms: Platform[] = [];
@@ -869,6 +1591,10 @@ export function buildLevel(levelId: number): LevelDef {
   const jungleDecors: Platform['decor'][] = ['vines', 'mushrooms', 'lantern', 'none'];
   const snowDecors: Platform['decor'][] = ['pine', 'snowman', 'lampost', 'none'];
   const desertDecors: Platform['decor'][] = ['cactus', 'obelisk', 'banner', 'none'];
+  const jurassicDecors: Platform['decor'][] = ['fern', 'volcano_rock', 'dino_egg', 'none'];
+  const aquaticDecors: Platform['decor'][] = ['coral', 'shell', 'seaweed', 'none'];
+  const volcanoDecors: Platform['decor'][] = ['obsidian_spire', 'volcano_vent', 'ember_pot', 'none'];
+  const cloudDecors: Platform['decor'][] = ['pillar', 'cloud_puff', 'lightning_rod', 'none'];
 
   const basePlatKind: PlatformKind =
     biome === 'city'
@@ -877,7 +1603,15 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'ruin'
       : biome === 'snow'
       ? 'snowroof'
-      : 'sandstone';
+      : biome === 'desert'
+      ? 'sandstone'
+      : biome === 'jurassic'
+      ? 'fossil'
+      : biome === 'aquatic'
+      ? 'coral'
+      : biome === 'volcano'
+      ? 'obsidian'
+      : 'cloud';
   const altPlatKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -885,9 +1619,17 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'moss'
       : biome === 'snow'
       ? 'ice'
-      : 'dune';
+      : biome === 'desert'
+      ? 'dune'
+      : biome === 'jurassic'
+      ? 'fern'
+      : biome === 'aquatic'
+      ? 'kelp'
+      : biome === 'volcano'
+      ? 'basalt'
+      : 'marble';
 
-  // Starting safe rooftop / ruin / snowy roof / desert sandstone
+  // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud ledge
   let cursorX = 0;
   let cursorY = 540;
   platforms.push({
@@ -906,7 +1648,15 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'vines'
         : biome === 'snow'
         ? 'pine'
-        : 'obelisk',
+        : biome === 'desert'
+        ? 'obelisk'
+        : biome === 'jurassic'
+        ? 'fern'
+        : biome === 'aquatic'
+        ? 'coral'
+        : biome === 'volcano'
+        ? 'obsidian_spire'
+        : 'pillar',
   });
 
   // Gentle intro tokens
@@ -956,7 +1706,15 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'vine'
             : biome === 'snow'
             ? 'icicle'
-            : 'banner',
+            : biome === 'desert'
+            ? 'banner'
+            : biome === 'jurassic'
+            ? 'branch'
+            : biome === 'aquatic'
+            ? 'buoy'
+            : biome === 'volcano'
+            ? 'chain'
+            : 'thunder_ring',
       });
 
       // Arc of tokens beneath the swing
@@ -991,6 +1749,14 @@ export function buildLevel(levelId: number): LevelDef {
         kind = 'ice';
       } else if (biome === 'desert' && rand() < 0.42) {
         kind = 'dune';
+      } else if (biome === 'jurassic' && rand() < 0.45) {
+        kind = 'fern';
+      } else if (biome === 'aquatic' && rand() < 0.46) {
+        kind = 'kelp';
+      } else if (biome === 'volcano' && rand() < 0.46) {
+        kind = 'basalt';
+      } else if (biome === 'cloud' && rand() < 0.46) {
+        kind = 'marble';
       } else if (biome === 'city' && rand() < 0.3) {
         kind = 'steel';
       }
@@ -1004,7 +1770,15 @@ export function buildLevel(levelId: number): LevelDef {
         ? jungleDecors
         : biome === 'snow'
         ? snowDecors
-        : desertDecors;
+        : biome === 'desert'
+        ? desertDecors
+        : biome === 'jurassic'
+        ? jurassicDecors
+        : biome === 'aquatic'
+        ? aquaticDecors
+        : biome === 'volcano'
+        ? volcanoDecors
+        : cloudDecors;
     const decor = isCheckpointSeg
       ? biome === 'city'
         ? 'billboard'
@@ -1012,8 +1786,23 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'lantern'
         : biome === 'snow'
         ? 'lampost'
-        : 'banner'
-      : kind === 'roof' || kind === 'ruin' || kind === 'snowroof' || kind === 'sandstone'
+        : biome === 'desert'
+        ? 'banner'
+        : biome === 'jurassic'
+        ? 'dino_egg'
+        : biome === 'aquatic'
+        ? 'shell'
+        : biome === 'volcano'
+        ? 'ember_pot'
+        : 'cloud_puff'
+      : kind === 'roof' ||
+        kind === 'ruin' ||
+        kind === 'snowroof' ||
+        kind === 'sandstone' ||
+        kind === 'fossil' ||
+        kind === 'coral' ||
+        kind === 'obsidian' ||
+        kind === 'cloud'
       ? decors[Math.floor(rand() * decors.length)]
       : 'none';
 
@@ -1056,6 +1845,14 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'snowman'
             : biome === 'desert'
             ? 'cactus'
+            : biome === 'jurassic'
+            ? 'fern'
+            : biome === 'aquatic'
+            ? 'seaweed'
+            : biome === 'volcano'
+            ? 'volcano_vent'
+            : biome === 'cloud'
+            ? 'lightning_rod'
             : 'none',
       });
       pickups.push({
@@ -1115,7 +1912,15 @@ export function buildLevel(levelId: number): LevelDef {
               : 'acid'
             : biome === 'snow'
             ? 'icicles'
-            : 'spikes',
+            : biome === 'desert'
+            ? 'spikes'
+            : biome === 'jurassic'
+            ? 'lava'
+            : biome === 'aquatic'
+            ? 'jellyfish'
+            : biome === 'volcano'
+            ? 'lava'
+            : 'lightning_arc',
         pulseOffset: rand() * 5,
       });
     }
@@ -1162,7 +1967,15 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'vine'
         : biome === 'snow'
         ? 'icicle'
-        : 'banner',
+        : biome === 'desert'
+        ? 'banner'
+        : biome === 'jurassic'
+        ? 'branch'
+        : biome === 'aquatic'
+        ? 'buoy'
+        : biome === 'volcano'
+        ? 'chain'
+        : 'thunder_ring',
   });
 
   platforms.push({
@@ -1181,7 +1994,15 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'vines'
         : biome === 'snow'
         ? 'pine'
-        : 'obelisk',
+        : biome === 'desert'
+        ? 'obelisk'
+        : biome === 'jurassic'
+        ? 'volcano_rock'
+        : biome === 'aquatic'
+        ? 'coral'
+        : biome === 'volcano'
+        ? 'obsidian_spire'
+        : 'pillar',
   });
 
   const totalTokens = pickups.filter((p) => p.kind === 'token').length;

@@ -89,6 +89,8 @@ export interface GamepadSample {
   pausePressed: boolean;
   confirmPressed: boolean;
   backPressed: boolean;
+  lbPressed: boolean;
+  rbPressed: boolean;
   navX: -1 | 0 | 1;
   navY: -1 | 0 | 1;
 }
@@ -97,6 +99,8 @@ export class GamepadManager {
   private prevButtons: boolean[] = [];
   private prevNavX = 0;
   private prevNavY = 0;
+  private nextRepeatX = 0;
+  private nextRepeatY = 0;
   private activeIndex: number | null = null;
   private statusListeners = new Set<(status: GamepadStatus) => void>();
   private lastStatusJson = '';
@@ -232,6 +236,8 @@ export class GamepadManager {
         pausePressed: false,
         confirmPressed: false,
         backPressed: false,
+        lbPressed: false,
+        rbPressed: false,
         navX: 0,
         navY: 0,
       };
@@ -259,10 +265,31 @@ export class GamepadManager {
     if (cur[12]) stickY = -1;
     if (cur[13]) stickY = 1;
 
+    const now = performance.now();
     const navDirX: -1 | 0 | 1 = stickX < -0.55 ? -1 : stickX > 0.55 ? 1 : 0;
     const navDirY: -1 | 0 | 1 = stickY < -0.55 ? -1 : stickY > 0.55 ? 1 : 0;
-    const navX: -1 | 0 | 1 = navDirX !== 0 && this.prevNavX === 0 ? navDirX : 0;
-    const navY: -1 | 0 | 1 = navDirY !== 0 && this.prevNavY === 0 ? navDirY : 0;
+
+    let navX: -1 | 0 | 1 = 0;
+    if (navDirX !== 0) {
+      if (this.prevNavX !== navDirX) {
+        navX = navDirX;
+        this.nextRepeatX = now + 340;
+      } else if (now >= this.nextRepeatX) {
+        navX = navDirX;
+        this.nextRepeatX = now + 140;
+      }
+    }
+
+    let navY: -1 | 0 | 1 = 0;
+    if (navDirY !== 0) {
+      if (this.prevNavY !== navDirY) {
+        navY = navDirY;
+        this.nextRepeatY = now + 340;
+      } else if (now >= this.nextRepeatY) {
+        navY = navDirY;
+        this.nextRepeatY = now + 140;
+      }
+    }
 
     // Standard Gamepad layout:
     // 0: A/Cross (Jump / Confirm)
@@ -287,6 +314,8 @@ export class GamepadManager {
       pausePressed: justPressed(9),
       confirmPressed: justPressed(0) || justPressed(9),
       backPressed: justPressed(1),
+      lbPressed: justPressed(4),
+      rbPressed: justPressed(5),
       navX,
       navY,
     };

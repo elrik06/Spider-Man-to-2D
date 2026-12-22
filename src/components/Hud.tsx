@@ -73,12 +73,21 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
                 ? 'Monde 2 : Jungle de Nuit'
                 : hud.world === 3
                 ? 'Monde 3 : La Neige'
-                : 'Monde 4 : Le Désert'}
+                : hud.world === 4
+                ? 'Monde 4 : Le Désert'
+                : hud.world === 5
+                ? 'Monde 5 : Le Jurassique'
+                : hud.world === 6
+                ? 'Monde 6 : Aquatique'
+                : hud.world === 7
+                ? 'Monde 7 : Le Volcan'
+                : 'Monde 8 : Les Nuages'}
             </span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-300">
               {hud.suitName}
               {hud.mountName ? ` · ${hud.mountName}` : ''}
+              {hud.backpackName ? ` · ${hud.backpackName}` : ''}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{formatTime(hud.elapsed)}</span>
@@ -144,7 +153,7 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
                 <span className="text-xs text-slate-400">Phase {hud.bossPhase ?? 1}</span>
               </div>
               <span className="font-mono text-xs text-rose-300 tabular-nums">
-                {hud.bossHp}/{hud.bossMaxHp}
+                {hud.bossHp.toLocaleString('fr-FR')} / {hud.bossMaxHp.toLocaleString('fr-FR')}
               </span>
             </div>
             <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
@@ -156,6 +165,14 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
                     ? 'bg-gradient-to-r from-sky-300 via-cyan-400 to-blue-600'
                     : hud.biome === 'desert'
                     ? 'bg-gradient-to-r from-amber-300 via-orange-500 to-red-600'
+                    : hud.biome === 'jurassic'
+                    ? 'bg-gradient-to-r from-lime-400 via-orange-500 to-red-600'
+                    : hud.biome === 'aquatic'
+                    ? 'bg-gradient-to-r from-cyan-300 via-sky-500 to-purple-600'
+                    : hud.biome === 'volcano'
+                    ? 'bg-gradient-to-r from-amber-300 via-orange-600 to-red-700'
+                    : hud.biome === 'cloud'
+                    ? 'bg-gradient-to-r from-sky-300 via-amber-300 to-cyan-400'
                     : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-purple-500'
                 }`}
                 style={{ width: `${bossPct}%` }}

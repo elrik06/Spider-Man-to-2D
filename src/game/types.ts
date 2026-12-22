@@ -8,10 +8,14 @@ export type GamePhase =
   | 'BIOME_TRANSITION'
   | 'BIOME_TRANSITION_2'
   | 'BIOME_TRANSITION_3'
+  | 'BIOME_TRANSITION_4'
+  | 'BIOME_TRANSITION_5'
+  | 'BIOME_TRANSITION_6'
+  | 'BIOME_TRANSITION_7'
   | 'GAME_OVER'
   | 'VICTORY_ENDING';
 
-export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert';
+export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert' | 'jurassic' | 'aquatic' | 'volcano' | 'cloud';
 
 export type SuitId =
   | 'classic'
@@ -23,9 +27,13 @@ export type SuitId =
   | 'phoenix'
   | 'cryo'
   | 'pharaoh'
-  | 'omega';
+  | 'omega'
+  | 'aquaman'
+  | 'zeus';
 
-export type MountId = 'none' | 'moto' | 'jet';
+export type MountId = 'none' | 'moto' | 'jet' | 'trex' | 'shark' | 'dragon' | 'lightning_sheep';
+
+export type BackpackId = 'none' | 'normal' | 'spiderman' | 'venom' | 'docock' | 'gwen' | 'zeus';
 
 export type PlatformKind =
   | 'roof'
@@ -37,7 +45,15 @@ export type PlatformKind =
   | 'snowroof'
   | 'ice'
   | 'sandstone'
-  | 'dune';
+  | 'dune'
+  | 'fossil'
+  | 'fern'
+  | 'coral'
+  | 'kelp'
+  | 'obsidian'
+  | 'basalt'
+  | 'cloud'
+  | 'marble';
 
 export interface Platform {
   id: string;
@@ -74,6 +90,18 @@ export interface Platform {
     | 'cactus'
     | 'obelisk'
     | 'banner'
+    | 'fern'
+    | 'volcano_rock'
+    | 'dino_egg'
+    | 'coral'
+    | 'shell'
+    | 'seaweed'
+    | 'obsidian_spire'
+    | 'volcano_vent'
+    | 'ember_pot'
+    | 'pillar'
+    | 'cloud_puff'
+    | 'lightning_rod'
     | 'none';
 }
 
@@ -81,7 +109,7 @@ export interface SwingAnchor {
   id: string;
   x: number;
   y: number;
-  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner';
+  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner' | 'branch' | 'buoy' | 'chain' | 'thunder_ring';
 }
 
 export interface Hazard {
@@ -90,7 +118,7 @@ export interface Hazard {
   y: number;
   w: number;
   h: number;
-  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes';
+  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes' | 'lava' | 'jellyfish' | 'lightning_arc';
   pulseOffset?: number;
 }
 
@@ -136,7 +164,7 @@ export interface Enemy {
   animTime: number;
 }
 
-export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion';
+export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus';
 
 export interface Boss {
   kind: BossKind;
@@ -169,7 +197,7 @@ export interface Boss {
 export interface Projectile {
   id: number;
   owner: 'player' | 'enemy' | 'boss';
-  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast';
+  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast' | 'meteor' | 'tide' | 'fireball' | 'lightning';
   x: number;
   y: number;
   vx: number;
@@ -215,8 +243,8 @@ export interface ExitPortal {
 }
 
 export interface LevelDef {
-  id: number; // 1..40
-  world: 1 | 2 | 3 | 4;
+  id: number; // 1..80
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   biome: BiomeId;
   name: string;
   subtitle: string;
@@ -277,6 +305,7 @@ export interface PlayerState {
   squashY: number;
   suitId: SuitId;
   mountId: MountId;
+  backpackId: BackpackId;
   killsTowardHeal: number;
 }
 
@@ -290,7 +319,7 @@ export interface LevelRecord {
 }
 
 export interface SaveData {
-  unlockedLevel: number; // 1..40
+  unlockedLevel: number; // 1..80
   unlockAll: boolean;
   records: Record<number, LevelRecord>;
   totalScore: number;
@@ -299,6 +328,8 @@ export interface SaveData {
   equippedSuit: SuitId;
   unlockedMounts: MountId[];
   equippedMount: MountId;
+  unlockedBackpacks: BackpackId[];
+  equippedBackpack: BackpackId;
   muted: boolean;
   campaignCompleted: boolean;
 }
@@ -335,7 +366,7 @@ export interface InputSnapshot {
 export interface HudSnapshot {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   biome: BiomeId;
   hp: number;
   maxHp: number;
@@ -361,12 +392,14 @@ export interface HudSnapshot {
   suitName: string;
   mountId: MountId;
   mountName: string;
+  backpackId: BackpackId;
+  backpackName: string;
 }
 
 export interface LevelSummary {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   biome: BiomeId;
   score: number;
   time: number;

@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, RotateCcw, Trophy } from 'lucide-react';
-import { CITY_BG_URL, DESERT_BG_URL, JUNGLE_BG_URL, SNOW_BG_URL, TITLE_ART_URL } from '../game/renderer';
+import {
+  AQUATIC_BG_URL,
+  CITY_BG_URL,
+  CLOUD_BG_URL,
+  DESERT_BG_URL,
+  JUNGLE_BG_URL,
+  JURASSIC_BG_URL,
+  SNOW_BG_URL,
+  TITLE_ART_URL,
+  VOLCANO_BG_URL,
+} from '../game/renderer';
 import type { LevelSummary } from '../game/types';
 
 export type StoryMode =
@@ -8,6 +18,10 @@ export type StoryMode =
   | 'biome_transition'
   | 'biome_transition_2'
   | 'biome_transition_3'
+  | 'biome_transition_4'
+  | 'biome_transition_5'
+  | 'biome_transition_6'
+  | 'biome_transition_7'
   | 'ending';
 
 interface StoryPanel {
@@ -27,18 +41,18 @@ const INTRO_PANELS: StoryPanel[] = [
     accent: 'text-amber-300',
   },
   {
-    kicker: 'Mission · 40 Niveaux',
-    title: 'Quatre mondes à traverser',
-    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle urbaine de nuit, la métropole enneigée puis le désert brûlant pour vaincre les quatre grands boss.",
+    kicker: 'Mission · 80 Niveaux',
+    title: 'Huit mondes à traverser',
+    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan et le royaume des nuages pour vaincre les huit grands boss.",
     image: CITY_BG_URL,
     accent: 'text-rose-300',
   },
   {
     kicker: 'Dernier Espoir',
-    title: 'Rends la ville à ses habitants',
-    text: "Tes réflexes d'araignée, tes toiles, tes costumes et tes montures décideront du sort de New York. L'aventure commence maintenant.",
-    image: DESERT_BG_URL,
-    accent: 'text-amber-300',
+    title: 'Rends le ciel et la terre libres',
+    text: "Tes sacs à dos, tes tenues légendaires — dont Spider-Man Zeus — et tes montures — dont le Dragon Araignée et le Mouton Éclair — décideront du sort de tous les mondes.",
+    image: CLOUD_BG_URL,
+    accent: 'text-sky-200',
   },
 ];
 
@@ -87,24 +101,92 @@ const TRANSITION_3_PANELS: StoryPanel[] = [
   {
     kicker: 'Changement de Biome · Niveaux 31 à 40',
     title: 'Le Désert Brûlant',
-    text: "Enfourche tes montures, franchis les arches de grès et affronte le redoutable boss final : Le Scorpion de Sable.",
+    text: "Enfourche tes montures, franchis les arches de grès et affronte le redoutable Scorpion de Sable.",
     image: DESERT_BG_URL,
     accent: 'text-amber-300',
   },
 ];
 
-const ENDING_PANELS: StoryPanel[] = [
+const TRANSITION_4_PANELS: StoryPanel[] = [
   {
-    kicker: 'Fin · Le Scorpion de Sable est vaincu',
-    title: 'La paix règne enfin sur tous les mondes',
-    text: "Après quarante niveaux d'acrobaties à travers la ville, la jungle nocturne, la neige et le désert, la citadelle du Scorpion tombe en poussière.",
+    kicker: 'Monde 4 Terminé',
+    title: 'Le Scorpion de Sable est vaincu',
+    text: "Une faille temporelle s'ouvre sous les dunes dorées et projette Spider-Man des millions d'années en arrière, au cœur d'une vallée volcanique préhistorique.",
     image: DESERT_BG_URL,
     accent: 'text-amber-300',
   },
   {
+    kicker: 'Changement de Biome · Niveaux 41 à 50',
+    title: 'Le Jurassique',
+    text: "Fougères géantes, fossiles et coulées de lave t'attendent ! Au fond du cratère rugit Le T-Rex.",
+    image: JURASSIC_BG_URL,
+    accent: 'text-orange-300',
+  },
+];
+
+const TRANSITION_5_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Monde 5 Terminé',
+    title: 'Le T-Rex est vaincu',
+    text: "Le volcan s'apaise, mais l'océan se déchaîne au pied de la falaise. Une immense cité engloutie s'illumine sous les vagues turquoise.",
+    image: JURASSIC_BG_URL,
+    accent: 'text-orange-300',
+  },
+  {
+    kicker: 'Changement de Biome · Niveaux 51 à 60',
+    title: 'La Cité Aquatique',
+    text: "Méduses électriques, récifs coralliens et épaves t'attendent ! Dans les abysses rôde Le Requin Venom.",
+    image: AQUATIC_BG_URL,
+    accent: 'text-cyan-300',
+  },
+];
+
+const TRANSITION_6_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Monde 6 Terminé',
+    title: 'Le Requin Venom est vaincu',
+    text: "Les eaux s'apaisent enfin, mais une colonne de fumée noire s'élève à l'horizon. Un volcan en fusion ouvre ses portes sur le dernier défi.",
+    image: AQUATIC_BG_URL,
+    accent: 'text-cyan-300',
+  },
+  {
+    kicker: 'Changement de Biome · Niveaux 61 à 70',
+    title: 'Le Monde du Volcan',
+    text: "Plateformes d'obsidienne, rivières de lave et cendres brûlantes ! Au sommet du cratère attend Le Dragon de Lave.",
+    image: VOLCANO_BG_URL,
+    accent: 'text-orange-400',
+  },
+];
+
+const TRANSITION_7_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Monde 7 Terminé',
+    title: 'Le Dragon de Lave est vaincu',
+    text: "Les flammes du cratère s'éteignent, mais un gigantesque escalier de nuages dorés perce le ciel. La foudre gronde tout en haut de l'Olympe.",
+    image: VOLCANO_BG_URL,
+    accent: 'text-orange-400',
+  },
+  {
+    kicker: 'Changement de Biome · Niveaux 71 à 80',
+    title: 'Le Royaume des Nuages',
+    text: "Colonnes de marbre, nuages électrisés et arcs de foudre ! Tout en haut sur son trône céleste attend le boss final : Zeus.",
+    image: CLOUD_BG_URL,
+    accent: 'text-sky-200',
+  },
+];
+
+const ENDING_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Fin · Zeus est vaincu',
+    title: 'La paix règne sur tous les mondes',
+    text: "Après quatre-vingts niveaux d'acrobaties à travers la ville, la jungle nocturne, la neige, le désert, le Jurassique, l'océan, le volcan et les nuages, Zeus s'incline face à Spider-Man.",
+    image: CLOUD_BG_URL,
+    accent: 'text-sky-200',
+  },
+  {
     kicker: 'Épilogue',
-    title: 'New York est libre grâce à toi',
-    text: "Le soleil brille de nouveau sur la métropole. Quelque part entre les gratte-ciel, une silhouette rouge et bleue veille toujours en silence.",
+    title: 'L’Olympe et New York sont libres',
+    text: "Le soleil brille de nouveau sur la métropole et tous les biomes. Quelque part entre les nuages et les gratte-ciel, une silhouette veille toujours en silence.",
     image: TITLE_ART_URL,
     accent: 'text-amber-300',
   },
@@ -140,6 +222,14 @@ export function StoryOverlay({
       ? TRANSITION_2_PANELS
       : mode === 'biome_transition_3'
       ? TRANSITION_3_PANELS
+      : mode === 'biome_transition_4'
+      ? TRANSITION_4_PANELS
+      : mode === 'biome_transition_5'
+      ? TRANSITION_5_PANELS
+      : mode === 'biome_transition_6'
+      ? TRANSITION_6_PANELS
+      : mode === 'biome_transition_7'
+      ? TRANSITION_7_PANELS
       : ENDING_PANELS;
 
   const [idx, setIdx] = useState(0);
@@ -189,6 +279,14 @@ export function StoryOverlay({
       ? 'Entrer dans la Neige'
       : mode === 'biome_transition_3'
       ? 'Entrer dans le Désert'
+      : mode === 'biome_transition_4'
+      ? 'Entrer dans le Jurassique'
+      : mode === 'biome_transition_5'
+      ? 'Plonger dans l’Océan'
+      : mode === 'biome_transition_6'
+      ? 'Entrer dans le Volcan'
+      : mode === 'biome_transition_7'
+      ? 'Monter dans les Nuages'
       : 'Commencer le niveau 1';
 
   return (
@@ -232,7 +330,7 @@ export function StoryOverlay({
                 <span>Score total : {totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span>Étoiles : {totalStars} / 120</span>
+              <span>Étoiles : {totalStars} / 240</span>
               {finalSummary && (
                 <>
                   <span aria-hidden="true" className="text-white/30">·</span>

@@ -4,6 +4,9 @@ class AudioEngine {
   private ctx: AudioContext | null = null;
   private muted = false;
   private musicTimer: number | null = null;
+  private menuMusicTimer: number | null = null;
+  private menuMusicStep = 0;
+  private menuMusicActive = false;
   private musicStep = 0;
   private currentBiome: BiomeId | 'boss' | null = null;
 
@@ -11,6 +14,9 @@ class AudioEngine {
     this.muted = muted;
     if (muted) {
       this.stopMusic();
+      this.stopMenuMusic(false);
+    } else if (this.menuMusicActive) {
+      this.startMenuMusic();
     } else if (this.currentBiome) {
       this.startMusic(this.currentBiome);
     }
@@ -174,6 +180,8 @@ class AudioEngine {
   }
 
   public startMusic(mode: BiomeId | 'boss'): void {
+    // Always silence menu "Sunflower" music when entering gameplay
+    this.stopMenuMusic(true);
     if (this.currentBiome === mode && this.musicTimer !== null) return;
     this.stopMusic();
     this.currentBiome = mode;
@@ -182,10 +190,18 @@ class AudioEngine {
     const tempoMs =
       mode === 'boss'
         ? 190
+        : mode === 'volcano'
+        ? 200
+        : mode === 'cloud'
+        ? 215
         : mode === 'city'
         ? 235
         : mode === 'desert'
         ? 220
+        : mode === 'jurassic'
+        ? 210
+        : mode === 'aquatic'
+        ? 250
         : mode === 'snow'
         ? 270
         : 300;
@@ -197,6 +213,14 @@ class AudioEngine {
     const snowLead = [587.3, 659.2, 784, 659.2, 523.2, 0, 659.2, 587.3];
     const desertBass = [110, 110, 116.5, 110, 146.8, 130.8, 116.5, 110];
     const desertLead = [440, 466.2, 554.4, 466.2, 587.3, 554.4, 466.2, 440];
+    const jurassicBass = [73.4, 73.4, 82.4, 73.4, 98, 82.4, 65.4, 73.4];
+    const jurassicLead = [293.7, 349.2, 0, 440, 392, 349.2, 0, 293.7];
+    const aquaticBass = [130.8, 0, 164.8, 0, 146.8, 0, 196, 164.8];
+    const aquaticLead = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 493.88, 523.25];
+    const volcanoBass = [82.4, 82.4, 92.5, 82.4, 110, 92.5, 73.4, 82.4];
+    const volcanoLead = [329.6, 369.99, 440, 0, 493.88, 440, 369.99, 329.6];
+    const cloudBass = [146.83, 0, 174.61, 0, 196, 174.61, 130.81, 146.83];
+    const cloudLead = [587.33, 698.46, 880, 0, 783.99, 698.46, 523.25, 587.33];
     const bossBass = [98, 98, 116.5, 98, 130.8, 98, 116.5, 87.3];
     const bossLead = [392, 466.2, 523.2, 466.2, 587.3, 523.2, 466.2, 349.2];
 
@@ -215,12 +239,101 @@ class AudioEngine {
       } else if (mode === 'desert') {
         this.tone(desertBass[idx], desertBass[idx] * 0.99, 0.2, 'triangle', 0.024);
         if (desertLead[idx] > 0) this.tone(desertLead[idx], desertLead[idx], 0.18, 'triangle', 0.016);
+      } else if (mode === 'jurassic') {
+        this.tone(jurassicBass[idx], jurassicBass[idx] * 0.94, 0.22, 'triangle', 0.032);
+        if (idx % 2 === 0) this.tone(92, 54, 0.11, 'sine', 0.035);
+        if (jurassicLead[idx] > 0) this.tone(jurassicLead[idx], jurassicLead[idx] * 1.01, 0.17, 'sawtooth', 0.013);
+      } else if (mode === 'aquatic') {
+        if (aquaticBass[idx] > 0) this.tone(aquaticBass[idx], aquaticBass[idx] * 1.01, 0.34, 'sine', 0.028);
+        if (aquaticLead[idx] > 0) this.tone(aquaticLead[idx], aquaticLead[idx] * 1.02, 0.3, 'sine', 0.016);
+        if (idx === 3 || idx === 7) this.tone(880, 1320, 0.11, 'sine', 0.01);
+      } else if (mode === 'volcano') {
+        this.tone(volcanoBass[idx], volcanoBass[idx] * 0.95, 0.2, 'sawtooth', 0.022);
+        if (idx % 2 === 0) this.tone(76, 42, 0.12, 'sine', 0.038);
+        if (volcanoLead[idx] > 0) this.tone(volcanoLead[idx], volcanoLead[idx] * 1.01, 0.16, 'triangle', 0.016);
+      } else if (mode === 'cloud') {
+        if (cloudBass[idx] > 0) this.tone(cloudBass[idx], cloudBass[idx], 0.26, 'triangle', 0.026);
+        if (cloudLead[idx] > 0) {
+          this.tone(cloudLead[idx], cloudLead[idx] * 1.006, 0.22, 'sine', 0.018);
+          if (idx === 2 || idx === 6) this.tone(cloudLead[idx] * 1.5, cloudLead[idx] * 1.5, 0.12, 'sine', 0.008);
+        }
       } else {
         this.tone(bossBass[idx], bossBass[idx] * 0.96, 0.16, 'sawtooth', 0.022);
         if (idx % 2 === 0) this.tone(bossLead[idx], bossLead[idx], 0.14, 'square', 0.012);
       }
       this.musicStep++;
     }, tempoMs);
+  }
+
+  /**
+   * "Sunflower" — Chill sunny synth-pop soundtrack played ONLY on the menu.
+   * Stops automatically as soon as gameplay begins.
+   */
+  public startMenuMusic(): void {
+    this.menuMusicActive = true;
+    this.stopMusic();
+    if (this.menuMusicTimer !== null || this.muted) return;
+
+    // 16-step sunny chill-pop groove (~90 BPM eighth-notes = 330ms per step)
+    const chords: number[][] = [
+      [293.66, 369.99, 440.0], // Dmaj feel
+      [293.66, 369.99, 440.0],
+      [246.94, 293.66, 369.99], // Bm7 feel
+      [246.94, 293.66, 369.99],
+      [196.0, 246.94, 293.66], // Gmaj feel
+      [196.0, 246.94, 293.66],
+      [220.0, 277.18, 329.63], // A feel
+      [220.0, 277.18, 329.63],
+    ];
+    const bassLine = [146.83, 0, 146.83, 185.0, 123.47, 0, 123.47, 146.83, 98.0, 0, 98.0, 123.47, 110.0, 0, 110.0, 138.59];
+    const melody = [
+      587.33, 659.25, 739.99, 0,
+      659.25, 587.33, 493.88, 0,
+      587.33, 659.25, 587.33, 493.88,
+      440.0, 0, 554.37, 659.25,
+    ];
+
+    this.menuMusicTimer = window.setInterval(() => {
+      if (this.muted || !this.menuMusicActive) return;
+      const step = this.menuMusicStep % 16;
+
+      // Soft warm chord pluck on bar starts
+      if (step % 2 === 0) {
+        const ch = chords[Math.floor(step / 2)];
+        ch.forEach((n, i) => {
+          this.tone(n, n, 0.56, 'sine', 0.016, i * 0.018);
+        });
+      }
+
+      // Bouncy chill bassline
+      if (bassLine[step] > 0) {
+        this.tone(bassLine[step], bassLine[step] * 0.99, 0.28, 'triangle', 0.032);
+      }
+
+      // Bright sunny lead melody ("Sunflower" hook vibe)
+      if (melody[step] > 0) {
+        this.tone(melody[step], melody[step] * 1.004, 0.26, 'triangle', 0.024);
+        this.tone(melody[step] * 2, melody[step] * 2, 0.14, 'sine', 0.006);
+      }
+
+      // Gentle lo-fi kick / hi-hat pulse
+      if (step % 4 === 0) {
+        this.tone(110, 42, 0.12, 'sine', 0.036);
+      }
+      if (step % 4 === 2) {
+        this.noise(0.055, 0.018, 4200);
+      }
+
+      this.menuMusicStep++;
+    }, 330);
+  }
+
+  public stopMenuMusic(clearActive = true): void {
+    if (clearActive) this.menuMusicActive = false;
+    if (this.menuMusicTimer !== null) {
+      window.clearInterval(this.menuMusicTimer);
+      this.menuMusicTimer = null;
+    }
   }
 
   public stopMusic(): void {

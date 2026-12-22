@@ -1,10 +1,12 @@
 import { audioEngine } from './audio';
+import { getBackpack } from './backpacks';
 import { gamepadManager } from './gamepad';
 import { buildLevel } from './levels';
 import { getMount } from './mounts';
 import { GameRenderer } from './renderer';
 import { getSuit } from './suits';
 import type {
+  BackpackId,
   Boss,
   Enemy,
   FloatingText,
@@ -107,12 +109,14 @@ export class GameEngine {
 
   private suitId: SuitId = 'classic';
   private mountId: MountId = 'none';
+  private backpackId: BackpackId = 'none';
 
   constructor(
     canvas: HTMLCanvasElement,
     levelId: number,
     suitId: SuitId,
     mountId: MountId,
+    backpackId: BackpackId,
     callbacks: EngineCallbacks
   ) {
     this.canvas = canvas;
@@ -123,6 +127,7 @@ export class GameEngine {
     this.ctx = ctx;
     this.suitId = suitId;
     this.mountId = mountId;
+    this.backpackId = backpackId;
     this.callbacks = callbacks;
 
     this.level = buildLevel(levelId);
@@ -138,8 +143,9 @@ export class GameEngine {
     this.suitId = suitId;
     const spec = getSuit(suitId);
     const mountBonus = getMount(this.mountId)?.bonusHp ?? 0;
+    const bpBonus = getBackpack(this.backpackId)?.bonusHp ?? 0;
     this.player.suitId = suitId;
-    this.player.maxHp = spec.maxHp + mountBonus;
+    this.player.maxHp = spec.maxHp + mountBonus + bpBonus;
     this.player.hp = Math.min(this.player.maxHp, Math.max(this.player.hp, this.player.maxHp));
     this.player.maxWebEnergy = spec.maxWebEnergy;
     this.player.webEnergy = spec.maxWebEnergy;
@@ -150,17 +156,33 @@ export class GameEngine {
     this.mountId = mountId;
     const spec = getSuit(this.suitId);
     const mount = getMount(mountId);
+    const bp = getBackpack(this.backpackId);
     this.player.mountId = mountId;
-    this.player.maxHp = spec.maxHp + (mount?.bonusHp ?? 0);
+    this.player.maxHp = spec.maxHp + (mount?.bonusHp ?? 0) + (bp?.bonusHp ?? 0);
     this.player.hp = Math.min(this.player.maxHp, Math.max(this.player.hp, this.player.maxHp));
-    this.player.jumpsRemaining = 2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0);
+    this.player.jumpsRemaining =
+      2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0) + (bp?.extraAirJumps ?? 0);
+    this.emitHud();
+  }
+
+  public setBackpack(backpackId: BackpackId): void {
+    this.backpackId = backpackId;
+    const spec = getSuit(this.suitId);
+    const mount = getMount(this.mountId);
+    const bp = getBackpack(backpackId);
+    this.player.backpackId = backpackId;
+    this.player.maxHp = spec.maxHp + (mount?.bonusHp ?? 0) + (bp?.bonusHp ?? 0);
+    this.player.hp = Math.min(this.player.maxHp, Math.max(this.player.hp, this.player.maxHp));
+    this.player.jumpsRemaining =
+      2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0) + (bp?.extraAirJumps ?? 0);
     this.emitHud();
   }
 
   private createPlayer(level: LevelDef): PlayerState {
     const spec = getSuit(this.suitId);
     const mount = getMount(this.mountId);
-    const maxHp = spec.maxHp + (mount?.bonusHp ?? 0);
+    const bp = getBackpack(this.backpackId);
+    const maxHp = spec.maxHp + (mount?.bonusHp ?? 0) + (bp?.bonusHp ?? 0);
     return {
       x: level.spawnX,
       y: level.spawnY,
@@ -177,7 +199,7 @@ export class GameEngine {
       onWall: 0,
       coyoteTimer: 0,
       jumpBuffer: 0,
-      jumpsRemaining: 2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0),
+      jumpsRemaining: 2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0) + (bp?.extraAirJumps ?? 0),
       dashTimer: 0,
       dashCooldown: 0,
       invulnTimer: 0.6,
@@ -199,6 +221,7 @@ export class GameEngine {
       squashY: 1,
       suitId: this.suitId,
       mountId: this.mountId,
+      backpackId: this.backpackId,
       killsTowardHeal: 0,
     };
   }
@@ -209,6 +232,10 @@ export class GameEngine {
     const isGoblin = kind === 'goblin';
     const isFrost = kind === 'frost';
     const isScorpion = kind === 'scorpion';
+    const isTrex = kind === 'trex';
+    const isVenomShark = kind === 'venomshark';
+    const isDragon = kind === 'dragon';
+    const isZeus = kind === 'zeus';
     return {
       kind,
       name: isGoblin
@@ -217,6 +244,14 @@ export class GameEngine {
         ? 'Le Colosse de Givre'
         : isScorpion
         ? 'Le Scorpion de Sable'
+        : isTrex
+        ? 'Le T-Rex'
+        : isVenomShark
+        ? 'Le Requin Venom'
+        : isDragon
+        ? 'Le Dragon de Lave'
+        : isZeus
+        ? 'Zeus'
         : 'Le Chasseur Venimeux',
       subtitle: isGoblin
         ? 'Maître des cieux · Monde 1'
@@ -224,18 +259,26 @@ export class GameEngine {
         ? 'Seigneur de la tempête · Monde 3'
         : isScorpion
         ? 'Terreur des dunes · Monde 4'
+        : isTrex
+        ? 'Roi du Jurassique · Monde 5'
+        : isVenomShark
+        ? 'Roi des Abysses · Monde 6'
+        : isDragon
+        ? 'Seigneur du Volcan · Monde 7'
+        : isZeus
+        ? 'Roi de l’Olympe · Monde 8'
         : 'Maître de la jungle · Monde 2',
       x: level.bossSpawn.x,
       y: level.bossSpawn.y,
-      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : 92,
-      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : 98,
+      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : isTrex ? 132 : isVenomShark ? 144 : isDragon ? 156 : isZeus ? 112 : 92,
+      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : isTrex ? 124 : isVenomShark ? 98 : isDragon ? 118 : isZeus ? 124 : 98,
       vx: 0,
       vy: 0,
-      hp: isGoblin ? 32 : isFrost ? 50 : isScorpion ? 60 : 40,
-      maxHp: isGoblin ? 32 : isFrost ? 50 : isScorpion ? 60 : 40,
+      hp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : 150,
+      maxHp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : 150,
       phase: 1,
       facing: -1,
-      state: isGoblin ? 'hover' : 'idle',
+      state: isGoblin || isDragon || isZeus ? 'hover' : 'idle',
       stateTimer: 1.5,
       attackIndex: 0,
       flashTimer: 0,
@@ -593,13 +636,17 @@ export class GameEngine {
 
     const suit = getSuit(p.suitId);
     const mount = getMount(p.mountId);
+    const bp = getBackpack(p.backpackId);
     const totalSpeedMult = suit.speedMult * (mount?.speedMult ?? 1);
-    const totalExtraJumps = suit.extraAirJumps + (mount?.extraAirJumps ?? 0);
-    const webBonusDmg = mount?.bonusWebDamage ?? 0;
+    const totalExtraJumps = suit.extraAirJumps + (mount?.extraAirJumps ?? 0) + (bp?.extraAirJumps ?? 0);
+    const webBonusDmg = (mount?.bonusWebDamage ?? 0) + (bp?.bonusWebDamage ?? 0);
     const jumpBoost = mount?.jumpBoost ?? 1;
 
-    // Web energy regenerates smoothly (faster with upgraded suits)
-    p.webEnergy = Math.min(p.maxWebEnergy, p.webEnergy + dt * 22 * suit.webRegenMult);
+    // Web energy regenerates smoothly (faster with upgraded suits & backpacks)
+    p.webEnergy = Math.min(
+      p.maxWebEnergy,
+      p.webEnergy + dt * 22 * suit.webRegenMult * (bp?.webRegenMult ?? 1)
+    );
 
     if (jumpPressed) p.jumpBuffer = 0.14;
     else if (p.jumpBuffer > 0) p.jumpBuffer -= dt;
@@ -694,6 +741,10 @@ export class GameEngine {
           ? 'OR!'
           : suit.id === 'omega'
           ? 'OMÉGA!'
+          : suit.id === 'aquaman'
+          ? 'AQUA!'
+          : suit.id === 'zeus'
+          ? 'FOUDRE!'
           : 'THWIP!',
         suit.webColor,
         18
@@ -975,18 +1026,19 @@ export class GameEngine {
       });
     }
 
+    const meleeDmg = suit.meleeDamage + (getBackpack(p.backpackId)?.bonusMeleeDamage ?? 0);
     let hitSomething = false;
     for (const e of this.level.enemies) {
       if (!e.alive) continue;
       if (aabbOverlap(hitX, hitY, hitW, hitH, e.x, e.y, e.w, e.h)) {
-        this.damageEnemy(e, suit.meleeDamage);
+        this.damageEnemy(e, meleeDmg);
         hitSomething = true;
       }
     }
 
     if (this.boss && !this.boss.defeated) {
       if (aabbOverlap(hitX, hitY, hitW, hitH, this.boss.x, this.boss.y, this.boss.w, this.boss.h)) {
-        this.damageBoss(suit.meleeDamage);
+        this.damageBoss(meleeDmg);
         hitSomething = true;
       }
     }
@@ -1118,7 +1170,10 @@ export class GameEngine {
   private updatePickups(): void {
     const p = this.player;
     const suit = getSuit(p.suitId);
-    const magnetRadius = suit.tokenMagnetRadius + (getMount(p.mountId)?.magnetBonus ?? 0);
+    const magnetRadius =
+      suit.tokenMagnetRadius +
+      (getMount(p.mountId)?.magnetBonus ?? 0) +
+      (getBackpack(p.backpackId)?.magnetBonus ?? 0);
     const px = p.x + p.w * 0.5;
     const py = p.y + p.h * 0.5;
     for (const pk of this.level.pickups) {
@@ -1266,8 +1321,29 @@ export class GameEngine {
         const mount = getMount(p.mountId);
         const mountCrush = Boolean(mount?.crushEnemies && (Math.abs(p.vx) > 250 || p.dashTimer > 0));
         if (mountCrush) {
-          this.damageEnemy(e, 4);
-          this.addFloatingText(e.x + e.w * 0.5, e.y - 10, 'BAM!', mount!.accent, 20);
+          const isSheepMount = mount?.id === 'lightning_sheep';
+          const isDragonMount = mount?.id === 'dragon';
+          const isSharkMount = mount?.id === 'shark';
+          const isTrexMount = mount?.id === 'trex';
+          this.damageEnemy(
+            e,
+            isSheepMount ? 24 : isDragonMount ? 18 : isSharkMount ? 12 : isTrexMount ? 8 : 4
+          );
+          this.addFloatingText(
+            e.x + e.w * 0.5,
+            e.y - 10,
+            isSheepMount
+              ? 'ZAP!'
+              : isDragonMount
+              ? 'BRÛLE!'
+              : isSharkMount
+              ? 'CHOMP!'
+              : isTrexMount
+              ? 'ROAR!'
+              : 'BAM!',
+            mount!.accent,
+            isSheepMount || isDragonMount || isSharkMount || isTrexMount ? 24 : 20
+          );
         } else if (p.vy > 60 && p.y + p.h - p.vy * dt <= e.y + 20) {
           p.vy = -520;
           p.jumpsRemaining = 1;
@@ -1615,6 +1691,490 @@ export class GameEngine {
           b.stateTimer = 1.1 / speedMult;
         }
       }
+    } else if (b.kind === 'trex') {
+      // Le T-Rex (World 5 Jurassic Final Boss)
+      if (b.state === 'idle') {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 10);
+        b.x += Math.sign(px - bx) * 158 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.48;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          p.spiderSenseTimer = 0.7;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // Thundering predator jaw charge
+            b.state = 'swoop';
+            b.stateTimer = 0.92;
+            b.vx = Math.sign(px - bx) * 620 * speedMult;
+            audioEngine.playBossRoar();
+            this.shakeMag = 10;
+          } else if (b.attackIndex === 1) {
+            // Volcanic meteor roar barrage
+            b.state = 'barrage';
+            b.stateTimer = 1.0;
+            const shots = b.phase >= 3 ? 6 : b.phase >= 2 ? 5 : 4;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - (by - 32), px - bx) + (i - (shots - 1) * 0.5) * 0.2;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'meteor',
+                x: bx + b.facing * 26,
+                y: by - 36,
+                vx: Math.cos(ang) * 430 * speedMult,
+                vy: Math.sin(ang) * 430 * speedMult - 160,
+                radius: 13,
+                damage: 1,
+                life: 3.0,
+                gravity: 440,
+              });
+            }
+            audioEngine.playBossRoar();
+          } else {
+            // Seismic T-Rex stomp leap
+            b.state = 'leap';
+            b.stateTimer = 1.08;
+            b.vx = Math.sign(px - bx) * 390 * speedMult;
+            b.vy = -790;
+            audioEngine.playBossRoar();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.x += b.vx * dt;
+        if (b.x <= b.arenaLeft) {
+          b.x = b.arenaLeft;
+          b.vx = Math.abs(b.vx) * 0.55;
+          this.shakeMag = 14;
+        } else if (b.x >= b.arenaRight - b.w) {
+          b.x = b.arenaRight - b.w;
+          b.vx = -Math.abs(b.vx) * 0.55;
+          this.shakeMag = 14;
+        }
+        this.spawnBurst(bx, b.arenaFloor - 6, '#f97316', 2, 110);
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.state = 'idle';
+          b.stateTimer = 0.98 / speedMult;
+        }
+      } else if (b.state === 'leap') {
+        b.vy += 1620 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.y + b.h >= b.arenaFloor) {
+          b.y = b.arenaFloor - b.h;
+          b.vy = 0;
+          b.vx = 0;
+          this.shakeMag = 24;
+          this.particles.push({
+            x: bx,
+            y: b.arenaFloor - 12,
+            vx: 0,
+            vy: 0,
+            size: 96,
+            color: '#ef4444',
+            alpha: 0.95,
+            life: 0.45,
+            maxLife: 0.45,
+            gravity: 0,
+            kind: 'ring',
+          });
+          for (const dir of [-1, 1]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'boss',
+              kind: 'meteor',
+              x: bx + dir * 42,
+              y: b.arenaFloor - 28,
+              vx: dir * 450 * speedMult,
+              vy: -60,
+              radius: 13,
+              damage: 1,
+              life: 2.4,
+              gravity: 180,
+            });
+          }
+          audioEngine.playExplosion();
+          b.state = 'idle';
+          b.stateTimer = 1.0 / speedMult;
+        }
+      } else {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 8);
+        if (b.stateTimer <= 0) {
+          b.state = 'idle';
+          b.stateTimer = 1.05 / speedMult;
+        }
+      }
+    } else if (b.kind === 'venomshark') {
+      // Le Requin Venom (World 6 Aquatic Final Boss)
+      if (b.state === 'idle') {
+        b.y += (b.arenaFloor - b.h - b.y - Math.sin(this.worldTime * 3.2) * 14) * Math.min(1, dt * 8);
+        b.x += Math.sign(px - bx) * 175 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.44;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          p.spiderSenseTimer = 0.72;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // High-speed torpedo bite dash
+            b.state = 'swoop';
+            b.stateTimer = 0.9;
+            b.vx = Math.sign(px - bx) * 680 * speedMult;
+            audioEngine.playBossRoar();
+            this.shakeMag = 12;
+          } else if (b.attackIndex === 1) {
+            // Symbiote tide barrage
+            b.state = 'barrage';
+            b.stateTimer = 0.95;
+            const shots = b.phase >= 3 ? 7 : b.phase >= 2 ? 5 : 4;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - by, px - bx) + (i - (shots - 1) * 0.5) * 0.18;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'tide',
+                x: bx + b.facing * 36,
+                y: by - 8,
+                vx: Math.cos(ang) * 470 * speedMult,
+                vy: Math.sin(ang) * 470 * speedMult,
+                radius: 11,
+                damage: 1,
+                life: 2.8,
+                gravity: 60,
+              });
+            }
+            audioEngine.playWebShoot();
+          } else {
+            // Abyssal breach leap crashing into dual ground tide waves
+            b.state = 'leap';
+            b.stateTimer = 1.08;
+            b.vx = Math.sign(px - bx) * 410 * speedMult;
+            b.vy = -810;
+            audioEngine.playBossRoar();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.x += b.vx * dt;
+        if (b.x <= b.arenaLeft) {
+          b.x = b.arenaLeft;
+          b.vx = Math.abs(b.vx) * 0.6;
+          this.shakeMag = 15;
+        } else if (b.x >= b.arenaRight - b.w) {
+          b.x = b.arenaRight - b.w;
+          b.vx = -Math.abs(b.vx) * 0.6;
+          this.shakeMag = 15;
+        }
+        this.spawnBurst(bx - Math.sign(b.vx) * 42, by + 12, '#22d3ee', 2, 130);
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.state = 'idle';
+          b.stateTimer = 0.9 / speedMult;
+        }
+      } else if (b.state === 'leap') {
+        b.vy += 1600 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.y + b.h >= b.arenaFloor) {
+          b.y = b.arenaFloor - b.h;
+          b.vy = 0;
+          b.vx = 0;
+          this.shakeMag = 26;
+          this.particles.push({
+            x: bx,
+            y: b.arenaFloor - 12,
+            vx: 0,
+            vy: 0,
+            size: 108,
+            color: '#22d3ee',
+            alpha: 0.95,
+            life: 0.48,
+            maxLife: 0.48,
+            gravity: 0,
+            kind: 'ring',
+          });
+          for (const dir of [-1, 1]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'boss',
+              kind: 'tide',
+              x: bx + dir * 48,
+              y: b.arenaFloor - 26,
+              vx: dir * 490 * speedMult,
+              vy: 0,
+              radius: 13,
+              damage: 1,
+              life: 2.4,
+              gravity: 0,
+            });
+          }
+          audioEngine.playExplosion();
+          b.state = 'idle';
+          b.stateTimer = 0.95 / speedMult;
+        }
+      } else {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 8);
+        if (b.stateTimer <= 0) {
+          b.state = 'idle';
+          b.stateTimer = 0.98 / speedMult;
+        }
+      }
+    } else if (b.kind === 'dragon') {
+      // Le Dragon de Lave (World 7 Volcano Final Boss - 500 PV)
+      if (b.state === 'hover') {
+        const hoverY = 175 + Math.sin(this.worldTime * 2.8) * 42;
+        b.y += (hoverY - b.y) * Math.min(1, dt * 4);
+        b.x += Math.sin(this.worldTime * 1.6) * 190 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.45;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          p.spiderSenseTimer = 0.72;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // Sweeping Fireball Breath Barrage
+            b.state = 'barrage';
+            b.stateTimer = 1.0;
+            const shots = b.phase >= 3 ? 7 : b.phase >= 2 ? 5 : 4;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - by, px - bx) + (i - (shots - 1) * 0.5) * 0.17;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'fireball',
+                x: bx + b.facing * 52,
+                y: by - 14,
+                vx: Math.cos(ang) * 490 * speedMult,
+                vy: Math.sin(ang) * 490 * speedMult,
+                radius: 13,
+                damage: 1,
+                life: 3.0,
+                gravity: 40,
+              });
+            }
+            audioEngine.playBossRoar();
+            this.shakeMag = 11;
+          } else if (b.attackIndex === 1) {
+            // Blazing Sky Swoop across the caldera
+            b.state = 'swoop';
+            b.stateTimer = 1.05;
+            b.vx = Math.sign(px - bx) * 660 * speedMult;
+            b.vy = (py - by) * 1.15;
+            audioEngine.playBossRoar();
+          } else {
+            // Volcanic Dive Slam emitting dual magma shockwaves
+            b.state = 'slam';
+            b.stateTimer = 1.2;
+            b.vx = Math.sign(px - bx) * 240 * speedMult;
+            b.vy = 780;
+            audioEngine.playExplosion();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.y = Math.max(95, Math.min(b.arenaFloor - b.h - 20, b.y));
+        if (b.x <= b.arenaLeft) {
+          b.x = b.arenaLeft;
+          b.vx = Math.abs(b.vx) * 0.7;
+          this.shakeMag = 14;
+        } else if (b.x >= b.arenaRight - b.w) {
+          b.x = b.arenaRight - b.w;
+          b.vx = -Math.abs(b.vx) * 0.7;
+          this.shakeMag = 14;
+        }
+        this.spawnBurst(bx - Math.sign(b.vx) * 48, by + 6, '#f97316', 2, 130);
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.vy = 0;
+          b.state = 'hover';
+          b.stateTimer = 1.05 / speedMult;
+        }
+      } else if (b.state === 'slam') {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.y + b.h >= b.arenaFloor) {
+          b.y = b.arenaFloor - b.h;
+          b.vx = 0;
+          b.vy = 0;
+          this.shakeMag = 28;
+          this.particles.push({
+            x: bx,
+            y: b.arenaFloor - 12,
+            vx: 0,
+            vy: 0,
+            size: 118,
+            color: '#f97316',
+            alpha: 0.95,
+            life: 0.5,
+            maxLife: 0.5,
+            gravity: 0,
+            kind: 'ring',
+          });
+          for (const dir of [-1, 1]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'boss',
+              kind: 'fireball',
+              x: bx + dir * 50,
+              y: b.arenaFloor - 28,
+              vx: dir * 520 * speedMult,
+              vy: 0,
+              radius: 14,
+              damage: 1,
+              life: 2.4,
+              gravity: 0,
+            });
+          }
+          audioEngine.playExplosion();
+          b.state = 'hover';
+          b.stateTimer = 1.15 / speedMult;
+        }
+      } else {
+        if (b.stateTimer <= 0) {
+          b.state = 'hover';
+          b.stateTimer = 1.0 / speedMult;
+        }
+      }
+    } else if (b.kind === 'zeus') {
+      // Zeus, Roi de l'Olympe (World 8 Cloud Final Boss - 500 PV)
+      if (b.state === 'hover') {
+        const hoverY = 170 + Math.sin(this.worldTime * 2.5) * 38;
+        b.y += (hoverY - b.y) * Math.min(1, dt * 4.2);
+        b.x += Math.sin(this.worldTime * 1.45) * 205 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.44;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          p.spiderSenseTimer = 0.72;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // Olympic Lightning Bolt Barrage
+            b.state = 'barrage';
+            b.stateTimer = 0.95;
+            const shots = b.phase >= 3 ? 7 : b.phase >= 2 ? 5 : 4;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - by, px - bx) + (i - (shots - 1) * 0.5) * 0.18;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'lightning',
+                x: bx + b.facing * 38,
+                y: by - 12,
+                vx: Math.cos(ang) * 530 * speedMult,
+                vy: Math.sin(ang) * 530 * speedMult,
+                radius: 12,
+                damage: 1,
+                life: 2.8,
+                gravity: 0,
+              });
+            }
+            this.spawnBurst(bx, by - 10, '#facc15', 10, 180);
+            audioEngine.playWebShoot();
+            this.shakeMag = 10;
+          } else if (b.attackIndex === 1) {
+            // Electric Sky Swoop across Olympus
+            b.state = 'swoop';
+            b.stateTimer = 1.0;
+            b.vx = Math.sign(px - bx) * 690 * speedMult;
+            b.vy = (py - by) * 1.1;
+            audioEngine.playBossRoar();
+          } else {
+            // Thunder Dive Slam emitting dual lightning shockwaves
+            b.state = 'slam';
+            b.stateTimer = 1.18;
+            b.vx = Math.sign(px - bx) * 260 * speedMult;
+            b.vy = 820;
+            audioEngine.playExplosion();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.y = Math.max(92, Math.min(b.arenaFloor - b.h - 20, b.y));
+        if (b.x <= b.arenaLeft) {
+          b.x = b.arenaLeft;
+          b.vx = Math.abs(b.vx) * 0.72;
+          this.shakeMag = 14;
+        } else if (b.x >= b.arenaRight - b.w) {
+          b.x = b.arenaRight - b.w;
+          b.vx = -Math.abs(b.vx) * 0.72;
+          this.shakeMag = 14;
+        }
+        this.spawnBurst(bx - Math.sign(b.vx) * 38, by + 6, '#38bdf8', 2, 145);
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.vy = 0;
+          b.state = 'hover';
+          b.stateTimer = 1.0 / speedMult;
+        }
+      } else if (b.state === 'slam') {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.y + b.h >= b.arenaFloor) {
+          b.y = b.arenaFloor - b.h;
+          b.vx = 0;
+          b.vy = 0;
+          this.shakeMag = 28;
+          this.particles.push({
+            x: bx,
+            y: b.arenaFloor - 12,
+            vx: 0,
+            vy: 0,
+            size: 124,
+            color: '#38bdf8',
+            alpha: 0.95,
+            life: 0.5,
+            maxLife: 0.5,
+            gravity: 0,
+            kind: 'ring',
+          });
+          this.spawnBurst(bx, b.arenaFloor - 14, '#facc15', 14, 240);
+          for (const dir of [-1, 1]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'boss',
+              kind: 'lightning',
+              x: bx + dir * 48,
+              y: b.arenaFloor - 28,
+              vx: dir * 560 * speedMult,
+              vy: 0,
+              radius: 13,
+              damage: 1,
+              life: 2.3,
+              gravity: 0,
+            });
+          }
+          audioEngine.playExplosion();
+          b.state = 'hover';
+          b.stateTimer = 1.1 / speedMult;
+        }
+      } else {
+        if (b.stateTimer <= 0) {
+          b.state = 'hover';
+          b.stateTimer = 0.98 / speedMult;
+        }
+      }
     } else {
       // Le Chasseur Venimeux (World 2 Boss - Ground/Leaping Predator)
       if (b.state === 'idle') {
@@ -1743,12 +2303,17 @@ export class GameEngine {
         if (pl.broken) continue;
         if (pr.x > pl.x && pr.x < pl.x + pl.w && pr.y > pl.y && pr.y < pl.y + pl.h) {
           hit = true;
-          if (pr.kind === 'pumpkin') {
-            this.spawnBurst(pr.x, pr.y, '#f97316', 16, 220);
+          if (pr.kind === 'pumpkin' || pr.kind === 'meteor') {
+            this.spawnBurst(pr.x, pr.y, pr.kind === 'meteor' ? '#ef4444' : '#f97316', 16, 220);
             audioEngine.playExplosion();
-            if (dist(pr.x, pr.y, p.x + p.w * 0.5, p.y + p.h * 0.5) < 76) {
+            if (dist(pr.x, pr.y, p.x + p.w * 0.5, p.y + p.h * 0.5) < (pr.kind === 'meteor' ? 68 : 76)) {
               this.damagePlayer(1);
             }
+          } else if (pr.kind === 'tide') {
+            this.spawnBurst(pr.x, pr.y, '#22d3ee', 10, 170);
+          } else if (pr.kind === 'lightning') {
+            this.spawnBurst(pr.x, pr.y, '#38bdf8', 8, 200);
+            this.spawnBurst(pr.x, pr.y, '#facc15', 6, 170);
           } else {
             this.spawnBurst(pr.x, pr.y, pr.kind === 'web' ? '#f8fafc' : '#ef4444', 5, 100);
           }
@@ -1799,8 +2364,12 @@ export class GameEngine {
         ) {
           hit = true;
           this.damagePlayer(pr.damage);
-          if (pr.kind === 'pumpkin') {
-            this.spawnBurst(pr.x, pr.y, '#f97316', 16, 220);
+          if (pr.kind === 'pumpkin' || pr.kind === 'meteor') {
+            this.spawnBurst(pr.x, pr.y, pr.kind === 'meteor' ? '#ef4444' : '#f97316', 16, 220);
+            audioEngine.playExplosion();
+          } else if (pr.kind === 'lightning') {
+            this.spawnBurst(pr.x, pr.y, '#38bdf8', 10, 210);
+            this.spawnBurst(pr.x, pr.y, '#facc15', 8, 190);
             audioEngine.playExplosion();
           }
         }
@@ -1884,7 +2453,7 @@ export class GameEngine {
       stars,
       damageTaken: this.damageTaken,
       isBoss: this.level.isBoss,
-      isFinalBoss: this.level.id === 40,
+      isFinalBoss: this.level.id === 80,
     });
   }
 
@@ -1976,6 +2545,8 @@ export class GameEngine {
       suitName: getSuit(this.player.suitId).name,
       mountId: this.player.mountId,
       mountName: getMount(this.player.mountId)?.name ?? '',
+      backpackId: this.player.backpackId,
+      backpackName: getBackpack(this.player.backpackId)?.name ?? '',
     });
   }
 }

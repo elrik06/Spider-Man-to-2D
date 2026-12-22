@@ -1,4 +1,5 @@
-import type { LevelRecord, MountId, SaveData, SuitId } from './types';
+import type { BackpackId, LevelRecord, MountId, SaveData, SuitId } from './types';
+import { getBackpack } from './backpacks';
 import { getMount } from './mounts';
 import { getSuit } from './suits';
 
@@ -15,6 +16,8 @@ export function defaultSave(): SaveData {
     equippedSuit: 'classic',
     unlockedMounts: [],
     equippedMount: 'none',
+    unlockedBackpacks: [],
+    equippedBackpack: 'none',
     muted: false,
     campaignCompleted: false,
   };
@@ -36,7 +39,19 @@ export function loadSave(): SaveData {
         : 'classic';
 
     const unlockedMounts: MountId[] = Array.isArray(parsed.unlockedMounts)
-      ? Array.from(new Set<MountId>(parsed.unlockedMounts.filter((m) => m === 'moto' || m === 'jet')))
+      ? Array.from(
+          new Set<MountId>(
+            parsed.unlockedMounts.filter(
+              (m) =>
+                m === 'moto' ||
+                m === 'jet' ||
+                m === 'trex' ||
+                m === 'shark' ||
+                m === 'dragon' ||
+                m === 'lightning_sheep'
+            )
+          )
+        )
       : [];
     const equippedMount: MountId =
       parsed.equippedMount &&
@@ -44,9 +59,30 @@ export function loadSave(): SaveData {
         ? parsed.equippedMount
         : 'none';
 
+    const unlockedBackpacks: BackpackId[] = Array.isArray(parsed.unlockedBackpacks)
+      ? Array.from(
+          new Set<BackpackId>(
+            parsed.unlockedBackpacks.filter(
+              (b) =>
+                b === 'normal' ||
+                b === 'spiderman' ||
+                b === 'venom' ||
+                b === 'docock' ||
+                b === 'gwen' ||
+                b === 'zeus'
+            )
+          )
+        )
+      : [];
+    const equippedBackpack: BackpackId =
+      parsed.equippedBackpack &&
+      (parsed.equippedBackpack === 'none' || unlockedBackpacks.includes(parsed.equippedBackpack))
+        ? parsed.equippedBackpack
+        : 'none';
+
     return {
       unlockedLevel:
-        typeof parsed.unlockedLevel === 'number' ? Math.max(1, Math.min(40, parsed.unlockedLevel)) : 1,
+        typeof parsed.unlockedLevel === 'number' ? Math.max(1, Math.min(80, parsed.unlockedLevel)) : 1,
       unlockAll: Boolean(parsed.unlockAll),
       records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
       totalScore,
@@ -56,6 +92,8 @@ export function loadSave(): SaveData {
       equippedSuit,
       unlockedMounts,
       equippedMount,
+      unlockedBackpacks,
+      equippedBackpack,
       muted: Boolean(parsed.muted),
       campaignCompleted: Boolean(parsed.campaignCompleted),
     };
@@ -92,7 +130,7 @@ export function recordLevelCompletion(
   };
   const records = { ...save.records, [levelId]: updatedRecord };
   const totalScore = Object.values(records).reduce((acc, r) => acc + r.bestScore, 0);
-  const unlockedLevel = Math.min(40, Math.max(save.unlockedLevel, levelId + 1));
+  const unlockedLevel = Math.min(80, Math.max(save.unlockedLevel, levelId + 1));
   const next: SaveData = {
     ...save,
     records,
@@ -100,7 +138,7 @@ export function recordLevelCompletion(
     // Every completed level awards its full score to the spendable wallet
     pointsBalance: save.pointsBalance + score,
     unlockedLevel,
-    campaignCompleted: save.campaignCompleted || levelId === 40,
+    campaignCompleted: save.campaignCompleted || levelId === 80,
   };
   persistSave(next);
   return next;
@@ -159,6 +197,36 @@ export function purchaseMount(save: SaveData, mountId: MountId): SaveData {
 export function equipMount(save: SaveData, mountId: MountId): SaveData {
   if (mountId !== 'none' && !save.unlockedMounts.includes(mountId)) return save;
   const next = { ...save, equippedMount: mountId };
+  persistSave(next);
+  return next;
+}
+
+export function purchaseBackpack(save: SaveData, backpackId: BackpackId): SaveData {
+  if (backpackId === 'none') {
+    return equipBackpack(save, 'none');
+  }
+  if (save.unlockedBackpacks.includes(backpackId)) {
+    const next = { ...save, equippedBackpack: backpackId };
+    persistSave(next);
+    return next;
+  }
+  const spec = getBackpack(backpackId);
+  if (!spec || save.pointsBalance < spec.price) {
+    return save;
+  }
+  const next: SaveData = {
+    ...save,
+    pointsBalance: save.pointsBalance - spec.price,
+    unlockedBackpacks: [...save.unlockedBackpacks, backpackId],
+    equippedBackpack: backpackId,
+  };
+  persistSave(next);
+  return next;
+}
+
+export function equipBackpack(save: SaveData, backpackId: BackpackId): SaveData {
+  if (backpackId !== 'none' && !save.unlockedBackpacks.includes(backpackId)) return save;
+  const next = { ...save, equippedBackpack: backpackId };
   persistSave(next);
   return next;
 }

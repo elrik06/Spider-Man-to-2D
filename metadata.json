@@ -1,6 +1,6 @@
 {
   "name": "Spider-Man : Ombres de la Métropole",
-  "description": "Jeu d'action-plateforme 2D Spider-Man avec 40 niveaux, 4 biomes (ville, jungle urbaine de nuit, neige, désert), 4 boss, marché de tenues et montures, scénario début-fin et support complet de la manette.",
+  "description": "Jeu d'action-plateforme 2D Spider-Man avec 60 niveaux, 6 biomes (ville, jungle urbaine de nuit, neige, désert, Jurassique, aquatique), 6 boss jusqu'au Requin Venom, tenue Spider-Man Aquaman, monture Requin Spider-Man, musique Sunflower dans le menu et manette complète partout.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

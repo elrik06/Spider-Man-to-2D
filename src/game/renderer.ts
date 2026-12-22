@@ -14,16 +14,24 @@ import type {
   SwingAnchor,
 } from './types';
 
+import aquaticBgImg from '../assets/images/biome_aquatic_ocean_1797955289619.jpg';
 import cityBgImg from '../assets/images/biome_city_sunset_1797948196603.jpg';
+import cloudBgImg from '../assets/images/biome_cloud_olympus_1797957624808.jpg';
 import desertBgImg from '../assets/images/biome_desert_dunes_1797951520180.jpg';
 import jungleBgImg from '../assets/images/biome_jungle_night_1797948196461.jpg';
+import jurassicBgImg from '../assets/images/biome_jurassic_jungle_1797954119658.jpg';
 import snowBgImg from '../assets/images/biome_snow_city_1797949314281.jpg';
 import titleArtImg from '../assets/images/title_spider_city_1797948195621.jpg';
+import volcanoBgImg from '../assets/images/biome_volcano_magma_1797956729010.jpg';
 
+export const AQUATIC_BG_URL = aquaticBgImg;
 export const CITY_BG_URL = cityBgImg;
+export const CLOUD_BG_URL = cloudBgImg;
 export const JUNGLE_BG_URL = jungleBgImg;
 export const SNOW_BG_URL = snowBgImg;
 export const DESERT_BG_URL = desertBgImg;
+export const JURASSIC_BG_URL = jurassicBgImg;
+export const VOLCANO_BG_URL = volcanoBgImg;
 export const TITLE_ART_URL = titleArtImg;
 
 interface AmbientMote {
@@ -40,10 +48,18 @@ export class GameRenderer {
   private jungleImg = new Image();
   private snowImg = new Image();
   private desertImg = new Image();
+  private jurassicImg = new Image();
+  private aquaticImg = new Image();
+  private volcanoImg = new Image();
+  private cloudImg = new Image();
   private cityLoaded = false;
   private jungleLoaded = false;
   private snowLoaded = false;
   private desertLoaded = false;
+  private jurassicLoaded = false;
+  private aquaticLoaded = false;
+  private volcanoLoaded = false;
+  private cloudLoaded = false;
   private motes: AmbientMote[] = [];
 
   constructor() {
@@ -51,10 +67,18 @@ export class GameRenderer {
     this.jungleImg.onload = () => (this.jungleLoaded = true);
     this.snowImg.onload = () => (this.snowLoaded = true);
     this.desertImg.onload = () => (this.desertLoaded = true);
+    this.jurassicImg.onload = () => (this.jurassicLoaded = true);
+    this.aquaticImg.onload = () => (this.aquaticLoaded = true);
+    this.volcanoImg.onload = () => (this.volcanoLoaded = true);
+    this.cloudImg.onload = () => (this.cloudLoaded = true);
     this.cityImg.src = CITY_BG_URL;
     this.jungleImg.src = JUNGLE_BG_URL;
     this.snowImg.src = SNOW_BG_URL;
     this.desertImg.src = DESERT_BG_URL;
+    this.jurassicImg.src = JURASSIC_BG_URL;
+    this.aquaticImg.src = AQUATIC_BG_URL;
+    this.volcanoImg.src = VOLCANO_BG_URL;
+    this.cloudImg.src = CLOUD_BG_URL;
 
     for (let i = 0; i < 64; i++) {
       this.motes.push({
@@ -219,6 +243,14 @@ export class GameRenderer {
         ? 'rgba(15, 34, 60, 0.28)'
         : level.biome === 'desert'
         ? 'rgba(92, 42, 12, 0.28)'
+        : level.biome === 'jurassic'
+        ? 'rgba(20, 40, 24, 0.34)'
+        : level.biome === 'aquatic'
+        ? 'rgba(6, 40, 58, 0.36)'
+        : level.biome === 'volcano'
+        ? 'rgba(42, 10, 8, 0.4)'
+        : level.biome === 'cloud'
+        ? 'rgba(14, 116, 144, 0.24)'
         : 'rgba(2, 6, 15, 0.52)'
     );
     ctx.fillStyle = vig;
@@ -248,6 +280,26 @@ export class GameRenderer {
       grad.addColorStop(0.45, '#d97706');
       grad.addColorStop(0.8, '#f59e0b');
       grad.addColorStop(1, '#fde68a');
+    } else if (biome === 'jurassic') {
+      grad.addColorStop(0, '#134e4a');
+      grad.addColorStop(0.48, '#3f6212');
+      grad.addColorStop(0.82, '#c2410c');
+      grad.addColorStop(1, '#fb923c');
+    } else if (biome === 'aquatic') {
+      grad.addColorStop(0, '#0c4a6e');
+      grad.addColorStop(0.38, '#0284c7');
+      grad.addColorStop(0.75, '#0f766e');
+      grad.addColorStop(1, '#082f49');
+    } else if (biome === 'volcano') {
+      grad.addColorStop(0, '#1c0a0d');
+      grad.addColorStop(0.45, '#5c1414');
+      grad.addColorStop(0.8, '#b91c1c');
+      grad.addColorStop(1, '#f97316');
+    } else if (biome === 'cloud') {
+      grad.addColorStop(0, '#0284c7');
+      grad.addColorStop(0.45, '#38bdf8');
+      grad.addColorStop(0.78, '#bae6fd');
+      grad.addColorStop(1, '#fef3c7');
     } else {
       grad.addColorStop(0, '#040a14');
       grad.addColorStop(0.5, '#0c1f29');
@@ -263,6 +315,14 @@ export class GameRenderer {
         ? this.snowImg
         : biome === 'desert'
         ? this.desertImg
+        : biome === 'jurassic'
+        ? this.jurassicImg
+        : biome === 'aquatic'
+        ? this.aquaticImg
+        : biome === 'volcano'
+        ? this.volcanoImg
+        : biome === 'cloud'
+        ? this.cloudImg
         : this.jungleImg;
     const loaded =
       biome === 'city'
@@ -271,6 +331,14 @@ export class GameRenderer {
         ? this.snowLoaded
         : biome === 'desert'
         ? this.desertLoaded
+        : biome === 'jurassic'
+        ? this.jurassicLoaded
+        : biome === 'aquatic'
+        ? this.aquaticLoaded
+        : biome === 'volcano'
+        ? this.volcanoLoaded
+        : biome === 'cloud'
+        ? this.cloudLoaded
         : this.jungleLoaded;
     if (loaded) {
       const scale = Math.max(viewH / img.height, 1.0);
@@ -293,22 +361,39 @@ export class GameRenderer {
         ? 'rgba(15, 35, 65, 0.18)'
         : biome === 'desert'
         ? 'rgba(66, 32, 6, 0.16)'
+        : biome === 'jurassic'
+        ? 'rgba(22, 34, 18, 0.22)'
+        : biome === 'aquatic'
+        ? 'rgba(6, 46, 68, 0.22)'
+        : biome === 'volcano'
+        ? 'rgba(38, 10, 8, 0.2)'
+        : biome === 'cloud'
+        ? 'rgba(12, 74, 110, 0.14)'
         : 'rgba(5, 16, 22, 0.26)';
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Subtle moonlight shafts in Jungle biome
-    if (biome === 'jungle') {
+    // Subtle moonlight / sunbeam god rays in Jungle, Aquatic & Cloud Olympus biomes
+    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      for (let i = 0; i < 3; i++) {
-        const bx = viewW * (0.2 + i * 0.3) + Math.sin(time * 0.2 + i) * 30;
-        const beam = ctx.createLinearGradient(bx, 0, bx - 120, viewH);
-        beam.addColorStop(0, 'rgba(134, 239, 172, 0.08)');
-        beam.addColorStop(1, 'rgba(134, 239, 172, 0)');
+      const rayColor =
+        biome === 'aquatic'
+          ? '103, 232, 249'
+          : biome === 'cloud'
+          ? '254, 240, 138'
+          : '134, 239, 172';
+      for (let i = 0; i < (biome === 'jungle' ? 3 : 4); i++) {
+        const bx = viewW * (0.16 + i * 0.26) + Math.sin(time * 0.25 + i) * 34;
+        const beam = ctx.createLinearGradient(bx, 0, bx - 140, viewH);
+        beam.addColorStop(
+          0,
+          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : 0.08})`
+        );
+        beam.addColorStop(1, `rgba(${rayColor}, 0)`);
         ctx.fillStyle = beam;
         ctx.beginPath();
-        ctx.moveTo(bx - 40, 0);
-        ctx.lineTo(bx + 70, 0);
+        ctx.moveTo(bx - 42, 0);
+        ctx.lineTo(bx + 76, 0);
         ctx.lineTo(bx - 80, viewH);
         ctx.lineTo(bx - 210, viewH);
         ctx.closePath();
@@ -375,6 +460,79 @@ export class GameRenderer {
         ctx.fill();
         ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
         ctx.fillRect(bx + 14, baseY - bh * 0.72, Math.max(0, bw - 28), 6);
+      } else if (biome === 'jurassic') {
+        // Distant volcanic ridges & lush prehistoric canopy silhouettes
+        ctx.fillStyle = 'rgba(20, 46, 28, 0.56)';
+        ctx.beginPath();
+        ctx.moveTo(bx - 30, baseY);
+        ctx.lineTo(bx + bw * 0.42, baseY - bh * 0.86);
+        ctx.lineTo(bx + bw * 0.58, baseY - bh * 0.86);
+        ctx.lineTo(bx + bw + 34, baseY);
+        ctx.closePath();
+        ctx.fill();
+        if (Math.abs(idx) % 3 === 0) {
+          ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+          ctx.fillRect(bx + bw * 0.42, baseY - bh * 0.86, bw * 0.16, 8);
+        }
+      } else if (biome === 'aquatic') {
+        // Sunken skyscrapers + swaying underwater kelp silhouettes
+        ctx.fillStyle = 'rgba(7, 42, 62, 0.56)';
+        ctx.fillRect(bx, baseY - bh * 0.9, bw, bh * 0.9);
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
+        for (let wy = baseY - bh * 0.9 + 22; wy < baseY - 24; wy += 28) {
+          for (let wx = bx + 14; wx < bx + bw - 16; wx += 24) {
+            if (((Math.floor(wx + wy) * 19) % 5) < 2) {
+              ctx.fillRect(wx, wy, 8, 10);
+            }
+          }
+        }
+        ctx.strokeStyle = 'rgba(20, 184, 166, 0.48)';
+        ctx.lineWidth = 4;
+        const sway = Math.sin(time * 1.4 + idx) * 12;
+        ctx.beginPath();
+        ctx.moveTo(bx + bw * 0.2, baseY);
+        ctx.quadraticCurveTo(bx + bw * 0.2 + sway, baseY - 90, bx + bw * 0.18 - sway * 0.6, baseY - 190 - hash * 70);
+        ctx.stroke();
+      } else if (biome === 'volcano') {
+        // Jagged obsidian volcanic spires with glowing magma veins
+        ctx.fillStyle = 'rgba(28, 12, 12, 0.68)';
+        ctx.beginPath();
+        ctx.moveTo(bx - 24, baseY);
+        ctx.lineTo(bx + bw * 0.36, baseY - bh * 0.92);
+        ctx.lineTo(bx + bw * 0.54, baseY - bh * 0.68);
+        ctx.lineTo(bx + bw * 0.72, baseY - bh * 0.84);
+        ctx.lineTo(bx + bw + 28, baseY);
+        ctx.closePath();
+        ctx.fill();
+        if (Math.abs(idx) % 2 === 0) {
+          ctx.strokeStyle = `rgba(249, 115, 22, ${0.3 + Math.sin(time * 2 + idx) * 0.12})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.36, baseY - bh * 0.9);
+          ctx.lineTo(bx + bw * 0.44, baseY - bh * 0.52);
+          ctx.lineTo(bx + bw * 0.32, baseY - bh * 0.2);
+          ctx.stroke();
+        }
+      } else if (biome === 'cloud') {
+        // Floating Olympus marble columns & billowing golden-white clouds
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.52)';
+        ctx.beginPath();
+        ctx.ellipse(bx + bw * 0.5, baseY - bh * 0.45, bw * 0.65, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.48)';
+        ctx.fillRect(bx + bw * 0.22, baseY - bh * 0.85, 16, bh * 0.45);
+        ctx.fillRect(bx + bw * 0.64, baseY - bh * 0.78, 16, bh * 0.38);
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.38)';
+        ctx.fillRect(bx + bw * 0.16, baseY - bh * 0.88, bw * 0.68, 7);
+        if (Math.abs(idx) % 3 === 0 && Math.sin(time * 5 + idx) > 0.72) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.5, 0);
+          ctx.lineTo(bx + bw * 0.44, baseY - bh * 0.5);
+          ctx.lineTo(bx + bw * 0.56, baseY - bh * 0.3);
+          ctx.stroke();
+        }
       } else {
         ctx.fillStyle = 'rgba(8, 22, 24, 0.72)';
         ctx.fillRect(bx, baseY - bh, bw, bh);
@@ -596,6 +754,197 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (p.decor === 'fern' && biome === 'jurassic') {
+      const fx = x + p.w * 0.24;
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 4;
+      for (let i = -2; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(fx, y);
+        ctx.quadraticCurveTo(fx + i * 11, y - 28, fx + i * 18, y - 16 - Math.abs(i) * 4);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 2;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(fx, y);
+        ctx.quadraticCurveTo(fx + i * 8, y - 24, fx + i * 14, y - 18);
+        ctx.stroke();
+      }
+    } else if (p.decor === 'volcano_rock' && biome === 'jurassic') {
+      const rx = x + p.w * 0.72;
+      ctx.fillStyle = '#44403c';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(rx - 20, y);
+      ctx.lineTo(rx - 10, y - 34);
+      ctx.lineTo(rx + 8, y - 38);
+      ctx.lineTo(rx + 22, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(rx - 8, y - 32, 14, 4);
+    } else if (p.decor === 'dino_egg' && biome === 'jurassic') {
+      const ex = x + p.w * 0.28;
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(ex, y - 15, 11, 15, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.arc(ex - 4, y - 18, 3, 0, Math.PI * 2);
+      ctx.arc(ex + 4, y - 12, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'coral' && biome === 'aquatic') {
+      const cx = x + p.w * 0.72;
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.lineTo(cx, y - 28);
+      ctx.moveTo(cx, y - 12);
+      ctx.lineTo(cx - 12, y - 26);
+      ctx.moveTo(cx, y - 16);
+      ctx.lineTo(cx + 14, y - 30);
+      ctx.stroke();
+      ctx.fillStyle = '#fda4af';
+      ctx.beginPath();
+      ctx.arc(cx - 12, y - 26, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx + 14, y - 30, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx, y - 29, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'shell' && biome === 'aquatic') {
+      const sx = x + p.w * 0.26;
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(sx, y - 4, 11, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(sx, y - 8, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'seaweed' && biome === 'aquatic') {
+      const wx = x + p.w * 0.22;
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = 4;
+      for (let i = 0; i < 3; i++) {
+        const sway = Math.sin(time * 2.5 + i + wx) * 6;
+        ctx.beginPath();
+        ctx.moveTo(wx + i * 9, y);
+        ctx.quadraticCurveTo(wx + i * 9 + sway, y - 20, wx + i * 9 - sway * 0.6, y - 40 - (i % 2) * 10);
+        ctx.stroke();
+      }
+    } else if (p.decor === 'obsidian_spire' && biome === 'volcano') {
+      const sx = x + p.w * 0.72;
+      ctx.fillStyle = '#1c1917';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx - 18, y);
+      ctx.lineTo(sx - 6, y - 48);
+      ctx.lineTo(sx + 2, y - 62);
+      ctx.lineTo(sx + 14, y - 34);
+      ctx.lineTo(sx + 20, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx, y - 46);
+      ctx.lineTo(sx + 4, y - 16);
+      ctx.stroke();
+    } else if (p.decor === 'volcano_vent' && biome === 'volcano') {
+      const vx = x + p.w * 0.26;
+      ctx.fillStyle = '#292524';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(vx - 16, y);
+      ctx.lineTo(vx - 9, y - 20);
+      ctx.lineTo(vx + 9, y - 20);
+      ctx.lineTo(vx + 16, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      const glow = ctx.createRadialGradient(vx, y - 22, 2, vx, y - 22, 20);
+      glow.addColorStop(0, 'rgba(251, 146, 60, 0.85)');
+      glow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(vx, y - 22, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(vx - 6, y - 21, 12, 4);
+    } else if (p.decor === 'ember_pot' && biome === 'volcano') {
+      const ex = x + p.w * 0.24;
+      ctx.fillStyle = '#44403c';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(ex - 10, y - 16, 20, 16);
+      ctx.strokeRect(ex - 10, y - 16, 20, 16);
+      ctx.fillStyle = Math.sin(time * 8 + ex) > 0 ? '#fbbf24' : '#f97316';
+      ctx.beginPath();
+      ctx.arc(ex, y - 18, 7, Math.PI, 0);
+      ctx.fill();
+    } else if (p.decor === 'pillar' && biome === 'cloud') {
+      const px = x + p.w * 0.74;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.fillRect(px - 10, y - 62, 20, 62);
+      ctx.strokeRect(px - 10, y - 62, 20, 62);
+      // Golden Greek capital & base
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(px - 15, y - 68, 30, 8);
+      ctx.strokeRect(px - 15, y - 68, 30, 8);
+      ctx.fillRect(px - 14, y - 8, 28, 8);
+      ctx.strokeRect(px - 14, y - 8, 28, 8);
+    } else if (p.decor === 'cloud_puff' && biome === 'cloud') {
+      const cx = x + p.w * 0.28;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx - 12, y - 8, 12, Math.PI, 0);
+      ctx.arc(cx, y - 12, 16, Math.PI, 0);
+      ctx.arc(cx + 14, y - 8, 11, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (p.decor === 'lightning_rod' && biome === 'cloud') {
+      const rx = x + p.w * 0.26;
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(rx, y);
+      ctx.lineTo(rx, y - 42);
+      ctx.stroke();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      const pulse = 0.55 + 0.45 * Math.sin(time * 12 + rx);
+      ctx.fillStyle = `rgba(56, 189, 248, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(rx, y - 44, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(rx, y - 44, 3.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Main platform body
@@ -768,6 +1117,120 @@ export class GameRenderer {
       ctx.fillRect(x, y, p.w, p.h);
       ctx.fillStyle = '#fffbeb';
       ctx.fillRect(x, y, p.w, 5);
+    } else if (p.kind === 'fossil') {
+      const fGrad = ctx.createLinearGradient(0, y, 0, y + 180);
+      fGrad.addColorStop(0, '#57534e');
+      fGrad.addColorStop(0.24, '#362e29');
+      fGrad.addColorStop(1, '#1c1917');
+      ctx.fillStyle = fGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      // Prehistoric fern-green top rim
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(x, y, p.w, 11);
+      ctx.fillStyle = '#86efac';
+      ctx.fillRect(x, y, p.w, 4);
+      // Embedded fossil bones/ribs
+      ctx.fillStyle = '#e7e5e4';
+      for (let fx = x + 36; fx < x + p.w - 40; fx += 78) {
+        ctx.beginPath();
+        ctx.ellipse(fx, y + 48, 12, 5, 0.3, 0, Math.PI * 2);
+        ctx.ellipse(fx + 14, y + 60, 10, 4, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'fern') {
+      const jGrad = ctx.createLinearGradient(0, y, 0, y + p.h);
+      jGrad.addColorStop(0, '#22c55e');
+      jGrad.addColorStop(0.35, '#15803d');
+      jGrad.addColorStop(1, '#14532d');
+      ctx.fillStyle = jGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#bef264';
+      ctx.fillRect(x, y, p.w, 5);
+    } else if (p.kind === 'coral') {
+      const cGrad = ctx.createLinearGradient(0, y, 0, y + 180);
+      cGrad.addColorStop(0, '#0f766e');
+      cGrad.addColorStop(0.24, '#115e59');
+      cGrad.addColorStop(1, '#082f49');
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillRect(x, y, p.w, 11);
+      ctx.fillStyle = '#99f6e4';
+      ctx.fillRect(x, y, p.w, 4);
+      // Sunken mosaic coral nodes
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+      for (let cx = x + 32; cx < x + p.w - 32; cx += 64) {
+        ctx.beginPath();
+        ctx.arc(cx, y + 48, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'kelp') {
+      const kGrad = ctx.createLinearGradient(0, y, 0, y + p.h);
+      kGrad.addColorStop(0, '#06b6d4');
+      kGrad.addColorStop(0.35, '#0e7490');
+      kGrad.addColorStop(1, '#164e63');
+      ctx.fillStyle = kGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#a5f3fc';
+      ctx.fillRect(x, y, p.w, 5);
+    } else if (p.kind === 'obsidian') {
+      const oGrad = ctx.createLinearGradient(0, y, 0, y + 180);
+      oGrad.addColorStop(0, '#292524');
+      oGrad.addColorStop(0.28, '#1c1917');
+      oGrad.addColorStop(1, '#0c0a09');
+      ctx.fillStyle = oGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      // Glowing molten magma crust top rim
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(x, y, p.w, 10);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(x, y, p.w, 4);
+      // Glowing lava cracks in obsidian rock
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+      ctx.lineWidth = 2;
+      for (let ox = x + 32; ox < x + p.w - 32; ox += 68) {
+        ctx.beginPath();
+        ctx.moveTo(ox, y + 10);
+        ctx.lineTo(ox + 10, y + 36);
+        ctx.lineTo(ox - 4, y + 64);
+        ctx.stroke();
+      }
+    } else if (p.kind === 'basalt') {
+      const bGrad = ctx.createLinearGradient(0, y, 0, y + p.h);
+      bGrad.addColorStop(0, '#7c2d12');
+      bGrad.addColorStop(0.4, '#44403c');
+      bGrad.addColorStop(1, '#1c1917');
+      ctx.fillStyle = bGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(x, y, p.w, 5);
+    } else if (p.kind === 'cloud') {
+      const cGrad = ctx.createLinearGradient(0, y, 0, y + 140);
+      cGrad.addColorStop(0, '#ffffff');
+      cGrad.addColorStop(0.22, '#e0f2fe');
+      cGrad.addColorStop(0.65, '#93c5fd');
+      cGrad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      // Golden sunlit top rim
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(x, y, p.w, 6);
+      // Fluffy scalloped cloud puffs along the top edge
+      ctx.fillStyle = '#ffffff';
+      for (let cx = x + 18; cx < x + p.w - 14; cx += 34) {
+        ctx.beginPath();
+        ctx.arc(cx, y + 10, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'marble') {
+      const mGrad = ctx.createLinearGradient(0, y, 0, y + p.h);
+      mGrad.addColorStop(0, '#f8fafc');
+      mGrad.addColorStop(0.5, '#cbd5e1');
+      mGrad.addColorStop(1, '#64748b');
+      ctx.fillStyle = mGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(x, y, p.w, 5);
     } else {
       // Moss bridge
       ctx.fillStyle = '#164e3f';
@@ -843,6 +1306,60 @@ export class GameRenderer {
         ctx.fill();
         ctx.stroke();
       }
+    } else if (h.kind === 'lava') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(h.x, h.y + 3, h.w, h.h - 3);
+      ctx.fillStyle = '#fb923c';
+      ctx.fillRect(h.x, h.y + 3, h.w, 5);
+      ctx.fillStyle = '#fef08a';
+      for (let bx = h.x + 10; bx < h.x + h.w - 8; bx += 16) {
+        const by = h.y + 2 + Math.sin(time * 6 + bx) * 3;
+        ctx.beginPath();
+        ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (h.kind === 'jellyfish') {
+      const count = Math.max(2, Math.floor(h.w / 24));
+      const sw = h.w / count;
+      for (let i = 0; i < count; i++) {
+        const jx = h.x + i * sw + sw * 0.5;
+        const bob = Math.sin(time * 5 + i + (h.pulseOffset ?? 0)) * 3;
+        const jy = h.y - 2 + bob;
+        ctx.fillStyle = '#e879f9';
+        ctx.strokeStyle = '#67e8f9';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(jx, jy + 8, 9, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(jx - 4, jy + 8);
+        ctx.lineTo(jx - 5, jy + 18);
+        ctx.moveTo(jx, jy + 8);
+        ctx.lineTo(jx + 1, jy + 19);
+        ctx.moveTo(jx + 4, jy + 8);
+        ctx.lineTo(jx + 5, jy + 18);
+        ctx.stroke();
+      }
+    } else if (h.kind === 'lightning_arc') {
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fillRect(h.x, h.y + 8, h.w, h.h - 8);
+      const pulse = 0.65 + 0.35 * Math.sin(time * 20 + (h.pulseOffset ?? 0));
+      ctx.strokeStyle = `rgba(250, 204, 21, ${pulse})`;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let sx = h.x; sx <= h.x + h.w; sx += 9) {
+        const sy = h.y + 3 + (Math.sin(sx * 0.8 + time * 30) > 0 ? -7 : 5);
+        if (sx === h.x) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
     } else {
       ctx.fillStyle = '#84cc16';
       ctx.fillRect(h.x, h.y + 4, h.w, h.h - 4);
@@ -928,6 +1445,14 @@ export class GameRenderer {
         ? 'rgba(56, 189, 248, 0.34)'
         : biome === 'desert'
         ? 'rgba(251, 191, 36, 0.36)'
+        : biome === 'jurassic'
+        ? 'rgba(249, 115, 22, 0.38)'
+        : biome === 'aquatic'
+        ? 'rgba(34, 211, 238, 0.38)'
+        : biome === 'volcano'
+        ? 'rgba(249, 115, 22, 0.42)'
+        : biome === 'cloud'
+        ? 'rgba(250, 204, 21, 0.4)'
         : 'rgba(52, 211, 153, 0.32)'
     );
     ctx.fillStyle = beam;
@@ -942,6 +1467,14 @@ export class GameRenderer {
         ? '#38bdf8'
         : biome === 'desert'
         ? '#fbbf24'
+        : biome === 'jurassic'
+        ? '#f97316'
+        : biome === 'aquatic'
+        ? '#22d3ee'
+        : biome === 'volcano'
+        ? '#ef4444'
+        : biome === 'cloud'
+        ? '#facc15'
         : '#34d399';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -958,7 +1491,16 @@ export class GameRenderer {
     ctx.stroke();
 
     // Label arrow
-    ctx.fillStyle = biome === 'city' || biome === 'desert' ? '#fde68a' : '#a7f3d0';
+    ctx.fillStyle =
+      biome === 'city' ||
+      biome === 'desert' ||
+      biome === 'jurassic' ||
+      biome === 'volcano' ||
+      biome === 'cloud'
+        ? '#fde68a'
+        : biome === 'aquatic'
+        ? '#a5f3fc'
+        : '#a7f3d0';
     ctx.font = '800 16px "Barlow Condensed", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('SORTIE', cx, y - 14 + Math.sin(time * 4) * 3);
@@ -979,6 +1521,10 @@ export class GameRenderer {
         ? 'rgba(148, 163, 184, 0.35)'
         : biome === 'desert'
         ? 'rgba(251, 191, 36, 0.5)'
+        : biome === 'volcano'
+        ? 'rgba(249, 115, 22, 0.55)'
+        : biome === 'cloud'
+        ? 'rgba(250, 204, 21, 0.6)'
         : 'rgba(52, 211, 153, 0.45)';
     ctx.lineWidth = biome === 'city' ? 2 : 3;
     ctx.beginPath();
@@ -1005,6 +1551,14 @@ export class GameRenderer {
       ? '#7dd3fc'
       : biome === 'desert'
       ? '#fbbf24'
+      : biome === 'jurassic'
+      ? '#fb923c'
+      : biome === 'aquatic'
+      ? '#22d3ee'
+      : biome === 'volcano'
+      ? '#f97316'
+      : biome === 'cloud'
+      ? '#facc15'
       : '#4ade80';
     ctx.strokeStyle = '#070b12';
     ctx.lineWidth = 2.5;
@@ -1199,6 +1753,435 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.translate(0, -5);
+    } else if (p.mountId === 'trex') {
+      // Spider-T-Rex mount wearing a red & blue Spider-Man costume!
+      const moving = Math.abs(p.vx) > 25 && p.grounded;
+      const stride = moving ? Math.sin(time * 16) * 7 : 0;
+      const tailWag = Math.sin(time * 7) * 4;
+      const bob = moving ? Math.abs(Math.cos(time * 16)) * 2.5 : Math.sin(time * 4) * 1.2;
+      const inkM = '#070b12';
+
+      ctx.save();
+      ctx.translate(0, -bob);
+
+      // Striped red & blue T-Rex tail
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = inkM;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-18, -19);
+      ctx.lineTo(-48, -14 + tailWag);
+      ctx.lineTo(-22, -7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.moveTo(-29, -17 + tailWag * 0.4);
+      ctx.lineTo(-37, -15.5 + tailWag * 0.6);
+      ctx.lineTo(-34, -10 + tailWag * 0.4);
+      ctx.lineTo(-27, -10.5 + tailWag * 0.2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Back heavy leg (blue suit + red boot)
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.roundRect(-14 - stride, -15, 11, 15, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-13 - stride, -5, 12, 5);
+
+      // Chunky T-Rex body (red Spider-Man torso with blue belly)
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(-2, -19, 21, 13, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.ellipse(2, -13, 14, 7, 0, 0, Math.PI);
+      ctx.fill();
+      // Subtle web-grid lines across torso
+      ctx.strokeStyle = 'rgba(7,11,18,0.32)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-14, -22);
+      ctx.lineTo(14, -22);
+      ctx.moveTo(-4, -31);
+      ctx.lineTo(-2, -12);
+      ctx.stroke();
+
+      // Tiny Spider emblem on T-Rex flank
+      ctx.fillStyle = '#070b12';
+      ctx.beginPath();
+      ctx.ellipse(4, -20, 3.2, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front heavy leg (blue suit + red boot)
+      ctx.fillStyle = '#1e3a8a';
+      ctx.strokeStyle = inkM;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(-4 + stride, -15, 11, 15, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-3 + stride, -5, 12, 5);
+
+      // Tiny cute red-gloved T-Rex arm
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(14, -19);
+      ctx.lineTo(22, -14);
+      ctx.stroke();
+
+      // T-Rex head wearing full Spider-Man mask!
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = inkM;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.roundRect(10, -39, 26, 17, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower jaw with crisp white teeth
+      const jawOpen = Math.abs(p.vx) > 200 ? 4.5 : 1.8;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(12, -23 + jawOpen, 22, 8, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(19, -22);
+      ctx.lineTo(21.5, -18);
+      ctx.lineTo(24, -22);
+      ctx.moveTo(26, -22);
+      ctx.lineTo(28.5, -18);
+      ctx.lineTo(31, -22);
+      ctx.fill();
+
+      // Mask web lines
+      ctx.strokeStyle = 'rgba(7,11,18,0.38)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(22, -39);
+      ctx.lineTo(22, -22);
+      ctx.moveTo(10, -31);
+      ctx.lineTo(36, -31);
+      ctx.stroke();
+
+      // Expressive white Spider-Man eye on T-Rex head
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = inkM;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(19, -32);
+      ctx.quadraticCurveTo(26, -38, 31, -33);
+      ctx.quadraticCurveTo(26, -27, 19, -30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      // Lift Spider-Man so he sits triumphantly on the Spider-T-Rex's back
+      ctx.translate(-6, -24 - bob);
+    } else if (p.mountId === 'shark') {
+      // Spider-Shark mount wearing red & blue Spider-Man suit!
+      const bob = Math.sin(time * 6.5) * 2.5;
+      const tailWag = Math.sin(time * 12) * 6;
+      const inkS = '#070b12';
+      ctx.save();
+      ctx.translate(0, -bob);
+
+      // Forked Spider-Man shark tail fin
+      ctx.fillStyle = '#1e3a8a';
+      ctx.strokeStyle = inkS;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-26, -16);
+      ctx.lineTo(-48, -28 + tailWag);
+      ctx.lineTo(-40, -14 + tailWag * 0.6);
+      ctx.lineTo(-50, -2 + tailWag);
+      ctx.lineTo(-24, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sleek dorsal fin (crimson Spider-Man fin)
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(-8, -26);
+      ctx.lineTo(-18, -42);
+      ctx.lineTo(4, -27);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Main shark body (red Spider-Man upper half, blue lower belly)
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.ellipse(2, -16, 33, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.ellipse(2, -10, 26, 7.5, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Side pectoral fin
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.moveTo(4, -12);
+      ctx.lineTo(-8, -2);
+      ctx.lineTo(14, -9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Web lines across snout/head
+      ctx.strokeStyle = 'rgba(7,11,18,0.34)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(14, -29);
+      ctx.lineTo(14, -4);
+      ctx.moveTo(2, -19);
+      ctx.lineTo(35, -19);
+      ctx.stroke();
+
+      // Black spider emblem on flank
+      ctx.fillStyle = '#070b12';
+      ctx.beginPath();
+      ctx.ellipse(-2, -17, 3.2, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White grinning shark teeth
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(16, -12);
+      ctx.lineTo(19, -7);
+      ctx.lineTo(22, -12);
+      ctx.moveTo(22, -12);
+      ctx.lineTo(25, -7);
+      ctx.lineTo(28, -12);
+      ctx.fill();
+
+      // Sharp angled white Spider-Man eye
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = inkS;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(14, -21);
+      ctx.quadraticCurveTo(22, -27, 29, -22);
+      ctx.quadraticCurveTo(22, -16, 14, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      // Lift Spider-Man so he rides right behind the dorsal fin
+      ctx.translate(-2, -21 - bob);
+    } else if (p.mountId === 'dragon') {
+      // Legendary Spider-Dragon mount wearing crimson/gold Spider-Man armor!
+      const bob = Math.sin(time * 7) * 3;
+      const wingFlap = Math.sin(time * 13) * 14;
+      const tailWag = Math.sin(time * 8) * 5;
+      const inkD = '#070b12';
+      ctx.save();
+      ctx.translate(0, -bob);
+
+      // Flame breath puff when moving fast
+      if (Math.abs(p.vx) > 120) {
+        const flameLen = 14 + Math.sin(time * 48) * 7;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(34, -22);
+        ctx.lineTo(34 + flameLen, -17);
+        ctx.lineTo(34, -12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.moveTo(34, -20);
+        ctx.lineTo(34 + flameLen * 0.55, -17);
+        ctx.lineTo(34, -14);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Back dragon wing
+      ctx.fillStyle = '#7f1d1d';
+      ctx.strokeStyle = inkD;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.lineTo(-34, -54 + wingFlap);
+      ctx.lineTo(-10, -40 + wingFlap * 0.5);
+      ctx.lineTo(4, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Long spiked dragon tail
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.moveTo(-22, -16);
+      ctx.lineTo(-54, -8 + tailWag);
+      ctx.lineTo(-22, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Golden spade tip
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(-54, -8 + tailWag);
+      ctx.lineTo(-62, -14 + tailWag);
+      ctx.lineTo(-60, -2 + tailWag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Armored dragon body
+      ctx.fillStyle = '#b91c1c';
+      ctx.beginPath();
+      ctx.ellipse(2, -16, 26, 13, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Dark indigo armored belly
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.ellipse(2, -9, 19, 6, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Front dragon wing (membraned with golden web struts)
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = inkD;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-8, -22);
+      ctx.lineTo(-26, -58 + wingFlap * 1.1);
+      ctx.lineTo(-4, -44 + wingFlap * 0.6);
+      ctx.lineTo(8, -50 + wingFlap * 0.8);
+      ctx.lineTo(4, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden horn + neck + Spider-Man-masked dragon head
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(18, -32);
+      ctx.lineTo(8, -46);
+      ctx.lineTo(24, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(14, -34, 24, 17, 6);
+      ctx.fill();
+      ctx.stroke();
+      // Sharp white Spider-Man eye
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = inkD;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(20, -27);
+      ctx.quadraticCurveTo(28, -33, 35, -28);
+      ctx.quadraticCurveTo(28, -22, 20, -25);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      // Lift Spider-Man onto the dragon's saddle
+      ctx.translate(-2, -23 - bob);
+    } else if (p.mountId === 'lightning_sheep') {
+      // Mount 6: Mouton Éclair (Electric Storm Sheep)
+      const inkS = '#070b12';
+      const bob = Math.sin(time * 10) * 2.5;
+      const step = Math.sin(time * 16) * 5;
+      ctx.save();
+      ctx.translate(0, bob);
+
+      // Electric cyan-gold aura behind sheep
+      const sglow = ctx.createRadialGradient(0, -14, 6, 0, -14, 46);
+      sglow.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
+      sglow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = sglow;
+      ctx.beginPath();
+      ctx.arc(0, -14, 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crackling lightning bolts arcing off fleece
+      ctx.strokeStyle = Math.sin(time * 24) > 0 ? '#facc15' : '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-26, -12);
+      ctx.lineTo(-36, -20);
+      ctx.lineTo(-28, -28);
+      ctx.moveTo(-6, -30);
+      ctx.lineTo(-2, -42);
+      ctx.lineTo(8, -32);
+      ctx.stroke();
+
+      // Bouncing legs with golden hooves
+      ctx.strokeStyle = inkS;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.lineTo(-14 - step, 10);
+      ctx.moveTo(10, -4);
+      ctx.lineTo(10 + step, 10);
+      ctx.stroke();
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Fluffy electric white wool cloud body
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(-18, -14, 13, 0, Math.PI * 2);
+      ctx.arc(-4, -20, 16, 0, Math.PI * 2);
+      ctx.arc(10, -15, 13, 0, Math.PI * 2);
+      ctx.arc(0, -8, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Sheep head (storm blue face with curled golden ram horn & Spider-eye)
+      ctx.fillStyle = '#0369a1';
+      ctx.strokeStyle = inkS;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(24, -18, 12, 10, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Curled golden lightning horn
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(17, -26, 7, Math.PI * 0.2, Math.PI * 1.65);
+      ctx.stroke();
+
+      // Glowing white-cyan eye
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = inkS;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(28, -19, 4, 3, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      // Lift Spider-Man onto the fluffy electric fleece
+      ctx.translate(-2, -19 - bob);
     }
 
     const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none';
@@ -1316,6 +2299,163 @@ export class GameRenderer {
       ctx.stroke();
     }
 
+    // Aquaman golden trident & aquatic halo behind Spider-Man
+    if (suit.id === 'aquaman') {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-14, -18);
+      ctx.lineTo(-14, -64);
+      ctx.moveTo(-21, -55);
+      ctx.lineTo(-21, -63);
+      ctx.moveTo(-7, -55);
+      ctx.lineTo(-7, -63);
+      ctx.moveTo(-21, -55);
+      ctx.lineTo(-7, -55);
+      ctx.stroke();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, -34, 24 + Math.sin(time * 7) * 2, time * 1.8, time * 1.8 + Math.PI * 1.35);
+      ctx.stroke();
+    }
+
+    // Spider-Man Zeus lightning crown & golden Olympus aura bolts
+    if (suit.id === 'zeus') {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(-16, -24);
+      ctx.lineTo(-22, -40);
+      ctx.lineTo(-14, -46);
+      ctx.lineTo(-20, -64);
+      ctx.stroke();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -35, 26 + Math.sin(time * 9) * 2.5, time * 2.4, time * 2.4 + Math.PI * 1.4);
+      ctx.stroke();
+      if (Math.sin(time * 26) > -0.25) {
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(14, -48);
+        ctx.lineTo(22, -40);
+        ctx.lineTo(15, -30);
+        ctx.stroke();
+      }
+    }
+
+    // Equipped Backpack rendered right behind Spider-Man's torso!
+    if (p.backpackId !== 'none') {
+      ctx.save();
+      if (p.backpackId === 'docock') {
+        // 4 articulated mechanical Dr Octopus tentacle arms emerging from the pack!
+        for (let i = 0; i < 4; i++) {
+          const side = i < 2 ? -1 : 1;
+          const up = i % 2 === 0 ? -1 : 1;
+          const sway = Math.sin(time * 6 + i * 1.7) * 5;
+          const tx = side * (22 + (i % 2) * 6);
+          const ty = -30 + up * (16 + (i < 2 ? 4 : 0)) + sway;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(-11, -30 + up * 4);
+          ctx.quadraticCurveTo(side * 12, ty - 8, tx, ty);
+          ctx.stroke();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 3.6;
+          ctx.stroke();
+          // Golden claw tip
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.arc(tx, ty, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (p.backpackId === 'venom') {
+        // Wriggling black symbiote tendrils from Venom backpack
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = 4;
+        for (let i = 0; i < 3; i++) {
+          const sway = Math.sin(time * 9 + i * 1.8) * 6;
+          ctx.beginPath();
+          ctx.moveTo(-14, -36 + i * 7);
+          ctx.quadraticCurveTo(-24, -40 + i * 9 + sway, -30, -32 + i * 10);
+          ctx.stroke();
+        }
+      } else if (p.backpackId === 'gwen') {
+        // Soft neon-magenta Spider-Gwen aura behind pack
+        const gGlow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 20);
+        gGlow.addColorStop(0, 'rgba(244, 114, 182, 0.55)');
+        gGlow.addColorStop(1, 'rgba(244, 114, 182, 0)');
+        ctx.fillStyle = gGlow;
+        ctx.beginPath();
+        ctx.arc(-14, -30, 20, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.backpackId === 'zeus') {
+        // Electric Zeus backpack halo & crackling lightning bolt
+        const zGlow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 22);
+        zGlow.addColorStop(0, 'rgba(250, 204, 21, 0.65)');
+        zGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = zGlow;
+        ctx.beginPath();
+        ctx.arc(-14, -30, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-21, -38);
+        ctx.lineTo(-27, -30);
+        ctx.lineTo(-21, -24);
+        ctx.stroke();
+      }
+
+      const bpFill =
+        p.backpackId === 'normal'
+          ? '#3b82f6'
+          : p.backpackId === 'spiderman'
+          ? '#dc2626'
+          : p.backpackId === 'venom'
+          ? '#090d16'
+          : p.backpackId === 'docock'
+          ? '#475569'
+          : p.backpackId === 'zeus'
+          ? '#f8fafc'
+          : '#f8fafc';
+      const bpStroke =
+        p.backpackId === 'gwen'
+          ? '#f472b6'
+          : p.backpackId === 'venom'
+          ? '#a855f7'
+          : p.backpackId === 'docock'
+          ? '#facc15'
+          : p.backpackId === 'zeus'
+          ? '#facc15'
+          : ink;
+      ctx.fillStyle = bpFill;
+      ctx.strokeStyle = bpStroke;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-21, -39, 13, 19, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Accent front zip pocket / emblem stripe
+      ctx.fillStyle =
+        p.backpackId === 'normal'
+          ? '#fbbf24'
+          : p.backpackId === 'spiderman'
+          ? '#1d4ed8'
+          : p.backpackId === 'venom'
+          ? '#f8fafc'
+          : p.backpackId === 'docock'
+          ? '#facc15'
+          : p.backpackId === 'zeus'
+          ? '#0284c7'
+          : '#0f172a';
+      ctx.fillRect(-19, -29, 9, 5);
+      ctx.restore();
+    }
+
     // Legs animation
     const legSwing = running ? Math.sin(cycle) * 10 : swinging ? 8 : !p.grounded ? -6 : 0;
     ctx.lineCap = 'round';
@@ -1384,7 +2524,9 @@ export class GameRenderer {
       suit.id === 'phoenix' ||
       suit.id === 'cryo' ||
       suit.id === 'pharaoh' ||
-      suit.id === 'omega'
+      suit.id === 'omega' ||
+      suit.id === 'aquaman' ||
+      suit.id === 'zeus'
         ? suit.accent
         : ink;
     ctx.lineWidth = 3;
@@ -1430,7 +2572,9 @@ export class GameRenderer {
       suit.id === 'phoenix' ||
       suit.id === 'cryo' ||
       suit.id === 'pharaoh' ||
-      suit.id === 'omega'
+      suit.id === 'omega' ||
+      suit.id === 'aquaman' ||
+      suit.id === 'zeus'
         ? suit.accent
         : ink;
     ctx.lineWidth = 3;
@@ -1487,6 +2631,14 @@ export class GameRenderer {
           ? '#38bdf8'
           : biome === 'desert'
           ? '#b45309'
+          : biome === 'jurassic'
+          ? '#b91c1c'
+          : biome === 'aquatic'
+          ? '#0891b2'
+          : biome === 'volcano'
+          ? '#c2410c'
+          : biome === 'cloud'
+          ? '#0284c7'
           : '#1e3a38';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -1525,13 +2677,21 @@ export class GameRenderer {
       ctx.arc(0, -6, 4, 0, Math.PI * 2);
       ctx.fill();
     } else if (e.kind === 'stalker') {
-      // Jungle bio-hunter, Frost prowler, or Desert scorpion-drone
+      // Jungle bio-hunter, Frost prowler, Desert scorpion-drone, Abyssal, Volcanic or Storm stalker
       ctx.fillStyle = flash
         ? '#ffffff'
         : biome === 'snow'
         ? '#0c4a6e'
         : biome === 'desert'
         ? '#78350f'
+        : biome === 'jurassic'
+        ? '#7f1d1d'
+        : biome === 'aquatic'
+        ? '#164e63'
+        : biome === 'volcano'
+        ? '#450a0a'
+        : biome === 'cloud'
+        ? '#0369a1'
         : '#1e1b4b';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -1540,7 +2700,20 @@ export class GameRenderer {
       ctx.fill();
       ctx.stroke();
       // Glowing eyes
-      ctx.fillStyle = biome === 'snow' ? '#7dd3fc' : biome === 'desert' ? '#fbbf24' : '#4ade80';
+      ctx.fillStyle =
+        biome === 'snow'
+          ? '#7dd3fc'
+          : biome === 'desert'
+          ? '#fbbf24'
+          : biome === 'jurassic'
+          ? '#fb923c'
+          : biome === 'aquatic'
+          ? '#22d3ee'
+          : biome === 'volcano'
+          ? '#fde047'
+          : biome === 'cloud'
+          ? '#fef08a'
+          : '#4ade80';
       ctx.beginPath();
       ctx.moveTo(4, -10);
       ctx.lineTo(14, -6);
@@ -1548,7 +2721,20 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       // Claws
-      ctx.strokeStyle = biome === 'snow' ? '#e0f2fe' : biome === 'desert' ? '#fde68a' : '#a7f3d0';
+      ctx.strokeStyle =
+        biome === 'snow'
+          ? '#e0f2fe'
+          : biome === 'desert'
+          ? '#fde68a'
+          : biome === 'jurassic'
+          ? '#fed7aa'
+          : biome === 'aquatic'
+          ? '#a5f3fc'
+          : biome === 'volcano'
+          ? '#fb923c'
+          : biome === 'cloud'
+          ? '#bae6fd'
+          : '#a7f3d0';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(14, 4);
@@ -1567,6 +2753,14 @@ export class GameRenderer {
           ? '#1e40af'
           : biome === 'desert'
           ? '#92400e'
+          : biome === 'jurassic'
+          ? '#3f6212'
+          : biome === 'aquatic'
+          ? '#0f766e'
+          : biome === 'volcano'
+          ? '#991b1b'
+          : biome === 'cloud'
+          ? '#1d4ed8'
           : '#14532d';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -1582,6 +2776,8 @@ export class GameRenderer {
           ? '#e2e8f0'
           : biome === 'desert'
           ? '#f59e0b'
+          : biome === 'cloud'
+          ? '#facc15'
           : '#3f6212';
       ctx.beginPath();
       ctx.arc(0, -18, 10, 0, Math.PI * 2);
@@ -1927,6 +3123,465 @@ export class GameRenderer {
       ctx.beginPath();
       ctx.arc(24, -4, 4.5, 0, Math.PI * 2);
       ctx.fill();
+    } else if (b.kind === 'trex') {
+      // Le T-Rex (World 5 Jurassic Final Boss)
+      const tailWave = Math.sin(time * 5.5) * 8;
+      const jawOpen = b.state === 'telegraph' || b.state === 'barrage' ? 12 : Math.abs(Math.sin(time * 4)) * 5;
+      const stride = Math.sin(time * 10) * 8;
+
+      // Volcanic heat aura
+      const aura = ctx.createRadialGradient(0, 0, 16, 0, 0, 96);
+      aura.addColorStop(0, b.phase >= 3 ? 'rgba(239, 68, 68, 0.42)' : 'rgba(249, 115, 22, 0.34)');
+      aura.addColorStop(1, 'rgba(185, 28, 28, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 96, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Massive ridged tail
+      ctx.fillStyle = flash ? '#ffffff' : '#3f6212';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-24, 2);
+      ctx.lineTo(-82, 12 + tailWave);
+      ctx.lineTo(-22, 26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Dorsal armored spines
+      ctx.fillStyle = b.phase >= 2 ? '#ef4444' : '#c2410c';
+      for (let i = 0; i < 4; i++) {
+        const sx = -26 + i * 12;
+        const sy = -18 - i * 4;
+        ctx.beginPath();
+        ctx.moveTo(sx - 6, sy + 10);
+        ctx.lineTo(sx, sy - 6);
+        ctx.lineTo(sx + 6, sy + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Back muscular leg
+      ctx.fillStyle = flash ? '#ffffff' : '#365314';
+      ctx.beginPath();
+      ctx.roundRect(-24 - stride, 16, 20, 44, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Towering T-Rex torso
+      ctx.fillStyle = flash ? '#ffffff' : '#4d7c0f';
+      ctx.beginPath();
+      ctx.ellipse(-2, 4, 38, 28, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Armored ochre belly stripes
+      ctx.fillStyle = '#a16207';
+      ctx.beginPath();
+      ctx.ellipse(4, 14, 26, 12, -0.1, 0, Math.PI);
+      ctx.fill();
+
+      // Front muscular leg
+      ctx.fillStyle = flash ? '#ffffff' : '#4d7c0f';
+      ctx.beginPath();
+      ctx.roundRect(-2 + stride, 18, 22, 42, 7);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny clawed fore-arm
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(22, 2);
+      ctx.lineTo(36, 12);
+      ctx.stroke();
+      ctx.strokeStyle = '#65a30d';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Colossal T-Rex skull / upper jaw
+      ctx.fillStyle = flash ? '#ffffff' : '#4d7c0f';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.roundRect(10, -48, 56, 30, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower roaring jaw
+      ctx.fillStyle = flash ? '#ffffff' : '#3f6212';
+      ctx.beginPath();
+      ctx.roundRect(14, -20 + jawOpen, 48, 14, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fierce glowing mouth interior during telegraph/barrage
+      if (b.state === 'telegraph' || b.state === 'barrage') {
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(24, -18, 34, jawOpen + 2);
+      }
+
+      // Razor teeth row
+      ctx.fillStyle = '#fefce8';
+      for (let tx = 24; tx <= 56; tx += 8) {
+        ctx.beginPath();
+        ctx.moveTo(tx, -19);
+        ctx.lineTo(tx + 3.5, -11);
+        ctx.lineTo(tx + 7, -19);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Fierce glowing amber/crimson predator eye
+      ctx.fillStyle = b.phase >= 3 ? '#ef4444' : '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(26, -38);
+      ctx.lineTo(40, -34);
+      ctx.lineTo(31, -28);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.kind === 'venomshark') {
+      // Le Requin Venom (World 6 Aquatic Final Boss)
+      const tailWag = Math.sin(time * 9) * 12;
+      const jawOpen = b.state === 'telegraph' || b.state === 'barrage' ? 14 : Math.abs(Math.sin(time * 5)) * 5;
+
+      // Symbiote cyan-purple underwater aura
+      const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, 104);
+      aura.addColorStop(0, b.phase >= 3 ? 'rgba(168, 85, 247, 0.44)' : 'rgba(34, 211, 238, 0.36)');
+      aura.addColorStop(1, 'rgba(8, 47, 73, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 104, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Whipping symbiote tendrils behind dorsal back
+      ctx.strokeStyle = flash ? '#ffffff' : '#0b1020';
+      ctx.lineWidth = 7;
+      for (let i = 0; i < 4; i++) {
+        const off = i * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-18, -14 + i * 9);
+        ctx.quadraticCurveTo(
+          -62,
+          -26 + i * 12 + Math.sin(time * 7 + off) * 18,
+          -86 + Math.cos(time * 5 + off) * 14,
+          -6 + i * 14
+        );
+        ctx.stroke();
+      }
+      ctx.strokeStyle = b.phase >= 2 ? '#a855f7' : '#22d3ee';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Forked symbiotic shark tail
+      ctx.fillStyle = flash ? '#ffffff' : '#090d16';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-42, 0);
+      ctx.lineTo(-82, -26 + tailWag);
+      ctx.lineTo(-68, tailWag * 0.5);
+      ctx.lineTo(-84, 28 + tailWag);
+      ctx.lineTo(-40, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Massive sharp dorsal fin
+      ctx.fillStyle = flash ? '#ffffff' : '#0b1020';
+      ctx.strokeStyle = b.phase >= 2 ? '#a855f7' : '#22d3ee';
+      ctx.beginPath();
+      ctx.moveTo(-16, -24);
+      ctx.lineTo(-32, -62);
+      ctx.lineTo(14, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glossy black muscular shark body
+      ctx.fillStyle = flash ? '#ffffff' : '#0b1020';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.ellipse(4, 0, 58, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing symbiote veins across flank
+      ctx.strokeStyle = b.phase >= 2 ? '#c084fc' : '#67e8f9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-24, -8);
+      ctx.lineTo(-2, 4);
+      ctx.lineTo(14, -10);
+      ctx.moveTo(-2, 4);
+      ctx.lineTo(-14, 16);
+      ctx.stroke();
+
+      // Lower gaping jaw with crimson tongue
+      ctx.fillStyle = flash ? '#ffffff' : '#090d16';
+      ctx.beginPath();
+      ctx.roundRect(14, 6 + jawOpen * 0.6, 46, 15, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.ellipse(38, 10 + jawOpen * 0.4, 16, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Razor jagged white teeth
+      ctx.fillStyle = '#f8fafc';
+      for (let tx = 20; tx <= 54; tx += 7) {
+        ctx.beginPath();
+        ctx.moveTo(tx, 6);
+        ctx.lineTo(tx + 3, 14);
+        ctx.lineTo(tx + 6, 6);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Fierce jagged white Venom eye
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(16, -10);
+      ctx.quadraticCurveTo(32, -26, 46, -14);
+      ctx.quadraticCurveTo(32, -2, 16, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (b.kind === 'dragon') {
+      // Le Dragon de Lave (World 7 Volcano Final Boss - 500 PV)
+      const wingFlap = Math.sin(time * 9) * 26;
+      const tailWag = Math.sin(time * 6) * 12;
+      const jawOpen = b.state === 'telegraph' || b.state === 'barrage' ? 14 : Math.abs(Math.sin(time * 4)) * 5;
+
+      // Blazing magma aura
+      const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, 118);
+      aura.addColorStop(0, b.phase >= 3 ? 'rgba(250, 204, 21, 0.48)' : 'rgba(249, 115, 22, 0.38)');
+      aura.addColorStop(1, 'rgba(127, 29, 29, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 118, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back volcanic wing
+      ctx.fillStyle = flash ? '#ffffff' : '#450a0a';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-18, -12);
+      ctx.lineTo(-76, -80 + wingFlap);
+      ctx.lineTo(-22, -56 + wingFlap * 0.5);
+      ctx.lineTo(14, -18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Spiked sweeping tail with glowing flame blade
+      ctx.fillStyle = flash ? '#ffffff' : '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-36, 10);
+      ctx.lineTo(-96, 26 + tailWag);
+      ctx.lineTo(-34, 30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(-96, 26 + tailWag);
+      ctx.lineTo(-116, 12 + tailWag);
+      ctx.lineTo(-108, 34 + tailWag);
+      ctx.closePath();
+      ctx.fill();
+
+      // Massive armored dragon torso
+      ctx.fillStyle = flash ? '#ffffff' : '#b91c1c';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(-2, 6, 52, 30, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Molten gold belly plates
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.ellipse(6, 18, 34, 12, -0.06, 0, Math.PI);
+      ctx.fill();
+
+      // Front gigantic wing with glowing lava veins
+      ctx.fillStyle = flash ? '#ffffff' : '#7f1d1d';
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-14, -8);
+      ctx.lineTo(-60, -86 + wingFlap * 1.15);
+      ctx.lineTo(-14, -56 + wingFlap * 0.65);
+      ctx.lineTo(16, -68 + wingFlap * 0.85);
+      ctx.lineTo(10, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Horns + fierce dragon head
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(26, -30);
+      ctx.lineTo(4, -58);
+      ctx.lineTo(36, -38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = flash ? '#ffffff' : '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(18, -36, 52, 26, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Lower roaring jaw + molten fire glow
+      ctx.fillStyle = flash ? '#ffffff' : '#991b1b';
+      ctx.beginPath();
+      ctx.roundRect(22, -10 + jawOpen * 0.5, 44, 13, 6);
+      ctx.fill();
+      ctx.stroke();
+      if (b.state === 'telegraph' || b.state === 'barrage') {
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(34, -10, 32, jawOpen * 0.5 + 4);
+      }
+
+      // Razor teeth
+      ctx.fillStyle = '#fefce8';
+      for (let tx = 30; tx <= 58; tx += 8) {
+        ctx.beginPath();
+        ctx.moveTo(tx, -10);
+        ctx.lineTo(tx + 3.5, -2);
+        ctx.lineTo(tx + 7, -10);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Glowing yellow-amber eye
+      ctx.fillStyle = b.phase >= 3 ? '#ffffff' : '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(32, -28);
+      ctx.lineTo(48, -24);
+      ctx.lineTo(38, -18);
+      ctx.closePath();
+      ctx.fill();
+    } else if (b.kind === 'zeus') {
+      // Zeus, Roi de l'Olympe (World 8 Cloud Final Boss - 500 PV)
+      const hoverBob = Math.sin(time * 5) * 4;
+      const capeWave = Math.sin(time * 7) * 8;
+
+      // Radiant storm halo aura
+      const aura = ctx.createRadialGradient(0, -10, 18, 0, -10, 112);
+      aura.addColorStop(0, b.phase >= 3 ? 'rgba(250, 204, 21, 0.5)' : 'rgba(56, 189, 248, 0.44)');
+      aura.addColorStop(1, 'rgba(2, 132, 199, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -10, 112, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Storm cloud throne beneath Zeus's feet
+      ctx.fillStyle = '#e0f2fe';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(-28, 36 + hoverBob * 0.5, 22, 0, Math.PI * 2);
+      ctx.arc(0, 40 + hoverBob * 0.5, 26, 0, Math.PI * 2);
+      ctx.arc(28, 36 + hoverBob * 0.5, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Flowing royal sky-blue cape
+      ctx.fillStyle = flash ? '#ffffff' : '#0369a1';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-18, -24);
+      ctx.lineTo(-58, 22 + capeWave);
+      ctx.lineTo(-26, 32 + capeWave * 0.5);
+      ctx.lineTo(14, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // White toga & golden Olympian chestplate
+      ctx.fillStyle = flash ? '#ffffff' : '#f8fafc';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.roundRect(-24, -26, 48, 60, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-20, -24, 40, 22);
+      ctx.strokeRect(-20, -24, 40, 22);
+
+      // Golden sash belt
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(-24, 6, 48, 9);
+
+      // Flowing white beard & fierce Olympian head
+      ctx.fillStyle = '#fde68a';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.arc(2, -44, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // White cloud beard
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(-14, -40);
+      ctx.lineTo(-10, -14);
+      ctx.lineTo(4, -6);
+      ctx.lineTo(18, -14);
+      ctx.lineTo(18, -40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Golden laurel crown
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(2, -50, 19, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+
+      // Glowing cyan lightning eyes
+      ctx.fillStyle = b.state === 'telegraph' ? '#fef08a' : '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(9, -46, 5, 3.2, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Giant crackling thunderbolt staff in hand
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(32, 34);
+      ctx.lineTo(36, -64);
+      ctx.stroke();
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(36, -68);
+      ctx.lineTo(24, -40);
+      ctx.lineTo(42, -32);
+      ctx.lineTo(28, -4);
+      ctx.lineTo(40, 26);
+      ctx.stroke();
+      if (Math.sin(time * 24) > -0.2) {
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
     }
 
     ctx.restore();
@@ -2013,6 +3668,87 @@ export class GameRenderer {
       ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    } else if (pr.kind === 'meteor') {
+      const glow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 26);
+      glow.addColorStop(0, 'rgba(251, 146, 60, 0.92)');
+      glow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#44403c';
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(pr.x - 3, pr.y - 3, pr.radius * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (pr.kind === 'tide') {
+      const glow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 24);
+      glow.addColorStop(0, 'rgba(34, 211, 238, 0.92)');
+      glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0b1020';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(pr.x, pr.y, pr.radius * 1.5, pr.radius * 0.9, Math.atan2(pr.vy, pr.vx), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (pr.kind === 'fireball') {
+      const glow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 28);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      glow.addColorStop(0.5, 'rgba(249, 115, 22, 0.72)');
+      glow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.radius * 0.52, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (pr.kind === 'lightning') {
+      const ang = Math.atan2(pr.vy, pr.vx);
+      const glow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 26);
+      glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      glow.addColorStop(0.5, 'rgba(56, 189, 248, 0.72)');
+      glow.addColorStop(1, 'rgba(2, 132, 199, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-18, 0);
+      ctx.lineTo(-4, -7);
+      ctx.lineTo(-2, -1);
+      ctx.lineTo(18, 0);
+      ctx.lineTo(2, 7);
+      ctx.lineTo(0, 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     } else {
       ctx.fillStyle = '#ef4444';
       ctx.strokeStyle = '#fef08a';
@@ -2074,6 +3810,49 @@ export class GameRenderer {
         ctx.fillStyle = 'rgba(253, 230, 138, 0.34)';
         ctx.beginPath();
         ctx.ellipse(mx, my, m.r * 2.2, m.r * 0.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biome === 'jurassic') {
+        const mx = ((m.x + time * m.speedX * 0.7) % 1) * viewW;
+        const my = ((m.y - time * m.speedY * 0.55) % 1 + 1) % 1 * viewH;
+        const pulse = 0.5 + 0.5 * Math.sin(time * 4 + m.phase);
+        ctx.fillStyle = `rgba(251, 146, 60, ${0.3 + pulse * 0.5})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biome === 'aquatic') {
+        // Rising translucent ocean bubbles!
+        const mx = ((m.x + Math.sin(time * 1.5 + m.phase) * 0.025 + 1) % 1) * viewW;
+        const my = ((m.y - time * m.speedY * 0.7) % 1 + 1) % 1 * viewH;
+        ctx.strokeStyle = 'rgba(165, 243, 252, 0.72)';
+        ctx.fillStyle = 'rgba(207, 250, 254, 0.16)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (biome === 'volcano') {
+        // Rising glowing embers & volcanic ash
+        const mx = ((m.x + Math.sin(time * 2 + m.phase) * 0.03 + 1) % 1) * viewW;
+        const my = ((m.y - time * m.speedY * 0.85) % 1 + 1) % 1 * viewH;
+        const pulse = 0.45 + 0.55 * Math.sin(time * 6 + m.phase);
+        ctx.fillStyle =
+          m.r > 2.6
+            ? `rgba(254, 240, 138, ${pulse * 0.85})`
+            : `rgba(249, 115, 22, ${pulse * 0.78})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biome === 'cloud') {
+        // Shimmering golden Olympus sun-motes & electric cyan sparks
+        const mx = ((m.x + time * m.speedX * 1.1) % 1) * viewW;
+        const my = ((m.y + Math.sin(time * 2.1 + m.phase) * 0.035 + 1) % 1) * viewH;
+        const pulse = 0.45 + 0.55 * Math.sin(time * 5 + m.phase);
+        ctx.fillStyle =
+          m.r > 2.5
+            ? `rgba(125, 211, 252, ${pulse * 0.85})`
+            : `rgba(254, 240, 138, ${pulse * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.15, 0, Math.PI * 2);
         ctx.fill();
       } else {
         const mx = ((m.x + time * m.speedX * 0.6) % 1) * viewW;

@@ -56,7 +56,7 @@ export function ControlsModal({ gamepad, onClose }: ControlsModalProps) {
                 </div>
                 <div className="text-xs text-slate-400">
                   {gamepad.connected
-                    ? 'Vibrations et navigation des menus activées.'
+                    ? 'Vibrations, menus à la manette et LB/RB pour changer d’onglet Marché.'
                     : 'Branchez une manette Xbox, PlayStation ou Switch et appuyez sur un bouton.'}
                 </div>
               </div>

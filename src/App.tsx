@@ -4,6 +4,7 @@ import {
   Coins,
   Gamepad2,
   Map,
+  Music,
   Play,
   RotateCcw,
   ShoppingBag,
@@ -21,17 +22,21 @@ import { GameEngine, type TouchInputState } from './game/engine';
 import { gamepadManager } from './game/gamepad';
 import { TITLE_ART_URL } from './game/renderer';
 import {
+  equipBackpack,
   equipMount,
   equipSuit,
   loadSave,
   persistSave,
+  purchaseBackpack,
   purchaseMount,
   purchaseSuit,
   recordLevelCompletion,
 } from './game/storage';
+import { getBackpack } from './game/backpacks';
 import { getMount } from './game/mounts';
 import { getSuit } from './game/suits';
 import type {
+  BackpackId,
   GamePhase,
   GamepadStatus,
   HudSnapshot,
@@ -54,17 +59,31 @@ export default function App() {
     audioEngine.setMuted(loaded.muted);
     return loaded;
   });
+  const [sunflowerEnabled, setSunflowerEnabled] = useState(true);
   const [currentLevelId, setCurrentLevelId] = useState(1);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [summary, setSummary] = useState<LevelSummary | null>(null);
   const [showControls, setShowControls] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
+
+  // Gamepad menu navigation state
+  const [titleFocusIdx, setTitleFocusIdx] = useState(0);
+  const [pauseFocusIdx, setPauseFocusIdx] = useState(0);
+  const [completeFocusIdx, setCompleteFocusIdx] = useState(0);
+  const [gameOverFocusIdx, setGameOverFocusIdx] = useState(0);
+  const [levelNav, setLevelNav] = useState<{ dirX: -1 | 0 | 1; dirY: -1 | 0 | 1; tick: number }>({
+    dirX: 0,
+    dirY: 0,
+    tick: 0,
+  });
+  const [levelConfirmTick, setLevelConfirmTick] = useState(0);
   const [merchantNav, setMerchantNav] = useState<{ dirX: -1 | 0 | 1; dirY: -1 | 0 | 1; tick: number }>({
     dirX: 0,
     dirY: 0,
     tick: 0,
   });
   const [merchantConfirmTick, setMerchantConfirmTick] = useState(0);
+  const [merchantTabTick, setMerchantTabTick] = useState(0);
   const [gamepad, setGamepad] = useState<GamepadStatus>(() => gamepadManager.getCurrentStatus());
   const [storyAdvanceTick, setStoryAdvanceTick] = useState(0);
   const [storySkipTick, setStorySkipTick] = useState(0);
@@ -72,153 +91,76 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
 
-  // Subscribe to live gamepad connect/disconnect/button updates
-  useEffect(() => {
-    return gamepadManager.onStatusChange(setGamepad);
-  }, []);
-
-  // Poll gamepad when NOT actively playing so menus & tester stay live
-  useEffect(() => {
-    if (phase === 'PLAYING') return;
-    let raf = 0;
-    const poll = () => {
-      const sample = gamepadManager.sample();
-      if (showMerchant) {
-        if (sample.backPressed || sample.pausePressed) {
-          setShowMerchant(false);
-        } else {
-          if (sample.navX !== 0 || sample.navY !== 0) {
-            setMerchantNav((n) => ({ dirX: sample.navX, dirY: sample.navY, tick: n.tick + 1 }));
-          }
-          if (sample.confirmPressed) {
-            setMerchantConfirmTick((t) => t + 1);
-          }
-        }
-      } else if (showControls) {
-        if (sample.backPressed || sample.pausePressed) {
-          setShowControls(false);
-        }
-      } else if (phase === 'TITLE' && sample.confirmPressed) {
-        audioEngine.unlock();
-        audioEngine.playUiSelect();
-        setPhase(save.unlockedLevel > 1 ? 'LEVEL_SELECT' : 'INTRO');
-      } else if (phase === 'LEVEL_SELECT' && sample.backPressed) {
-        setPhase('TITLE');
-      } else if (
-        phase === 'INTRO' ||
-        phase === 'BIOME_TRANSITION' ||
-        phase === 'BIOME_TRANSITION_2' ||
-        phase === 'BIOME_TRANSITION_3' ||
-        phase === 'VICTORY_ENDING'
-      ) {
-        if (sample.confirmPressed) setStoryAdvanceTick((t) => t + 1);
-        else if (sample.backPressed) setStorySkipTick((t) => t + 1);
-      } else if (phase === 'PAUSED') {
-        if (sample.confirmPressed) {
-          setPhase('PLAYING');
-        }
-      } else if (phase === 'GAME_OVER' && sample.confirmPressed) {
-        startLevel(currentLevelId);
-      } else if (phase === 'LEVEL_COMPLETE' && sample.confirmPressed && summary) {
-        handleNextAfterComplete();
-      }
-      raf = window.requestAnimationFrame(poll);
-    };
-    raf = window.requestAnimationFrame(poll);
-    return () => window.cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, showControls, showMerchant, currentLevelId, summary, save.unlockedLevel]);
-
-  // Mount / destroy GameEngine whenever entering or leaving a live level
   const isCanvasActive =
     phase === 'PLAYING' ||
     phase === 'PAUSED' ||
     phase === 'LEVEL_COMPLETE' ||
     phase === 'GAME_OVER';
 
+  // Subscribe to live gamepad connect/disconnect/button updates
   useEffect(() => {
-    if (!isCanvasActive || !canvasRef.current) {
-      if (engineRef.current) {
-        engineRef.current.destroy();
-        engineRef.current = null;
-      }
-      return;
-    }
+    return gamepadManager.onStatusChange(setGamepad);
+  }, []);
 
-    if (!engineRef.current) {
-      const engine = new GameEngine(
-        canvasRef.current,
-        currentLevelId,
-        save.equippedSuit,
-        save.equippedMount,
-        {
-          onHudUpdate: (snap) => setHud(snap),
-          onLevelComplete: (res) => {
-            setSummary(res);
-            setSave((prev) =>
-              recordLevelCompletion(
-                prev,
-                res.levelId,
-                res.score,
-                res.time,
-                res.stars,
-                res.tokensFound,
-                res.totalTokens
-              )
-            );
-            if (res.levelId === 40) {
-              setPhase('VICTORY_ENDING');
-            } else {
-              setPhase('LEVEL_COMPLETE');
-            }
-          },
-          onPlayerDefeated: () => {
-            setPhase('GAME_OVER');
-          },
-          onPauseToggle: () => {
-            setPhase((prev) => (prev === 'PLAYING' ? 'PAUSED' : prev === 'PAUSED' ? 'PLAYING' : prev));
-          },
-        }
-      );
-      engineRef.current = engine;
-      engine.start();
-    }
-  }, [isCanvasActive, currentLevelId]);
-
+  // Reset modal focus indices when entering overlays
   useEffect(() => {
-    if (engineRef.current) {
-      engineRef.current.setPaused(phase !== 'PLAYING');
-    }
+    if (phase === 'PAUSED') setPauseFocusIdx(0);
+    else if (phase === 'LEVEL_COMPLETE') setCompleteFocusIdx(0);
+    else if (phase === 'GAME_OVER') setGameOverFocusIdx(0);
+    else if (phase === 'TITLE') setTitleFocusIdx(0);
   }, [phase]);
 
+  // "Sunflower" menu-only soundtrack: plays outside gameplay, stops during active levels
   useEffect(() => {
     if (!isCanvasActive) {
       audioEngine.stopMusic();
+      if (sunflowerEnabled && !save.muted) {
+        audioEngine.startMenuMusic();
+      } else {
+        audioEngine.stopMenuMusic(true);
+      }
+    } else {
+      audioEngine.stopMenuMusic(true);
     }
-  }, [isCanvasActive]);
+  }, [isCanvasActive, sunflowerEnabled, save.muted]);
 
+  // Unlock browser AudioContext on first user gesture in menus so Sunflower starts seamlessly
   useEffect(() => {
-    return () => {
-      engineRef.current?.destroy();
-      audioEngine.stopMusic();
+    if (isCanvasActive || !sunflowerEnabled || save.muted) return;
+    const unlockMenuAudio = () => {
+      audioEngine.unlock();
+      if (sunflowerEnabled && !save.muted) {
+        audioEngine.startMenuMusic();
+      }
     };
-  }, []);
+    window.addEventListener('pointerdown', unlockMenuAudio, { once: true });
+    window.addEventListener('keydown', unlockMenuAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockMenuAudio);
+      window.removeEventListener('keydown', unlockMenuAudio);
+    };
+  }, [isCanvasActive, sunflowerEnabled, save.muted]);
 
-  const startLevel = useCallback((id: number) => {
-    audioEngine.unlock();
-    audioEngine.playUiSelect();
-    setCurrentLevelId(id);
-    setSummary(null);
-    setHud(null);
-    setShowControls(false);
-    setShowMerchant(false);
-    if (engineRef.current) {
-      engineRef.current.setSuit(save.equippedSuit);
-      engineRef.current.setMount(save.equippedMount);
-      engineRef.current.loadLevel(id);
-    }
-    setPhase('PLAYING');
-  }, [save.equippedSuit, save.equippedMount]);
+  const startLevel = useCallback(
+    (id: number) => {
+      audioEngine.unlock();
+      audioEngine.stopMenuMusic(true);
+      audioEngine.playUiSelect();
+      setCurrentLevelId(id);
+      setSummary(null);
+      setHud(null);
+      setShowControls(false);
+      setShowMerchant(false);
+      if (engineRef.current) {
+        engineRef.current.setSuit(save.equippedSuit);
+        engineRef.current.setMount(save.equippedMount);
+        engineRef.current.setBackpack(save.equippedBackpack);
+        engineRef.current.loadLevel(id);
+      }
+      setPhase('PLAYING');
+    },
+    [save.equippedSuit, save.equippedMount, save.equippedBackpack]
+  );
 
   const handleBuyOrEquipSuit = useCallback((suitId: SuitId) => {
     audioEngine.unlock();
@@ -246,6 +188,19 @@ export default function App() {
     });
   }, []);
 
+  const handleBuyOrEquipBackpack = useCallback((backpackId: BackpackId) => {
+    audioEngine.unlock();
+    setSave((prev) => {
+      const owned = backpackId === 'none' || prev.unlockedBackpacks.includes(backpackId);
+      const next = owned ? equipBackpack(prev, backpackId) : purchaseBackpack(prev, backpackId);
+      if (next !== prev) {
+        audioEngine.playPickup(owned ? 'web' : 'health');
+        engineRef.current?.setBackpack(backpackId);
+      }
+      return next;
+    });
+  }, []);
+
   const handleToggleMute = useCallback(() => {
     setSave((prev) => {
       const muted = !prev.muted;
@@ -255,6 +210,19 @@ export default function App() {
       return next;
     });
   }, []);
+
+  const handleToggleSunflower = useCallback(() => {
+    audioEngine.unlock();
+    setSunflowerEnabled((prev) => {
+      const next = !prev;
+      if (next && !isCanvasActive && !save.muted) {
+        audioEngine.startMenuMusic();
+      } else {
+        audioEngine.stopMenuMusic(true);
+      }
+      return next;
+    });
+  }, [isCanvasActive, save.muted]);
 
   const handleToggleUnlockAll = useCallback(() => {
     setSave((prev) => {
@@ -278,14 +246,240 @@ export default function App() {
       setPhase('BIOME_TRANSITION_2');
     } else if (summary.levelId === 30) {
       setPhase('BIOME_TRANSITION_3');
-    } else if (summary.levelId >= 40) {
+    } else if (summary.levelId === 40) {
+      setPhase('BIOME_TRANSITION_4');
+    } else if (summary.levelId === 50) {
+      setPhase('BIOME_TRANSITION_5');
+    } else if (summary.levelId === 60) {
+      setPhase('BIOME_TRANSITION_6');
+    } else if (summary.levelId === 70) {
+      setPhase('BIOME_TRANSITION_7');
+    } else if (summary.levelId >= 80) {
       setPhase('VICTORY_ENDING');
     } else {
       startLevel(summary.levelId + 1);
     }
   }, [summary, startLevel]);
 
+  const activateTitleItem = useCallback(
+    (idx: number) => {
+      audioEngine.unlock();
+      audioEngine.playUiSelect();
+      if (idx === 0) {
+        if (save.unlockedLevel > 1) startLevel(save.unlockedLevel);
+        else setPhase('INTRO');
+      } else if (idx === 1) {
+        setPhase('LEVEL_SELECT');
+      } else if (idx === 2) {
+        setShowMerchant(true);
+      } else if (idx === 3) {
+        setShowControls(true);
+      } else if (idx === 4) {
+        handleToggleSunflower();
+      } else if (idx === 5) {
+        handleToggleMute();
+      }
+    },
+    [save.unlockedLevel, startLevel, handleToggleSunflower, handleToggleMute]
+  );
+
+  // Poll gamepad when NOT actively playing so ALL menus & modals are fully playable with a controller!
+  useEffect(() => {
+    if (phase === 'PLAYING') return;
+    let raf = 0;
+    const poll = () => {
+      const sample = gamepadManager.sample();
+      const anyButton =
+        sample.confirmPressed ||
+        sample.backPressed ||
+        sample.pausePressed ||
+        sample.lbPressed ||
+        sample.rbPressed ||
+        sample.navX !== 0 ||
+        sample.navY !== 0;
+      if (anyButton && !isCanvasActive && sunflowerEnabled && !save.muted) {
+        audioEngine.unlock();
+        audioEngine.startMenuMusic();
+      }
+
+      if (showMerchant) {
+        if (sample.backPressed || sample.pausePressed) {
+          setShowMerchant(false);
+        } else {
+          if (sample.lbPressed || sample.rbPressed) {
+            audioEngine.playUiSelect();
+            setMerchantTabTick((t) => t + 1);
+          }
+          if (sample.navX !== 0 || sample.navY !== 0) {
+            setMerchantNav((n) => ({ dirX: sample.navX, dirY: sample.navY, tick: n.tick + 1 }));
+          }
+          if (sample.confirmPressed) {
+            setMerchantConfirmTick((t) => t + 1);
+          }
+        }
+      } else if (showControls) {
+        if (sample.backPressed || sample.pausePressed || sample.confirmPressed) {
+          setShowControls(false);
+        }
+      } else if (phase === 'TITLE') {
+        if (sample.navX !== 0) {
+          setTitleFocusIdx((prev) => (prev + sample.navX + 6) % 6);
+        } else if (sample.navY !== 0) {
+          setTitleFocusIdx((prev) => (prev + sample.navY + 6) % 6);
+        }
+        if (sample.confirmPressed || sample.pausePressed) {
+          activateTitleItem(titleFocusIdx);
+        }
+      } else if (phase === 'LEVEL_SELECT') {
+        if (sample.backPressed) {
+          audioEngine.playUiSelect();
+          setPhase('TITLE');
+        } else {
+          if (sample.navX !== 0 || sample.navY !== 0) {
+            setLevelNav((n) => ({ dirX: sample.navX, dirY: sample.navY, tick: n.tick + 1 }));
+          }
+          if (sample.confirmPressed || sample.pausePressed) {
+            setLevelConfirmTick((t) => t + 1);
+          }
+        }
+      } else if (
+        phase === 'INTRO' ||
+        phase === 'BIOME_TRANSITION' ||
+        phase === 'BIOME_TRANSITION_2' ||
+        phase === 'BIOME_TRANSITION_3' ||
+        phase === 'BIOME_TRANSITION_4' ||
+        phase === 'BIOME_TRANSITION_5' ||
+        phase === 'BIOME_TRANSITION_6' ||
+        phase === 'BIOME_TRANSITION_7' ||
+        phase === 'VICTORY_ENDING'
+      ) {
+        if (sample.confirmPressed || sample.pausePressed) setStoryAdvanceTick((t) => t + 1);
+        else if (sample.backPressed) setStorySkipTick((t) => t + 1);
+      } else if (phase === 'PAUSED') {
+        if (sample.backPressed || sample.pausePressed) {
+          setPhase('PLAYING');
+        } else if (sample.navY !== 0) {
+          setPauseFocusIdx((prev) => (prev + sample.navY + 6) % 6);
+        } else if (sample.confirmPressed) {
+          audioEngine.playUiSelect();
+          if (pauseFocusIdx === 0) setPhase('PLAYING');
+          else if (pauseFocusIdx === 1) startLevel(currentLevelId);
+          else if (pauseFocusIdx === 2) setShowMerchant(true);
+          else if (pauseFocusIdx === 3) setShowControls(true);
+          else if (pauseFocusIdx === 4) setPhase('LEVEL_SELECT');
+          else setPhase('TITLE');
+        }
+      } else if (phase === 'LEVEL_COMPLETE' && summary) {
+        if (sample.navY !== 0) {
+          setCompleteFocusIdx((prev) => (prev + sample.navY + 4) % 4);
+        } else if (sample.navX !== 0 && completeFocusIdx >= 2) {
+          setCompleteFocusIdx((prev) => (prev === 2 ? 3 : 2));
+        } else if (sample.confirmPressed) {
+          audioEngine.playUiSelect();
+          if (completeFocusIdx === 0) setShowMerchant(true);
+          else if (completeFocusIdx === 1) handleNextAfterComplete();
+          else if (completeFocusIdx === 2) startLevel(summary.levelId);
+          else setPhase('LEVEL_SELECT');
+        }
+      } else if (phase === 'GAME_OVER') {
+        if (sample.navY !== 0) {
+          setGameOverFocusIdx((prev) => (prev + sample.navY + 3) % 3);
+        } else if (sample.confirmPressed) {
+          audioEngine.playUiSelect();
+          if (gameOverFocusIdx === 0) startLevel(currentLevelId);
+          else if (gameOverFocusIdx === 1) setPhase('LEVEL_SELECT');
+          else setPhase('TITLE');
+        }
+      }
+      raf = window.requestAnimationFrame(poll);
+    };
+    raf = window.requestAnimationFrame(poll);
+    return () => window.cancelAnimationFrame(raf);
+  }, [
+    phase,
+    isCanvasActive,
+    sunflowerEnabled,
+    save.muted,
+    showControls,
+    showMerchant,
+    currentLevelId,
+    summary,
+    titleFocusIdx,
+    pauseFocusIdx,
+    completeFocusIdx,
+    gameOverFocusIdx,
+    activateTitleItem,
+    startLevel,
+    handleNextAfterComplete,
+  ]);
+
+  useEffect(() => {
+    if (!isCanvasActive || !canvasRef.current) {
+      if (engineRef.current) {
+        engineRef.current.destroy();
+        engineRef.current = null;
+      }
+      return;
+    }
+
+    if (!engineRef.current) {
+      const engine = new GameEngine(
+        canvasRef.current,
+        currentLevelId,
+        save.equippedSuit,
+        save.equippedMount,
+        save.equippedBackpack,
+        {
+          onHudUpdate: (snap) => setHud(snap),
+          onLevelComplete: (res) => {
+            setSummary(res);
+            setSave((prev) =>
+              recordLevelCompletion(
+                prev,
+                res.levelId,
+                res.score,
+                res.time,
+                res.stars,
+                res.tokensFound,
+                res.totalTokens
+              )
+            );
+            if (res.levelId === 80) {
+              setPhase('VICTORY_ENDING');
+            } else {
+              setPhase('LEVEL_COMPLETE');
+            }
+          },
+          onPlayerDefeated: () => {
+            setPhase('GAME_OVER');
+          },
+          onPauseToggle: () => {
+            setPhase((prev) => (prev === 'PLAYING' ? 'PAUSED' : prev === 'PAUSED' ? 'PLAYING' : prev));
+          },
+        }
+      );
+      engineRef.current = engine;
+      engine.start();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCanvasActive, currentLevelId]);
+
+  useEffect(() => {
+    if (engineRef.current) {
+      engineRef.current.setPaused(phase !== 'PLAYING');
+    }
+  }, [phase]);
+
+  useEffect(() => {
+    return () => {
+      engineRef.current?.destroy();
+      audioEngine.stopMusic();
+      audioEngine.stopMenuMusic(true);
+    };
+  }, []);
+
   const totalStars = Object.values(save.records).reduce((a, r) => a + r.stars, 0);
+  const focusRing = 'ring-2 ring-amber-300 ring-offset-2 ring-offset-slate-950 scale-[1.02]';
 
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950 text-white">
@@ -320,7 +514,7 @@ export default function App() {
           <div className="absolute inset-0 halftone-overlay pointer-events-none" />
 
           {/* Minimal Top Utilities */}
-          <div className="relative z-10 flex items-center justify-end gap-3 p-5 sm:p-7">
+          <div className="relative z-10 flex flex-wrap items-center justify-end gap-3 p-5 sm:p-7">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-amber-300 bg-slate-950/65 border border-amber-400/25 rounded-lg px-3 py-2 tabular-nums">
               <Coins className="w-4 h-4" />
               <span>{save.pointsBalance.toLocaleString('fr-FR')} jetons</span>
@@ -333,9 +527,26 @@ export default function App() {
             )}
             <button
               type="button"
+              onMouseEnter={() => setTitleFocusIdx(4)}
+              onClick={handleToggleSunflower}
+              aria-label={sunflowerEnabled ? 'Couper Sunflower' : 'Jouer Sunflower'}
+              className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
+                sunflowerEnabled && !save.muted
+                  ? 'bg-amber-500/20 border-amber-400/40 text-amber-200 hover:bg-amber-500/30'
+                  : 'bg-slate-950/65 border-white/15 text-slate-400 hover:text-white'
+              } ${titleFocusIdx === 4 ? focusRing : ''}`}
+            >
+              <Music className="w-4 h-4" />
+              <span>Sunflower</span>
+            </button>
+            <button
+              type="button"
+              onMouseEnter={() => setTitleFocusIdx(5)}
               onClick={handleToggleMute}
               aria-label={save.muted ? 'Activer le son' : 'Couper le son'}
-              className="w-10 h-10 flex items-center justify-center rounded-lg bg-slate-950/65 hover:bg-slate-800 border border-white/15 text-slate-200 transition-colors cursor-pointer"
+              className={`w-10 h-10 flex items-center justify-center rounded-lg bg-slate-950/65 hover:bg-slate-800 border border-white/15 text-slate-200 transition-all cursor-pointer ${
+                titleFocusIdx === 5 ? focusRing : ''
+              }`}
             >
               {save.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
@@ -344,15 +555,15 @@ export default function App() {
           {/* Focal Hero Content */}
           <main className="relative z-10 flex flex-col justify-center h-[calc(100%-88px)] px-6 sm:px-14 lg:px-20 max-w-3xl pb-12">
             <div className="flex flex-wrap items-center gap-2 text-sm text-amber-300 font-medium mb-3">
-              <span>40 niveaux</span>
+              <span>80 niveaux</span>
               <span aria-hidden="true">·</span>
-              <span>4 biomes</span>
+              <span>8 biomes</span>
               <span aria-hidden="true">·</span>
-              <span>4 boss</span>
+              <span>8 boss</span>
               <span aria-hidden="true">·</span>
-              <span>2 montures</span>
+              <span>6 montures</span>
               <span aria-hidden="true">·</span>
-              <span>Manette compatible</span>
+              <span>6 sacs à dos</span>
             </div>
 
             <h1 className="font-display text-6xl sm:text-7xl lg:text-8xl font-extrabold italic tracking-tight text-white comic-text-shadow leading-[0.94]">
@@ -363,23 +574,18 @@ export default function App() {
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-              Traverse la ville, la jungle urbaine de nuit, la métropole enneigée et le désert brûlant.
-              Affronte 4 boss épiques et débloque de puissantes tenues et montures au marché.
+              Traverse la ville, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan et le royaume des nuages.
+              Affronte Zeus, revêts Spider-Man Zeus et chevauche le Mouton Éclair.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  audioEngine.playUiSelect();
-                  if (save.unlockedLevel > 1) {
-                    startLevel(save.unlockedLevel);
-                  } else {
-                    setPhase('INTRO');
-                  }
-                }}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-rose-600 hover:bg-rose-500 text-white text-base font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer comic-shadow"
+                onMouseEnter={() => setTitleFocusIdx(0)}
+                onClick={() => activateTitleItem(0)}
+                className={`inline-flex items-center gap-2.5 px-7 py-3.5 bg-rose-600 hover:bg-rose-500 text-white text-base font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer comic-shadow ${
+                  titleFocusIdx === 0 ? focusRing : ''
+                }`}
               >
                 <Play className="w-5 h-5 fill-current" />
                 <span>
@@ -391,25 +597,23 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  audioEngine.playUiSelect();
-                  setPhase('LEVEL_SELECT');
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onMouseEnter={() => setTitleFocusIdx(1)}
+                onClick={() => activateTitleItem(1)}
+                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  titleFocusIdx === 1 ? focusRing : ''
+                }`}
               >
                 <Map className="w-4 h-4" />
-                <span>40 Niveaux</span>
+                <span>80 Niveaux</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  audioEngine.playUiSelect();
-                  setShowMerchant(true);
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onMouseEnter={() => setTitleFocusIdx(2)}
+                onClick={() => activateTitleItem(2)}
+                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  titleFocusIdx === 2 ? focusRing : ''
+                }`}
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Marché</span>
@@ -417,12 +621,11 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => {
-                  audioEngine.unlock();
-                  audioEngine.playUiSelect();
-                  setShowControls(true);
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                onMouseEnter={() => setTitleFocusIdx(3)}
+                onClick={() => activateTitleItem(3)}
+                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  titleFocusIdx === 3 ? focusRing : ''
+                }`}
               >
                 <Gamepad2 className="w-4 h-4" />
                 <span>Manette</span>
@@ -438,8 +641,14 @@ export default function App() {
                     <span>Monture : {getMount(save.equippedMount)!.name}</span>
                   </>
                 )}
+                {getBackpack(save.equippedBackpack) && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>Sac : {getBackpack(save.equippedBackpack)!.name}</span>
+                  </>
+                )}
                 <span aria-hidden="true">·</span>
-                <span>Étoiles : {totalStars}/120</span>
+                <span>Étoiles : {totalStars}/240</span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
@@ -454,7 +663,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Story Cutscenes: Intro / Biome Transition / Grand Ending */}
+      {/* Story Cutscenes: Intro / Biome Transitions / Grand Ending */}
       {phase === 'INTRO' && (
         <StoryOverlay
           mode="intro"
@@ -491,6 +700,42 @@ export default function App() {
         />
       )}
 
+      {phase === 'BIOME_TRANSITION_4' && (
+        <StoryOverlay
+          mode="biome_transition_4"
+          advanceTick={storyAdvanceTick}
+          skipTick={storySkipTick}
+          onFinish={() => startLevel(41)}
+        />
+      )}
+
+      {phase === 'BIOME_TRANSITION_5' && (
+        <StoryOverlay
+          mode="biome_transition_5"
+          advanceTick={storyAdvanceTick}
+          skipTick={storySkipTick}
+          onFinish={() => startLevel(51)}
+        />
+      )}
+
+      {phase === 'BIOME_TRANSITION_6' && (
+        <StoryOverlay
+          mode="biome_transition_6"
+          advanceTick={storyAdvanceTick}
+          skipTick={storySkipTick}
+          onFinish={() => startLevel(61)}
+        />
+      )}
+
+      {phase === 'BIOME_TRANSITION_7' && (
+        <StoryOverlay
+          mode="biome_transition_7"
+          advanceTick={storyAdvanceTick}
+          skipTick={storySkipTick}
+          onFinish={() => startLevel(71)}
+        />
+      )}
+
       {phase === 'VICTORY_ENDING' && (
         <StoryOverlay
           mode="ending"
@@ -504,13 +749,15 @@ export default function App() {
         />
       )}
 
-      {/* 20-Level Campaign Map */}
+      {/* 80-Level Campaign Map */}
       {phase === 'LEVEL_SELECT' && (
         <LevelSelect
           save={save}
           onSelectLevel={startLevel}
           onToggleUnlockAll={handleToggleUnlockAll}
           onBack={() => setPhase('TITLE')}
+          navSignal={levelNav}
+          confirmTick={levelConfirmTick}
         />
       )}
 
@@ -527,7 +774,15 @@ export default function App() {
                   ? 'Jungle de Nuit'
                   : currentLevelId <= 30
                   ? 'La Neige'
-                  : 'Le Désert'}
+                  : currentLevelId <= 40
+                  ? 'Le Désert'
+                  : currentLevelId <= 50
+                  ? 'Le Jurassique'
+                  : currentLevelId <= 60
+                  ? 'Cité Aquatique'
+                  : currentLevelId <= 70
+                  ? 'Le Volcan'
+                  : 'Les Nuages'}
               </div>
               <h2 className="font-display text-4xl font-bold text-white tracking-wide mt-1">
                 Pause
@@ -537,43 +792,61 @@ export default function App() {
             <div className="flex flex-col gap-2.5">
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(0)}
                 onClick={() => setPhase('PLAYING')}
-                className="w-full py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 0 ? focusRing : ''
+                }`}
               >
                 Reprendre
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(1)}
                 onClick={() => startLevel(currentLevelId)}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 1 ? focusRing : ''
+                }`}
               >
                 Recommencer le niveau
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(2)}
                 onClick={() => setShowMerchant(true)}
-                className="w-full py-2.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-2.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-200 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 2 ? focusRing : ''
+                }`}
               >
                 Marché ({save.pointsBalance.toLocaleString('fr-FR')} jetons)
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(3)}
                 onClick={() => setShowControls(true)}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 3 ? focusRing : ''
+                }`}
               >
                 Commandes & Manette
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(4)}
                 onClick={() => setPhase('LEVEL_SELECT')}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 4 ? focusRing : ''
+                }`}
               >
                 Carte des niveaux
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setPauseFocusIdx(5)}
                 onClick={() => setPhase('TITLE')}
-                className="w-full py-2 text-slate-400 hover:text-white text-sm transition-colors cursor-pointer"
+                className={`w-full py-2 text-slate-400 hover:text-white text-sm rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 5 ? focusRing : ''
+                }`}
               >
                 Menu principal
               </button>
@@ -632,16 +905,22 @@ export default function App() {
             <div className="flex flex-col gap-2.5">
               <button
                 type="button"
+                onMouseEnter={() => setCompleteFocusIdx(0)}
                 onClick={() => setShowMerchant(true)}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold rounded-lg transition-colors cursor-pointer tabular-nums"
+                className={`w-full inline-flex items-center justify-center gap-2 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold rounded-lg transition-all cursor-pointer tabular-nums ${
+                  completeFocusIdx === 0 ? focusRing : ''
+                }`}
               >
                 <ShoppingBag className="w-4 h-4" />
                 <span>Marché · {save.pointsBalance.toLocaleString('fr-FR')} jetons</span>
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setCompleteFocusIdx(1)}
                 onClick={handleNextAfterComplete}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                className={`w-full inline-flex items-center justify-center gap-2 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                  completeFocusIdx === 1 ? focusRing : ''
+                }`}
               >
                 <span>
                   {summary.levelId === 10
@@ -650,6 +929,14 @@ export default function App() {
                     ? 'Découvrir la Métropole Enneigée'
                     : summary.levelId === 30
                     ? 'Découvrir le Désert Brûlant'
+                    : summary.levelId === 40
+                    ? 'Découvrir le Jurassique'
+                    : summary.levelId === 50
+                    ? 'Plonger dans la Cité Aquatique'
+                    : summary.levelId === 60
+                    ? 'Entrer dans le Monde du Volcan'
+                    : summary.levelId === 70
+                    ? 'Monter au Royaume des Nuages'
                     : `Niveau ${summary.levelId + 1}`}
                 </span>
                 <ChevronRight className="w-4 h-4" />
@@ -657,15 +944,21 @@ export default function App() {
               <div className="flex gap-2.5">
                 <button
                   type="button"
+                  onMouseEnter={() => setCompleteFocusIdx(2)}
                   onClick={() => startLevel(summary.levelId)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                  className={`flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                    completeFocusIdx === 2 ? focusRing : ''
+                  }`}
                 >
                   Rejouer
                 </button>
                 <button
                   type="button"
+                  onMouseEnter={() => setCompleteFocusIdx(3)}
                   onClick={() => setPhase('LEVEL_SELECT')}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                  className={`flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                    completeFocusIdx === 3 ? focusRing : ''
+                  }`}
                 >
                   Niveaux
                 </button>
@@ -691,23 +984,32 @@ export default function App() {
             <div className="flex flex-col gap-2.5">
               <button
                 type="button"
+                onMouseEnter={() => setGameOverFocusIdx(0)}
                 onClick={() => startLevel(currentLevelId)}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer"
+                className={`w-full inline-flex items-center justify-center gap-2 py-3 bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                  gameOverFocusIdx === 0 ? focusRing : ''
+                }`}
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Réessayer</span>
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setGameOverFocusIdx(1)}
                 onClick={() => setPhase('LEVEL_SELECT')}
-                className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-colors cursor-pointer"
+                className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  gameOverFocusIdx === 1 ? focusRing : ''
+                }`}
               >
                 Carte des niveaux
               </button>
               <button
                 type="button"
+                onMouseEnter={() => setGameOverFocusIdx(2)}
                 onClick={() => setPhase('TITLE')}
-                className="w-full py-2 text-slate-400 hover:text-white text-sm transition-colors cursor-pointer"
+                className={`w-full py-2 text-slate-400 hover:text-white text-sm rounded-lg transition-all cursor-pointer ${
+                  gameOverFocusIdx === 2 ? focusRing : ''
+                }`}
               >
                 Menu principal
               </button>
@@ -721,12 +1023,13 @@ export default function App() {
         <ControlsModal gamepad={gamepad} onClose={() => setShowControls(false)} />
       )}
 
-      {/* Merchant Market Modal (Tenue / Monture) */}
+      {/* Merchant Market Modal (Tenue / Monture / Sac à dos) */}
       {showMerchant && (
         <MerchantModal
           save={save}
           onBuyOrEquipSuit={handleBuyOrEquipSuit}
           onBuyOrEquipMount={handleBuyOrEquipMount}
+          onBuyOrEquipBackpack={handleBuyOrEquipBackpack}
           onClose={() => setShowMerchant(false)}
           onContinueNext={
             phase === 'LEVEL_COMPLETE' && summary
@@ -743,12 +1046,21 @@ export default function App() {
               ? 'Aller vers la Neige'
               : summary?.levelId === 30
               ? 'Aller vers le Désert'
+              : summary?.levelId === 40
+              ? 'Aller vers le Jurassique'
+              : summary?.levelId === 50
+              ? 'Aller vers la Cité Aquatique'
+              : summary?.levelId === 60
+              ? 'Aller vers le Volcan'
+              : summary?.levelId === 70
+              ? 'Aller vers les Nuages'
               : summary
               ? `Niveau ${summary.levelId + 1}`
               : undefined
           }
           navSignal={merchantNav}
           confirmTick={merchantConfirmTick}
+          tabSwitchTick={merchantTabTick}
         />
       )}
     </div>

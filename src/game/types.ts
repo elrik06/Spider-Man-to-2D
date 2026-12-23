@@ -313,6 +313,8 @@ export interface PlayerState {
   mountId: MountId;
   backpackId: BackpackId;
   killsTowardHeal: number;
+  crouching: boolean;
+  aimUpTimer: number;
 }
 
 export interface LevelRecord {

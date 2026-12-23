@@ -12,9 +12,11 @@ export function ControlsModal({ gamepad, onClose }: ControlsModalProps) {
 
   const rows = [
     { action: 'Se déplacer', pad: 'Stick gauche ou Croix', kb: 'A / D ou ← / →' },
+    { action: 'S’accroupir (esquiver les tirs)', pad: 'Stick / Croix Bas (maintenir)', kb: 'S / ↓ (maintenir)' },
     { action: 'Sauter / Double saut / Saut mural', pad: labels.jump, kb: 'Espace / W / ↑' },
     { action: 'Se balancer sur la toile', pad: `${labels.swing} (maintenir)`, kb: 'Maj / E / Clic droit' },
     { action: 'Tirer une toile (ralentit)', pad: labels.shoot, kb: 'Clic gauche / F / J' },
+    { action: 'Tirer en l’air (vers le haut)', pad: `Haut + ${labels.shoot}`, kb: 'R / Clic au-dessus / ↑ + F' },
     { action: 'Coup de pied mêlée', pad: labels.melee, kb: 'K / X' },
     { action: 'Esquive rapide', pad: labels.dash, kb: 'L / C' },
     { action: 'Pause / Reprendre', pad: labels.pause, kb: 'Échap / P' },

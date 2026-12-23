@@ -2538,13 +2538,19 @@ export class GameRenderer {
       ctx.translate(-2, -22 - bob);
     }
 
-    const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none';
+    const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none' && !p.crouching;
     const swinging = Boolean(p.swingAnchor);
     const attacking = p.attackTimer > 0;
     const cycle = p.animTime * 15;
 
+    if (p.crouching) {
+      // Compact low crouch keeping Spider-Man's feet firmly on the ground
+      ctx.scale(1.16, 0.64);
+    }
+
     let bodyTilt = 0;
     if (swinging) bodyTilt = 0.35;
+    else if (p.crouching) bodyTilt = 0.28;
     else if (p.mountId !== 'none') bodyTilt = Math.max(-0.18, Math.min(0.24, p.vx * 0.0003));
     else if (!p.grounded) bodyTilt = Math.max(-0.28, Math.min(0.32, p.vy * 0.00045));
     else if (running) bodyTilt = 0.22;
@@ -2927,6 +2933,10 @@ export class GameRenderer {
     if (swinging) {
       ctx.moveTo(6, -34);
       ctx.lineTo(14, -52);
+    } else if (p.aimUpTimer > 0) {
+      // Shooting web straight up into the air!
+      ctx.moveTo(6, -34);
+      ctx.lineTo(8, -58);
     } else if (p.shootCooldown > 0.08) {
       ctx.moveTo(6, -34);
       ctx.lineTo(22, -32);

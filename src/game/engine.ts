@@ -32,9 +32,11 @@ export interface EngineCallbacks {
 export interface TouchInputState {
   left: boolean;
   right: boolean;
+  crouch: boolean;
   jump: boolean;
   swing: boolean;
   shoot: boolean;
+  shootUp: boolean;
   melee: boolean;
   dash: boolean;
 }
@@ -94,18 +96,21 @@ export class GameEngine {
   private keys = new Set<string>();
   private keyJustPressed = new Set<string>();
   private mouseLeftPressed = false;
+  private mouseAimUp = false;
   private mouseRightHeld = false;
   private mouseRightPressed = false;
   public touch: TouchInputState = {
     left: false,
     right: false,
+    crouch: false,
     jump: false,
     swing: false,
     shoot: false,
+    shootUp: false,
     melee: false,
     dash: false,
   };
-  private prevTouch = { jump: false, swing: false, shoot: false, melee: false, dash: false };
+  private prevTouch = { jump: false, swing: false, shoot: false, shootUp: false, melee: false, dash: false };
 
   private suitId: SuitId = 'classic';
   private mountId: MountId = 'none';
@@ -223,6 +228,8 @@ export class GameEngine {
       mountId: this.mountId,
       backpackId: this.backpackId,
       killsTowardHeal: 0,
+      crouching: false,
+      aimUpTimer: 0,
     };
   }
 
@@ -410,7 +417,18 @@ export class GameEngine {
 
   private onMouseDown = (e: MouseEvent): void => {
     audioEngine.unlock();
-    if (e.button === 0) this.mouseLeftPressed = true;
+    if (e.button === 0) {
+      this.mouseLeftPressed = true;
+      // Clicking above Spider-Man aims the web shot straight upward into the air!
+      const rect = this.canvas.getBoundingClientRect();
+      const clickWorldX = e.clientX - rect.left + this.camX;
+      const clickWorldY = e.clientY - rect.top + this.camY;
+      const px = this.player.x + this.player.w * 0.5;
+      const py = this.player.y + this.player.h * 0.45;
+      const dy = clickWorldY - py;
+      const dx = clickWorldX - px;
+      this.mouseAimUp = dy < -28 && Math.abs(dy) > Math.abs(dx) * 0.72;
+    }
     if (e.button === 2) {
       this.mouseRightHeld = true;
       this.mouseRightPressed = true;
@@ -476,15 +494,34 @@ export class GameEngine {
     const touchJumpPressed = this.touch.jump && !this.prevTouch.jump;
     const touchSwingPressed = this.touch.swing && !this.prevTouch.swing;
     const touchShootPressed = this.touch.shoot && !this.prevTouch.shoot;
+    const touchShootUpPressed = this.touch.shootUp && !this.prevTouch.shootUp;
     const touchMeleePressed = this.touch.melee && !this.prevTouch.melee;
     const touchDashPressed = this.touch.dash && !this.prevTouch.dash;
     this.prevTouch = {
       jump: this.touch.jump,
       swing: this.touch.swing,
       shoot: this.touch.shoot,
+      shootUp: this.touch.shootUp,
       melee: this.touch.melee,
       dash: this.touch.dash,
     };
+
+    const crouchHeld =
+      gp.moveY > 0.45 ||
+      this.keys.has('ArrowDown') ||
+      this.keys.has('KeyS') ||
+      this.touch.crouch;
+
+    const aimUpHeld =
+      gp.moveY < -0.45 ||
+      this.keys.has('ArrowUp') ||
+      this.keys.has('KeyW') ||
+      this.keys.has('KeyZ');
+
+    const shootUpKeyPressed =
+      this.keyJustPressed.has('KeyR') ||
+      this.keyJustPressed.has('KeyI') ||
+      touchShootUpPressed;
 
     const jumpHeld =
       gp.jumpHeld ||
@@ -521,7 +558,10 @@ export class GameEngine {
       this.keyJustPressed.has('KeyJ') ||
       this.keyJustPressed.has('KeyF') ||
       this.mouseLeftPressed ||
-      touchShootPressed;
+      touchShootPressed ||
+      shootUpKeyPressed;
+
+    const shootUp = shootUpKeyPressed || this.mouseAimUp || aimUpHeld;
 
     const meleePressed =
       gp.meleePressed ||
@@ -538,10 +578,23 @@ export class GameEngine {
     // Clear one-frame edge triggers
     this.keyJustPressed.clear();
     this.mouseLeftPressed = false;
+    this.mouseAimUp = false;
     this.mouseRightPressed = false;
 
     this.updatePlatforms(dt);
-    this.updatePlayer(dt, moveX, jumpHeld, jumpPressed, swingHeld, swingPressed, shootPressed, meleePressed, dashPressed);
+    this.updatePlayer(
+      dt,
+      moveX,
+      crouchHeld,
+      jumpHeld,
+      jumpPressed,
+      swingHeld,
+      swingPressed,
+      shootPressed,
+      shootUp,
+      meleePressed,
+      dashPressed
+    );
     this.updatePickups();
     this.updateCheckpoints();
     this.updateHazards();
@@ -615,11 +668,13 @@ export class GameEngine {
   private updatePlayer(
     dt: number,
     moveX: number,
+    crouchHeld: boolean,
     jumpHeld: boolean,
     jumpPressed: boolean,
     swingHeld: boolean,
     swingPressed: boolean,
     shootPressed: boolean,
+    shootUp: boolean,
     meleePressed: boolean,
     dashPressed: boolean
   ): void {
@@ -635,9 +690,33 @@ export class GameEngine {
     if (p.attackTimer > 0) p.attackTimer -= dt;
     if (p.attackCooldown > 0) p.attackCooldown -= dt;
     if (p.shootCooldown > 0) p.shootCooldown -= dt;
+    if (p.aimUpTimer > 0) p.aimUpTimer -= dt;
     if (p.swingCooldown > 0) p.swingCooldown -= dt;
     if (p.wallJumpLock > 0) p.wallJumpLock -= dt;
     if (p.spiderSenseTimer > 0) p.spiderSenseTimer -= dt;
+
+    // Crouch hitbox resizing anchored to Spider-Man's feet (56 standing -> 34 crouching)
+    const STAND_H = 56;
+    const CROUCH_H = 34;
+    const wantCrouch = crouchHeld && p.grounded && !p.swingAnchor && p.dashTimer <= 0 && !jumpPressed;
+    if (wantCrouch && !p.crouching) {
+      p.y += STAND_H - CROUCH_H;
+      p.h = CROUCH_H;
+      p.crouching = true;
+    } else if (!wantCrouch && p.crouching) {
+      const standTop = p.y - (STAND_H - CROUCH_H);
+      const blockedAbove = this.level.platforms.some(
+        (pl) =>
+          !pl.broken &&
+          pl.kind !== 'moving' &&
+          aabbOverlap(p.x + 2, standTop, p.w - 4, STAND_H - CROUCH_H, pl.x, pl.y, pl.w, pl.h)
+      );
+      if (!blockedAbove) {
+        p.y = standTop;
+        p.h = STAND_H;
+        p.crouching = false;
+      }
+    }
 
     const suit = getSuit(p.suitId);
     const mount = getMount(p.mountId);
@@ -665,6 +744,11 @@ export class GameEngine {
 
     // Dash / Dodge
     if (dashPressed && p.dashCooldown <= 0) {
+      if (p.crouching) {
+        p.y -= STAND_H - CROUCH_H;
+        p.h = STAND_H;
+        p.crouching = false;
+      }
       p.dashTimer = 0.18;
       p.dashCooldown = 0.55 * suit.dashCooldownMult;
       p.invulnTimer = Math.max(p.invulnTimer, 0.24);
@@ -677,62 +761,116 @@ export class GameEngine {
       this.spawnBurst(p.x + p.w * 0.5, p.y + p.h * 0.5, mount?.glowColor ?? suit.webColor, 7, 130);
     }
 
-    // Web Shot (single / double / triple fan depending on equipped suit!)
+    // Web Shot (single / double / triple fan, horizontally OR straight up into the air!)
     if (shootPressed && p.shootCooldown <= 0 && p.webEnergy >= 10) {
       p.shootCooldown = suit.shootCooldown;
       p.webEnergy -= 10;
-      const baseX = p.x + p.w * 0.5 + p.facing * 18;
-      const baseY = p.y + 22;
-      if (suit.webCount === 1) {
-        this.projectiles.push({
-          id: this.nextProjectileId++,
-          owner: 'player',
-          kind: 'web',
-          x: baseX,
-          y: baseY,
-          vx: p.facing * 880,
-          vy: -20,
-          radius: 7,
-          damage: suit.webDamage + webBonusDmg,
-          life: 1.0,
-          gravity: 70,
-        });
-      } else if (suit.webCount === 2) {
-        for (const dy of [-9, 9]) {
-          this.projectiles.push({
-            id: this.nextProjectileId++,
-            owner: 'player',
-            kind: 'web',
-            x: baseX,
-            y: baseY + dy,
-            vx: p.facing * 920,
-            vy: dy * 3,
-            radius: 7.5,
-            damage: suit.webDamage + webBonusDmg,
-            life: 1.05,
-            gravity: 40,
-          });
-        }
-      } else {
-        for (const vy of [-135, 0, 135]) {
+      if (shootUp) {
+        p.aimUpTimer = 0.24;
+        const baseX = p.x + p.w * 0.5 + p.facing * 6;
+        const baseY = p.y - 2;
+        if (suit.webCount === 1) {
           this.projectiles.push({
             id: this.nextProjectileId++,
             owner: 'player',
             kind: 'web',
             x: baseX,
             y: baseY,
-            vx: p.facing * 950,
-            vy,
-            radius: 8,
+            vx: 0,
+            vy: -900,
+            radius: 7,
             damage: suit.webDamage + webBonusDmg,
-            life: 1.1,
-            gravity: 25,
+            life: 1.0,
+            gravity: 35,
           });
+        } else if (suit.webCount === 2) {
+          for (const dx of [-10, 10]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'player',
+              kind: 'web',
+              x: baseX + dx,
+              y: baseY,
+              vx: dx * 9,
+              vy: -930,
+              radius: 7.5,
+              damage: suit.webDamage + webBonusDmg,
+              life: 1.05,
+              gravity: 25,
+            });
+          }
+        } else {
+          for (const vx of [-140, 0, 140]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'player',
+              kind: 'web',
+              x: baseX,
+              y: baseY,
+              vx,
+              vy: -960,
+              radius: 8,
+              damage: suit.webDamage + webBonusDmg,
+              life: 1.1,
+              gravity: 20,
+            });
+          }
         }
-      }
-      audioEngine.playWebShoot();
+        audioEngine.playWebShoot();
+        this.addFloatingText(baseX, p.y - 10, 'THWIP ↑', suit.webColor, 18);
+      } else {
+        const baseX = p.x + p.w * 0.5 + p.facing * 18;
+        const baseY = p.y + (p.crouching ? 12 : 22);
+        if (suit.webCount === 1) {
+          this.projectiles.push({
+            id: this.nextProjectileId++,
+            owner: 'player',
+            kind: 'web',
+            x: baseX,
+            y: baseY,
+            vx: p.facing * 880,
+            vy: -20,
+            radius: 7,
+            damage: suit.webDamage + webBonusDmg,
+            life: 1.0,
+            gravity: 70,
+          });
+        } else if (suit.webCount === 2) {
+          for (const dy of [-9, 9]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'player',
+              kind: 'web',
+              x: baseX,
+              y: baseY + dy,
+              vx: p.facing * 920,
+              vy: dy * 3,
+              radius: 7.5,
+              damage: suit.webDamage + webBonusDmg,
+              life: 1.05,
+              gravity: 40,
+            });
+          }
+        } else {
+          for (const vy of [-135, 0, 135]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'player',
+              kind: 'web',
+              x: baseX,
+              y: baseY,
+              vx: p.facing * 950,
+              vy,
+              radius: 8,
+              damage: suit.webDamage + webBonusDmg,
+              life: 1.1,
+              gravity: 25,
+            });
+          }
+        }
+        audioEngine.playWebShoot();
       this.addFloatingText(
-        baseX,
+        p.x + p.w * 0.5 + p.facing * 18,
         p.y - 6,
         suit.id === 'volt'
           ? 'ZAP!'
@@ -754,6 +892,7 @@ export class GameEngine {
         suit.webColor,
         18
       );
+      }
     }
 
     // Melee strike / lunge kick
@@ -859,8 +998,8 @@ export class GameEngine {
             p.x + p.w > pl.x &&
             p.x < pl.x + pl.w
         );
-      const maxSpeed = (onIce ? 430 : 385) * totalSpeedMult;
-      const accel = (p.grounded ? (onIce ? 1150 : 2600) : 1700) * totalSpeedMult;
+      const maxSpeed = (onIce ? 430 : 385) * totalSpeedMult * (p.crouching ? 0.42 : 1);
+      const accel = (p.grounded ? (onIce ? 1150 : 2600) : 1700) * totalSpeedMult * (p.crouching ? 0.65 : 1);
       const friction = p.grounded ? (onIce ? 420 : 2200) : 380;
 
       if (p.wallJumpLock <= 0) {

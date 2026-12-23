@@ -201,6 +201,17 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
             </button>
             <button
               type="button"
+              onTouchStart={() => onTouchChange({ crouch: true })}
+              onTouchEnd={() => onTouchChange({ crouch: false })}
+              onMouseDown={() => onTouchChange({ crouch: true })}
+              onMouseUp={() => onTouchChange({ crouch: false })}
+              onMouseLeave={() => onTouchChange({ crouch: false })}
+              className="w-12 h-12 rounded-lg bg-slate-950/70 border border-white/15 text-white text-xs font-semibold active:bg-rose-600"
+            >
+              Bas
+            </button>
+            <button
+              type="button"
               onTouchStart={() => onTouchChange({ right: true })}
               onTouchEnd={() => onTouchChange({ right: false })}
               onMouseDown={() => onTouchChange({ right: true })}
@@ -212,6 +223,14 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
             </button>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onTouchStart={() => onTouchChange({ shootUp: true })}
+              onTouchEnd={() => onTouchChange({ shootUp: false })}
+              className="w-11 h-11 rounded-lg bg-sky-800/80 border border-sky-300/40 text-sky-100 text-xs font-semibold"
+            >
+              ↑ Toile
+            </button>
             <button
               type="button"
               onTouchStart={() => onTouchChange({ shoot: true })}
@@ -254,11 +273,13 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
               <>
                 <span>Stick / Croix : Bouger</span>
                 <span aria-hidden="true">·</span>
+                <span>Bas : Accroupir</span>
+                <span aria-hidden="true">·</span>
                 <span>{labels.jump} : Sauter</span>
                 <span aria-hidden="true">·</span>
                 <span>{labels.swing} : Balancer</span>
                 <span aria-hidden="true">·</span>
-                <span>{labels.shoot} : Toile</span>
+                <span>{labels.shoot} (+Haut) : Toile</span>
                 <span aria-hidden="true">·</span>
                 <span>{labels.melee} : Coup</span>
                 <span aria-hidden="true">·</span>
@@ -268,13 +289,17 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
               <>
                 <span>A/D ou ←/→ : Bouger</span>
                 <span aria-hidden="true">·</span>
+                <span>S/↓ : Accroupir</span>
+                <span aria-hidden="true">·</span>
                 <span>Espace : Sauter</span>
                 <span aria-hidden="true">·</span>
-                <span>Maj / Clic droit : Balancer</span>
+                <span>Maj : Balancer</span>
                 <span aria-hidden="true">·</span>
-                <span>Clic gauche / F : Toile</span>
+                <span>F/Clic : Toile</span>
                 <span aria-hidden="true">·</span>
-                <span>K / X : Coup</span>
+                <span>R : Tir en l’air</span>
+                <span aria-hidden="true">·</span>
+                <span>K/X : Coup</span>
                 <span aria-hidden="true">·</span>
                 <span>C : Esquive</span>
               </>

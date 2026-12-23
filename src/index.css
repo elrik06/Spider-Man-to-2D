@@ -37,6 +37,149 @@
   background-size: 6px 6px;
 }
 
+@keyframes elrik-sunburst-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes elrik-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(36px) rotate(-8deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.09) translateY(-10px) rotate(3deg);
+  }
+  78% {
+    transform: scale(0.96) translateY(3px) rotate(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes elrik-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.6deg);
+  }
+}
+
+@keyframes elrik-halo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes elrik-ring-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes elrik-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes elrik-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6) translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) translateY(-10px);
+  }
+}
+
+@keyframes elrik-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes elrik-ring-expand {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.elrik-sunburst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(251, 191, 36, 0.12) 0deg 10deg,
+    transparent 10deg 24deg
+  );
+  animation: elrik-sunburst-spin 36s linear infinite;
+}
+
+.elrik-pop-in {
+  animation: elrik-pop-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.elrik-float {
+  animation: elrik-float 3.2s ease-in-out infinite;
+}
+
+.elrik-halo-pulse {
+  animation: elrik-halo-pulse 2.6s ease-in-out infinite;
+}
+
+.elrik-ring-orbit {
+  animation: elrik-ring-orbit 12s linear infinite;
+}
+
+.elrik-fade-up {
+  opacity: 0;
+  animation: elrik-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.elrik-shimmer-text {
+  background-size: 200% auto;
+  animation: elrik-shimmer 4s ease-in-out infinite;
+}
+
+.elrik-ring-expand {
+  animation: elrik-ring-expand 2.1s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

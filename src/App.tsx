@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { ControlsModal } from './components/ControlsModal';
+import { ElrikIntro, ElrikMenuBadge } from './components/ElrikIntro';
 import { Hud } from './components/Hud';
 import { LevelSelect } from './components/LevelSelect';
 import { MerchantModal } from './components/MerchantModal';
@@ -65,6 +66,7 @@ export default function App() {
   const [summary, setSummary] = useState<LevelSummary | null>(null);
   const [showControls, setShowControls] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
+  const [showElrikIntro, setShowElrikIntro] = useState(true);
 
   // Gamepad menu navigation state
   const [titleFocusIdx, setTitleFocusIdx] = useState(0);
@@ -296,7 +298,13 @@ export default function App() {
         audioEngine.startMenuMusic();
       }
 
-      if (showMerchant) {
+      if (showElrikIntro) {
+        if (sample.confirmPressed || sample.backPressed || sample.pausePressed) {
+          audioEngine.unlock();
+          audioEngine.playUiSelect();
+          setShowElrikIntro(false);
+        }
+      } else if (showMerchant) {
         if (sample.backPressed || sample.pausePressed) {
           setShowMerchant(false);
         } else {
@@ -397,6 +405,7 @@ export default function App() {
     save.muted,
     showControls,
     showMerchant,
+    showElrikIntro,
     currentLevelId,
     summary,
     titleFocusIdx,
@@ -509,11 +518,13 @@ export default function App() {
           <div className="absolute inset-0 halftone-overlay pointer-events-none" />
 
           {/* Minimal Top Utilities */}
-          <div className="relative z-10 flex flex-wrap items-center justify-end gap-3 p-5 sm:p-7">
-            <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-amber-300 bg-slate-950/65 border border-amber-400/25 rounded-lg px-3 py-2 tabular-nums">
-              <Coins className="w-4 h-4" />
-              <span>{save.pointsBalance.toLocaleString('fr-FR')} jetons</span>
-            </div>
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-5 sm:p-7">
+            <ElrikMenuBadge />
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-bold text-amber-300 bg-slate-950/65 border border-amber-400/25 rounded-lg px-3 py-2 tabular-nums">
+                <Coins className="w-4 h-4" />
+                <span>{save.pointsBalance.toLocaleString('fr-FR')} jetons</span>
+              </div>
             {gamepad.connected && (
               <div className="inline-flex items-center gap-2 text-xs text-emerald-300 bg-slate-950/65 border border-emerald-400/25 rounded-lg px-3 py-2">
                 <Gamepad2 className="w-4 h-4" />
@@ -545,6 +556,7 @@ export default function App() {
             >
               {save.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
+            </div>
           </div>
 
           {/* Focal Hero Content */}
@@ -651,6 +663,14 @@ export default function App() {
                   className="underline hover:text-white cursor-pointer"
                 >
                   Revoir l’intro
+                </button>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => setShowElrikIntro(true)}
+                  className="underline hover:text-amber-300 cursor-pointer"
+                >
+                  Intro d’Elrik
                 </button>
               </div>
             )}
@@ -1071,6 +1091,11 @@ export default function App() {
           confirmTick={merchantConfirmTick}
           tabSwitchTick={merchantTabTick}
         />
+      )}
+
+      {/* Animated Elrik YouTube Intro Splash */}
+      {showElrikIntro && (
+        <ElrikIntro onFinish={() => setShowElrikIntro(false)} />
       )}
     </div>
   );

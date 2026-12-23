@@ -1,4 +1,4 @@
-import { Gamepad2, Heart, Pause, Volume2, VolumeX } from 'lucide-react';
+import { Gamepad2, Heart, Music, Pause, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { getButtonLabels } from '../game/gamepad';
 import type { HudSnapshot } from '../game/types';
 import type { TouchInputState } from '../game/engine';
@@ -6,6 +6,9 @@ import type { TouchInputState } from '../game/engine';
 interface HudProps {
   hud: HudSnapshot;
   muted: boolean;
+  currentTrackTitle: string;
+  onNextTrack: () => void;
+  onToggleMusicPlayer: () => void;
   onToggleMute: () => void;
   onPause: () => void;
   onTouchChange: (patch: Partial<TouchInputState>) => void;
@@ -17,7 +20,16 @@ function formatTime(sec: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudProps) {
+export function Hud({
+  hud,
+  muted,
+  currentTrackTitle,
+  onNextTrack,
+  onToggleMusicPlayer,
+  onToggleMute,
+  onPause,
+  onTouchChange,
+}: HudProps) {
   const labels = getButtonLabels(hud.controllerFamily);
   const webPct = Math.max(0, Math.min(100, (hud.webEnergy / hud.maxWebEnergy) * 100));
   const bossPct =
@@ -124,6 +136,27 @@ export function Hud({ hud, muted, onToggleMute, onPause, onTouchChange }: HudPro
             </div>
           )}
 
+          <div className="flex items-center">
+            <button
+              type="button"
+              onClick={onToggleMusicPlayer}
+              aria-label={`Ouvrir le lecteur Suno (${currentTrackTitle})`}
+              title={`Afficher / masquer le lecteur · ${currentTrackTitle}`}
+              className="h-10 px-2.5 flex items-center gap-1.5 bg-slate-950/75 hover:bg-amber-500/20 border border-amber-400/30 border-r-0 rounded-l-lg text-amber-200 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Music className="w-4 h-4 shrink-0" />
+              <span className="hidden lg:inline max-w-[120px] truncate">{currentTrackTitle}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onNextTrack}
+              aria-label="Changer de musique (aléatoire)"
+              title="Musique suivante (aléatoire)"
+              className="w-9 h-10 flex items-center justify-center bg-slate-950/75 hover:bg-amber-500/30 border border-amber-400/30 rounded-r-lg text-amber-200 transition-colors cursor-pointer"
+            >
+              <SkipForward className="w-4 h-4 shrink-0" />
+            </button>
+          </div>
           <button
             type="button"
             onClick={onToggleMute}

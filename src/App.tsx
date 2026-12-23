@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   ShoppingBag,
+  SkipForward,
   Star,
   Volume2,
   VolumeX,
@@ -18,7 +19,8 @@ import { Hud } from './components/Hud';
 import { LevelSelect } from './components/LevelSelect';
 import { MerchantModal } from './components/MerchantModal';
 import { StoryOverlay } from './components/StoryOverlay';
-import { audioEngine } from './game/audio';
+import { SunoPlayer } from './components/SunoPlayer';
+import { audioEngine, type MusicSnapshot } from './game/audio';
 import { GameEngine, type TouchInputState } from './game/engine';
 import { gamepadManager } from './game/gamepad';
 import { TITLE_ART_URL } from './game/renderer';
@@ -60,13 +62,14 @@ export default function App() {
     audioEngine.setMuted(loaded.muted);
     return loaded;
   });
-  const [sunflowerEnabled, setSunflowerEnabled] = useState(true);
+  const [musicState, setMusicState] = useState<MusicSnapshot>(() => audioEngine.getMusicSnapshot());
   const [currentLevelId, setCurrentLevelId] = useState(1);
   const [hud, setHud] = useState<HudSnapshot | null>(null);
   const [summary, setSummary] = useState<LevelSummary | null>(null);
   const [showControls, setShowControls] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
   const [showElrikIntro, setShowElrikIntro] = useState(true);
+  const [showMusicPlayer, setShowMusicPlayer] = useState(true);
 
   // Gamepad menu navigation state
   const [titleFocusIdx, setTitleFocusIdx] = useState(0);
@@ -110,43 +113,35 @@ export default function App() {
     else if (phase === 'LEVEL_COMPLETE') setCompleteFocusIdx(0);
     else if (phase === 'GAME_OVER') setGameOverFocusIdx(0);
     else if (phase === 'TITLE') setTitleFocusIdx(0);
+    if (phase === 'PLAYING') setShowMusicPlayer(false);
   }, [phase]);
 
-  // "Sunflower" menu-only soundtrack: plays outside gameplay, stops during active levels
+  // Subscribe to shuffled Suno playlist track updates
   useEffect(() => {
-    if (!isCanvasActive) {
-      audioEngine.stopMusic();
-      if (sunflowerEnabled && !save.muted) {
-        audioEngine.startMenuMusic();
-      } else {
-        audioEngine.stopMenuMusic(true);
-      }
-    } else {
-      audioEngine.stopMenuMusic(true);
-    }
-  }, [isCanvasActive, sunflowerEnabled, save.muted]);
+    return audioEngine.onTrackChange(setMusicState);
+  }, []);
 
-  // Unlock browser AudioContext on first user gesture in menus so Sunflower starts seamlessly
+  // Unlock browser audio and launch the shuffled Suno playlist on the first user gesture
   useEffect(() => {
-    if (isCanvasActive || !sunflowerEnabled || save.muted) return;
-    const unlockMenuAudio = () => {
+    if (save.muted) return;
+    const unlockAudio = () => {
       audioEngine.unlock();
-      if (sunflowerEnabled && !save.muted) {
-        audioEngine.startMenuMusic();
+      if (!save.muted && audioEngine.isMusicEnabled()) {
+        audioEngine.startPlaylist();
       }
     };
-    window.addEventListener('pointerdown', unlockMenuAudio, { once: true });
-    window.addEventListener('keydown', unlockMenuAudio, { once: true });
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
     return () => {
-      window.removeEventListener('pointerdown', unlockMenuAudio);
-      window.removeEventListener('keydown', unlockMenuAudio);
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
     };
-  }, [isCanvasActive, sunflowerEnabled, save.muted]);
+  }, [save.muted]);
 
   const startLevel = useCallback(
     (id: number) => {
       audioEngine.unlock();
-      audioEngine.stopMenuMusic(true);
+      audioEngine.startPlaylist();
       audioEngine.playUiSelect();
       setCurrentLevelId(id);
       setSummary(null);
@@ -213,18 +208,19 @@ export default function App() {
     });
   }, []);
 
-  const handleToggleSunflower = useCallback(() => {
+  const handleNextTrack = useCallback(() => {
     audioEngine.unlock();
-    setSunflowerEnabled((prev) => {
-      const next = !prev;
-      if (next && !isCanvasActive && !save.muted) {
-        audioEngine.startMenuMusic();
-      } else {
-        audioEngine.stopMenuMusic(true);
-      }
-      return next;
-    });
-  }, [isCanvasActive, save.muted]);
+    if (save.muted) {
+      setSave((prev) => {
+        audioEngine.setMuted(false);
+        const next = { ...prev, muted: false };
+        persistSave(next);
+        return next;
+      });
+    }
+    audioEngine.nextTrack();
+    setShowMusicPlayer(true);
+  }, [save.muted]);
 
   const handleTouchChange = useCallback((patch: Partial<TouchInputState>) => {
     if (engineRef.current) {
@@ -271,12 +267,12 @@ export default function App() {
       } else if (idx === 3) {
         setShowControls(true);
       } else if (idx === 4) {
-        handleToggleSunflower();
+        handleNextTrack();
       } else if (idx === 5) {
         handleToggleMute();
       }
     },
-    [save.unlockedLevel, startLevel, handleToggleSunflower, handleToggleMute]
+    [save.unlockedLevel, startLevel, handleNextTrack, handleToggleMute]
   );
 
   // Poll gamepad when NOT actively playing so ALL menus & modals are fully playable with a controller!
@@ -293,9 +289,9 @@ export default function App() {
         sample.rbPressed ||
         sample.navX !== 0 ||
         sample.navY !== 0;
-      if (anyButton && !isCanvasActive && sunflowerEnabled && !save.muted) {
+      if (anyButton && !save.muted && audioEngine.isMusicEnabled()) {
         audioEngine.unlock();
-        audioEngine.startMenuMusic();
+        audioEngine.startPlaylist();
       }
 
       if (showElrikIntro) {
@@ -362,14 +358,15 @@ export default function App() {
         if (sample.backPressed || sample.pausePressed) {
           setPhase('PLAYING');
         } else if (sample.navY !== 0) {
-          setPauseFocusIdx((prev) => (prev + sample.navY + 6) % 6);
+          setPauseFocusIdx((prev) => (prev + sample.navY + 7) % 7);
         } else if (sample.confirmPressed) {
           audioEngine.playUiSelect();
           if (pauseFocusIdx === 0) setPhase('PLAYING');
           else if (pauseFocusIdx === 1) startLevel(currentLevelId);
           else if (pauseFocusIdx === 2) setShowMerchant(true);
-          else if (pauseFocusIdx === 3) setShowControls(true);
-          else if (pauseFocusIdx === 4) setPhase('LEVEL_SELECT');
+          else if (pauseFocusIdx === 3) handleNextTrack();
+          else if (pauseFocusIdx === 4) setShowControls(true);
+          else if (pauseFocusIdx === 5) setPhase('LEVEL_SELECT');
           else setPhase('TITLE');
         }
       } else if (phase === 'LEVEL_COMPLETE' && summary) {
@@ -400,8 +397,6 @@ export default function App() {
     return () => window.cancelAnimationFrame(raf);
   }, [
     phase,
-    isCanvasActive,
-    sunflowerEnabled,
     save.muted,
     showControls,
     showMerchant,
@@ -414,6 +409,7 @@ export default function App() {
     gameOverFocusIdx,
     activateTitleItem,
     startLevel,
+    handleNextTrack,
     handleNextAfterComplete,
   ]);
 
@@ -499,6 +495,9 @@ export default function App() {
         <Hud
           hud={hud}
           muted={save.muted}
+          currentTrackTitle={musicState.track.title}
+          onNextTrack={handleNextTrack}
+          onToggleMusicPlayer={() => setShowMusicPlayer((prev) => !prev)}
           onToggleMute={handleToggleMute}
           onPause={() => setPhase('PAUSED')}
           onTouchChange={handleTouchChange}
@@ -531,20 +530,36 @@ export default function App() {
                 <span>{gamepad.name}</span>
               </div>
             )}
-            <button
-              type="button"
-              onMouseEnter={() => setTitleFocusIdx(4)}
-              onClick={handleToggleSunflower}
-              aria-label={sunflowerEnabled ? 'Couper Sunflower' : 'Jouer Sunflower'}
-              className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
-                sunflowerEnabled && !save.muted
-                  ? 'bg-amber-500/20 border-amber-400/40 text-amber-200 hover:bg-amber-500/30'
-                  : 'bg-slate-950/65 border-white/15 text-slate-400 hover:text-white'
-              } ${titleFocusIdx === 4 ? focusRing : ''}`}
-            >
-              <Music className="w-4 h-4" />
-              <span>Sunflower</span>
-            </button>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => setShowMusicPlayer((prev) => !prev)}
+                aria-label={`Afficher ou masquer le lecteur Suno (${musicState.track.title})`}
+                title={`Afficher / masquer le lecteur Suno · ${musicState.track.title}`}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-l-lg border border-r-0 text-xs font-semibold transition-all cursor-pointer ${
+                  !save.muted
+                    ? 'bg-amber-500/20 border-amber-400/45 text-amber-200 hover:bg-amber-500/30'
+                    : 'bg-slate-950/65 border-white/15 text-slate-300 hover:text-white'
+                }`}
+              >
+                <Music className="w-4 h-4 shrink-0" />
+                <span className="max-w-[150px] truncate">{musicState.track.title}</span>
+              </button>
+              <button
+                type="button"
+                onMouseEnter={() => setTitleFocusIdx(4)}
+                onClick={handleNextTrack}
+                aria-label="Changer de musique (aléatoire)"
+                title="Musique suivante (aléatoire)"
+                className={`h-[34px] px-2.5 flex items-center justify-center rounded-r-lg border text-xs font-semibold transition-all cursor-pointer ${
+                  !save.muted
+                    ? 'bg-amber-500/30 border-amber-400/45 text-amber-100 hover:bg-amber-500/45'
+                    : 'bg-slate-950/65 border-white/15 text-slate-300 hover:text-white'
+                } ${titleFocusIdx === 4 ? focusRing : ''}`}
+              >
+                <SkipForward className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </div>
             <button
               type="button"
               onMouseEnter={() => setTitleFocusIdx(5)}
@@ -848,29 +863,40 @@ export default function App() {
               <button
                 type="button"
                 onMouseEnter={() => setPauseFocusIdx(3)}
+                onClick={handleNextTrack}
+                className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-amber-400/25 text-amber-200 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 3 ? focusRing : ''
+                }`}
+              >
+                <SkipForward className="w-4 h-4 shrink-0" />
+                <span className="truncate">Musique suivante · {musicState.track.title}</span>
+              </button>
+              <button
+                type="button"
+                onMouseEnter={() => setPauseFocusIdx(4)}
                 onClick={() => setShowControls(true)}
                 className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 3 ? focusRing : ''
+                  pauseFocusIdx === 4 ? focusRing : ''
                 }`}
               >
                 Commandes & Manette
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setPauseFocusIdx(4)}
+                onMouseEnter={() => setPauseFocusIdx(5)}
                 onClick={() => setPhase('LEVEL_SELECT')}
                 className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 4 ? focusRing : ''
+                  pauseFocusIdx === 5 ? focusRing : ''
                 }`}
               >
                 Carte des niveaux
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setPauseFocusIdx(5)}
+                onMouseEnter={() => setPauseFocusIdx(6)}
                 onClick={() => setPhase('TITLE')}
                 className={`w-full py-2 text-slate-400 hover:text-white text-sm rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 5 ? focusRing : ''
+                  pauseFocusIdx === 6 ? focusRing : ''
                 }`}
               >
                 Menu principal
@@ -1092,6 +1118,16 @@ export default function App() {
           tabSwitchTick={merchantTabTick}
         />
       )}
+
+      {/* Persistent Official Suno Embed Mini-Player */}
+      <SunoPlayer
+        musicState={musicState}
+        muted={save.muted}
+        expanded={showMusicPlayer}
+        hiddenForIntro={showElrikIntro}
+        onToggleExpand={() => setShowMusicPlayer((prev) => !prev)}
+        onNextTrack={handleNextTrack}
+      />
 
       {/* Animated Elrik YouTube Intro Splash */}
       {showElrikIntro && (

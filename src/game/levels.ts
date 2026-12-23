@@ -16,7 +16,7 @@ interface LevelMeta {
   name: string;
   subtitle: string;
   isBoss?: boolean;
-  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus';
+  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog';
   segments: number;
   gapScale: number;
   verticality: number;
@@ -1166,7 +1166,7 @@ export const LEVEL_METADATA: LevelMeta[] = [
   {
     id: 80,
     name: 'Le Trône de Zeus',
-    subtitle: 'Boss Final · Monde 8 · Les Nuages',
+    subtitle: 'Boss du Monde 8 · Les Nuages',
     isBoss: true,
     bossKind: 'zeus',
     segments: 1,
@@ -1178,6 +1178,149 @@ export const LEVEL_METADATA: LevelMeta[] = [
     hazardRatio: 0,
     swingHeavy: true,
     parTime: 165,
+  },
+  // MONDE 9 : LA FORÊT ENCHANTÉE (Niveaux 81 à 90)
+  {
+    id: 81,
+    name: 'La Lisière des Lucioles',
+    subtitle: 'Les premiers arbres lumineux s’éveillent',
+    segments: 13,
+    gapScale: 1.15,
+    verticality: 0.88,
+    enemyDensity: 1.18,
+    movingRatio: 0.28,
+    crumbleRatio: 0.2,
+    hazardRatio: 0.36,
+    swingHeavy: true,
+    parTime: 108,
+  },
+  {
+    id: 82,
+    name: 'Le Sentier des Champignons Géants',
+    subtitle: 'Rebondis sur les chapeaux lumineux',
+    segments: 13,
+    gapScale: 1.18,
+    verticality: 0.92,
+    enemyDensity: 1.2,
+    movingRatio: 0.3,
+    crumbleRatio: 0.22,
+    hazardRatio: 0.38,
+    swingHeavy: true,
+    parTime: 112,
+  },
+  {
+    id: 83,
+    name: 'La Clairière des Fées',
+    subtitle: 'Lianes magiques et lanternes flottantes',
+    segments: 14,
+    gapScale: 1.2,
+    verticality: 0.94,
+    enemyDensity: 1.22,
+    movingRatio: 0.3,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.4,
+    swingHeavy: true,
+    parTime: 116,
+  },
+  {
+    id: 84,
+    name: 'Le Pont de Mousse Ancienne',
+    subtitle: 'Ronces enchantées et pierres runiques',
+    segments: 14,
+    gapScale: 1.22,
+    verticality: 0.96,
+    enemyDensity: 1.24,
+    movingRatio: 0.32,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 120,
+  },
+  {
+    id: 85,
+    name: 'La Voûte d’Émeraude',
+    subtitle: 'Sauts vertigineux entre les racines dorées',
+    segments: 14,
+    gapScale: 1.24,
+    verticality: 0.98,
+    enemyDensity: 1.26,
+    movingRatio: 0.32,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.44,
+    swingHeavy: true,
+    parTime: 124,
+  },
+  {
+    id: 86,
+    name: 'Le Jardin du Sac Fleur',
+    subtitle: 'Pollen étincelant et vents parfumés',
+    segments: 15,
+    gapScale: 1.25,
+    verticality: 1.0,
+    enemyDensity: 1.28,
+    movingRatio: 0.34,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 126,
+  },
+  {
+    id: 87,
+    name: 'Le Nid du Faucon',
+    subtitle: 'Surplombe la canopée lumineuse',
+    segments: 15,
+    gapScale: 1.26,
+    verticality: 1.02,
+    enemyDensity: 1.3,
+    movingRatio: 0.36,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 130,
+  },
+  {
+    id: 88,
+    name: 'La Source de la Licorne',
+    subtitle: 'Poussière d’étoiles et reflets nacrés',
+    segments: 15,
+    gapScale: 1.28,
+    verticality: 1.04,
+    enemyDensity: 1.32,
+    movingRatio: 0.36,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 134,
+  },
+  {
+    id: 89,
+    name: 'Les Arches des Épines',
+    subtitle: 'Ultime traversée avant le Bosquet',
+    segments: 16,
+    gapScale: 1.3,
+    verticality: 1.04,
+    enemyDensity: 1.35,
+    movingRatio: 0.38,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.52,
+    swingHeavy: true,
+    parTime: 138,
+  },
+  {
+    id: 90,
+    name: 'Le Bosquet du Hérisson',
+    subtitle: 'Boss Final · Monde 9 · Forêt Enchantée',
+    isBoss: true,
+    bossKind: 'hedgehog',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 170,
   },
 ];
 
@@ -1236,7 +1379,7 @@ function makeEnemy(
 }
 
 function buildBossLevel(meta: LevelMeta): LevelDef {
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1251,7 +1394,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 6
       : meta.id <= 70
       ? 7
-      : 8;
+      : meta.id <= 80
+      ? 8
+      : 9;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1267,7 +1412,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'aquatic'
       : world === 7
       ? 'volcano'
-      : 'cloud';
+      : world === 8
+      ? 'cloud'
+      : 'forest';
   const floorY = 620;
   const arenaW = 1280;
 
@@ -1286,7 +1433,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'coral'
       : biome === 'volcano'
       ? 'obsidian'
-      : 'cloud';
+      : biome === 'cloud'
+      ? 'cloud'
+      : 'mossy_wood';
   const ledgeKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1302,7 +1451,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'kelp'
       : biome === 'volcano'
       ? 'basalt'
-      : 'marble';
+      : biome === 'cloud'
+      ? 'marble'
+      : 'mushroom_cap';
 
   const platforms: Platform[] = [
     {
@@ -1329,7 +1480,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'coral'
           : biome === 'volcano'
           ? 'obsidian_spire'
-          : 'pillar',
+          : biome === 'cloud'
+          ? 'pillar'
+          : 'rune_stone',
     },
     {
       id: 'boss-left-wall',
@@ -1377,7 +1530,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'shell'
           : biome === 'volcano'
           ? 'ember_pot'
-          : 'cloud_puff',
+          : biome === 'cloud'
+          ? 'cloud_puff'
+          : 'glow_shroom',
     },
     {
       id: 'boss-ledge-r',
@@ -1403,8 +1558,10 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'seaweed'
           : biome === 'volcano'
           ? 'volcano_vent'
-          : 'lightning_rod',
-    },
+          : biome === 'cloud'
+          ? 'lightning_rod'
+          : 'fairy_lantern',
+      },
     {
       id: 'boss-ledge-mid',
       x: arenaW / 2 - 115,
@@ -1429,11 +1586,13 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 1.65
           : biome === 'volcano'
           ? 1.75
-          : 1.85,
+          : biome === 'cloud'
+          ? 1.85
+          : 1.95,
       movePhase: 0,
       baseX: arenaW / 2 - 115,
       baseY: floorY - 265,
-      decor: biome === 'city' ? 'none' : biome === 'jungle' ? 'lantern' : 'none',
+      decor: biome === 'city' ? 'none' : biome === 'jungle' ? 'lantern' : biome === 'forest' ? 'fairy_lantern' : 'none',
     },
   ];
 
@@ -1452,7 +1611,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'buoy'
       : biome === 'volcano'
       ? 'chain'
-      : 'thunder_ring';
+      : biome === 'cloud'
+      ? 'thunder_ring'
+      : 'magic_vine';
   const anchorKindAlt: SwingAnchor['kind'] =
     biome === 'city'
       ? 'lamp'
@@ -1468,7 +1629,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'buoy'
       : biome === 'volcano'
       ? 'chain'
-      : 'thunder_ring';
+      : biome === 'cloud'
+      ? 'thunder_ring'
+      : 'magic_vine';
 
   const anchors: SwingAnchor[] = [
     { id: 'ba-1', x: 260, y: 215, kind: anchorKind },
@@ -1523,13 +1686,13 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
 }
 
 export function buildLevel(levelId: number): LevelDef {
-  const clamped = Math.max(1, Math.min(80, levelId));
+  const clamped = Math.max(1, Math.min(90, levelId));
   const meta = LEVEL_METADATA[clamped - 1];
   if (meta.isBoss) {
     return buildBossLevel(meta);
   }
 
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1544,7 +1707,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 6
       : meta.id <= 70
       ? 7
-      : 8;
+      : meta.id <= 80
+      ? 8
+      : 9;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1560,10 +1725,14 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'aquatic'
       : world === 7
       ? 'volcano'
-      : 'cloud';
+      : world === 8
+      ? 'cloud'
+      : 'forest';
   const rand = createSeededRandom(
     meta.id * 97 +
-      (world === 8
+      (world === 9
+        ? 10429
+        : world === 8
         ? 8893
         : world === 7
         ? 7193
@@ -1595,6 +1764,7 @@ export function buildLevel(levelId: number): LevelDef {
   const aquaticDecors: Platform['decor'][] = ['coral', 'shell', 'seaweed', 'none'];
   const volcanoDecors: Platform['decor'][] = ['obsidian_spire', 'volcano_vent', 'ember_pot', 'none'];
   const cloudDecors: Platform['decor'][] = ['pillar', 'cloud_puff', 'lightning_rod', 'none'];
+  const forestDecors: Platform['decor'][] = ['glow_shroom', 'fairy_lantern', 'rune_stone', 'none'];
 
   const basePlatKind: PlatformKind =
     biome === 'city'
@@ -1611,7 +1781,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'coral'
       : biome === 'volcano'
       ? 'obsidian'
-      : 'cloud';
+      : biome === 'cloud'
+      ? 'cloud'
+      : 'mossy_wood';
   const altPlatKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1627,9 +1799,11 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'kelp'
       : biome === 'volcano'
       ? 'basalt'
-      : 'marble';
+      : biome === 'cloud'
+      ? 'marble'
+      : 'mushroom_cap';
 
-  // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud ledge
+  // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud / forest ledge
   let cursorX = 0;
   let cursorY = 540;
   platforms.push({
@@ -1656,7 +1830,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'coral'
         : biome === 'volcano'
         ? 'obsidian_spire'
-        : 'pillar',
+        : biome === 'cloud'
+        ? 'pillar'
+        : 'glow_shroom',
   });
 
   // Gentle intro tokens
@@ -1714,7 +1890,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'buoy'
             : biome === 'volcano'
             ? 'chain'
-            : 'thunder_ring',
+            : biome === 'cloud'
+            ? 'thunder_ring'
+            : 'magic_vine',
       });
 
       // Arc of tokens beneath the swing
@@ -1757,6 +1935,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind = 'basalt';
       } else if (biome === 'cloud' && rand() < 0.46) {
         kind = 'marble';
+      } else if (biome === 'forest' && rand() < 0.48) {
+        kind = 'mushroom_cap';
       } else if (biome === 'city' && rand() < 0.3) {
         kind = 'steel';
       }
@@ -1778,7 +1958,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? aquaticDecors
         : biome === 'volcano'
         ? volcanoDecors
-        : cloudDecors;
+        : biome === 'cloud'
+        ? cloudDecors
+        : forestDecors;
     const decor = isCheckpointSeg
       ? biome === 'city'
         ? 'billboard'
@@ -1794,7 +1976,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'shell'
         : biome === 'volcano'
         ? 'ember_pot'
-        : 'cloud_puff'
+        : biome === 'cloud'
+        ? 'cloud_puff'
+        : 'fairy_lantern'
       : kind === 'roof' ||
         kind === 'ruin' ||
         kind === 'snowroof' ||
@@ -1802,7 +1986,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind === 'fossil' ||
         kind === 'coral' ||
         kind === 'obsidian' ||
-        kind === 'cloud'
+        kind === 'cloud' ||
+        kind === 'mossy_wood'
       ? decors[Math.floor(rand() * decors.length)]
       : 'none';
 
@@ -1853,6 +2038,8 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'volcano_vent'
             : biome === 'cloud'
             ? 'lightning_rod'
+            : biome === 'forest'
+            ? 'glow_shroom'
             : 'none',
       });
       pickups.push({
@@ -1920,7 +2107,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'jellyfish'
             : biome === 'volcano'
             ? 'lava'
-            : 'lightning_arc',
+            : biome === 'cloud'
+            ? 'lightning_arc'
+            : 'bramble',
         pulseOffset: rand() * 5,
       });
     }
@@ -1975,7 +2164,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'buoy'
         : biome === 'volcano'
         ? 'chain'
-        : 'thunder_ring',
+        : biome === 'cloud'
+        ? 'thunder_ring'
+        : 'magic_vine',
   });
 
   platforms.push({
@@ -2002,7 +2193,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'coral'
         : biome === 'volcano'
         ? 'obsidian_spire'
-        : 'pillar',
+        : biome === 'cloud'
+        ? 'pillar'
+        : 'rune_stone',
   });
 
   const totalTokens = pickups.filter((p) => p.kind === 'token').length;

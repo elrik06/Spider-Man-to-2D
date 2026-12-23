@@ -18,6 +18,7 @@ import aquaticBgImg from '../assets/images/biome_aquatic_ocean_1797955289619.jpg
 import cityBgImg from '../assets/images/biome_city_sunset_1797948196603.jpg';
 import cloudBgImg from '../assets/images/biome_cloud_olympus_1797957624808.jpg';
 import desertBgImg from '../assets/images/biome_desert_dunes_1797951520180.jpg';
+import forestBgImg from '../assets/images/biome_enchanted_forest_1798014224050.jpg';
 import jungleBgImg from '../assets/images/biome_jungle_night_1797948196461.jpg';
 import jurassicBgImg from '../assets/images/biome_jurassic_jungle_1797954119658.jpg';
 import snowBgImg from '../assets/images/biome_snow_city_1797949314281.jpg';
@@ -27,6 +28,7 @@ import volcanoBgImg from '../assets/images/biome_volcano_magma_1797956729010.jpg
 export const AQUATIC_BG_URL = aquaticBgImg;
 export const CITY_BG_URL = cityBgImg;
 export const CLOUD_BG_URL = cloudBgImg;
+export const FOREST_BG_URL = forestBgImg;
 export const JUNGLE_BG_URL = jungleBgImg;
 export const SNOW_BG_URL = snowBgImg;
 export const DESERT_BG_URL = desertBgImg;
@@ -52,6 +54,7 @@ export class GameRenderer {
   private aquaticImg = new Image();
   private volcanoImg = new Image();
   private cloudImg = new Image();
+  private forestImg = new Image();
   private cityLoaded = false;
   private jungleLoaded = false;
   private snowLoaded = false;
@@ -60,6 +63,7 @@ export class GameRenderer {
   private aquaticLoaded = false;
   private volcanoLoaded = false;
   private cloudLoaded = false;
+  private forestLoaded = false;
   private motes: AmbientMote[] = [];
 
   constructor() {
@@ -71,6 +75,7 @@ export class GameRenderer {
     this.aquaticImg.onload = () => (this.aquaticLoaded = true);
     this.volcanoImg.onload = () => (this.volcanoLoaded = true);
     this.cloudImg.onload = () => (this.cloudLoaded = true);
+    this.forestImg.onload = () => (this.forestLoaded = true);
     this.cityImg.src = CITY_BG_URL;
     this.jungleImg.src = JUNGLE_BG_URL;
     this.snowImg.src = SNOW_BG_URL;
@@ -79,6 +84,7 @@ export class GameRenderer {
     this.aquaticImg.src = AQUATIC_BG_URL;
     this.volcanoImg.src = VOLCANO_BG_URL;
     this.cloudImg.src = CLOUD_BG_URL;
+    this.forestImg.src = FOREST_BG_URL;
 
     for (let i = 0; i < 64; i++) {
       this.motes.push({
@@ -251,6 +257,8 @@ export class GameRenderer {
         ? 'rgba(42, 10, 8, 0.4)'
         : level.biome === 'cloud'
         ? 'rgba(14, 116, 144, 0.24)'
+        : level.biome === 'forest'
+        ? 'rgba(6, 78, 59, 0.34)'
         : 'rgba(2, 6, 15, 0.52)'
     );
     ctx.fillStyle = vig;
@@ -300,6 +308,11 @@ export class GameRenderer {
       grad.addColorStop(0.45, '#38bdf8');
       grad.addColorStop(0.78, '#bae6fd');
       grad.addColorStop(1, '#fef3c7');
+    } else if (biome === 'forest') {
+      grad.addColorStop(0, '#064e3b');
+      grad.addColorStop(0.42, '#0f766e');
+      grad.addColorStop(0.78, '#4c1d95');
+      grad.addColorStop(1, '#fde68a');
     } else {
       grad.addColorStop(0, '#040a14');
       grad.addColorStop(0.5, '#0c1f29');
@@ -323,6 +336,8 @@ export class GameRenderer {
         ? this.volcanoImg
         : biome === 'cloud'
         ? this.cloudImg
+        : biome === 'forest'
+        ? this.forestImg
         : this.jungleImg;
     const loaded =
       biome === 'city'
@@ -339,6 +354,8 @@ export class GameRenderer {
         ? this.volcanoLoaded
         : biome === 'cloud'
         ? this.cloudLoaded
+        : biome === 'forest'
+        ? this.forestLoaded
         : this.jungleLoaded;
     if (loaded) {
       const scale = Math.max(viewH / img.height, 1.0);
@@ -369,11 +386,13 @@ export class GameRenderer {
         ? 'rgba(38, 10, 8, 0.2)'
         : biome === 'cloud'
         ? 'rgba(12, 74, 110, 0.14)'
+        : biome === 'forest'
+        ? 'rgba(16, 46, 38, 0.18)'
         : 'rgba(5, 16, 22, 0.26)';
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Subtle moonlight / sunbeam god rays in Jungle, Aquatic & Cloud Olympus biomes
-    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud') {
+    // Subtle moonlight / sunbeam god rays in Jungle, Aquatic, Cloud Olympus & Enchanted Forest biomes
+    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud' || biome === 'forest') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       const rayColor =
@@ -381,13 +400,15 @@ export class GameRenderer {
           ? '103, 232, 249'
           : biome === 'cloud'
           ? '254, 240, 138'
+          : biome === 'forest'
+          ? '249, 168, 212'
           : '134, 239, 172';
       for (let i = 0; i < (biome === 'jungle' ? 3 : 4); i++) {
         const bx = viewW * (0.16 + i * 0.26) + Math.sin(time * 0.25 + i) * 34;
         const beam = ctx.createLinearGradient(bx, 0, bx - 140, viewH);
         beam.addColorStop(
           0,
-          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : 0.08})`
+          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : biome === 'forest' ? 0.14 : 0.08})`
         );
         beam.addColorStop(1, `rgba(${rayColor}, 0)`);
         ctx.fillStyle = beam;
@@ -532,6 +553,24 @@ export class GameRenderer {
           ctx.lineTo(bx + bw * 0.44, baseY - bh * 0.5);
           ctx.lineTo(bx + bw * 0.56, baseY - bh * 0.3);
           ctx.stroke();
+        }
+      } else if (biome === 'forest') {
+        // Enchanted ancient mossy trunks with glowing fairy runes & pastel mushrooms
+        ctx.fillStyle = 'rgba(14, 52, 42, 0.56)';
+        ctx.fillRect(bx + bw * 0.2, baseY - bh * 1.15, 28, bh * 1.15);
+        ctx.beginPath();
+        ctx.ellipse(bx + bw * 0.2 + 14, baseY - bh * 1.05, 58, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (Math.abs(idx) % 2 === 0) {
+          const glow = 0.45 + 0.35 * Math.sin(time * 2.5 + idx);
+          ctx.fillStyle = `rgba(249, 168, 212, ${glow})`;
+          ctx.beginPath();
+          ctx.arc(bx + bw * 0.2 + 14, baseY - bh * 0.58, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(167, 243, 208, ${glow})`;
+          ctx.beginPath();
+          ctx.arc(bx + bw * 0.2 + 14, baseY - bh * 0.38, 4, 0, Math.PI * 2);
+          ctx.fill();
         }
       } else {
         ctx.fillStyle = 'rgba(8, 22, 24, 0.72)';
@@ -945,6 +984,71 @@ export class GameRenderer {
       ctx.beginPath();
       ctx.arc(rx, y - 44, 3.5, 0, Math.PI * 2);
       ctx.fill();
+    } else if (p.decor === 'glow_shroom' && biome === 'forest') {
+      const gx = x + p.w * 0.28;
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2;
+      ctx.fillRect(gx - 5, y - 22, 10, 22);
+      ctx.strokeRect(gx - 5, y - 22, 10, 22);
+      const glow = ctx.createRadialGradient(gx, y - 26, 2, gx, y - 26, 26);
+      glow.addColorStop(0, 'rgba(244, 114, 182, 0.58)');
+      glow.addColorStop(1, 'rgba(244, 114, 182, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx, y - 26, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(gx, y - 22, 15, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(gx - 5, y - 28, 2.5, 0, Math.PI * 2);
+      ctx.arc(gx + 5, y - 26, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'fairy_lantern' && biome === 'forest') {
+      const lx = x + p.w * 0.72;
+      ctx.strokeStyle = '#065f46';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(lx, y);
+      ctx.lineTo(lx, y - 40);
+      ctx.quadraticCurveTo(lx + 10, y - 46, lx + 14, y - 36);
+      ctx.stroke();
+      const pulse = 0.7 + 0.3 * Math.sin(time * 5 + lx);
+      ctx.fillStyle = `rgba(253, 224, 71, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(lx + 14, y - 32, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(lx + 14, y - 32, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'rune_stone' && biome === 'forest') {
+      const rx = x + p.w * 0.68;
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(rx - 14, y);
+      ctx.lineTo(rx - 10, y - 42);
+      ctx.lineTo(rx, y - 54);
+      ctx.lineTo(rx + 10, y - 42);
+      ctx.lineTo(rx + 14, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = Math.sin(time * 4 + rx) > 0 ? '#6ee7b7' : '#f9a8d4';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(rx, y - 40);
+      ctx.lineTo(rx, y - 14);
+      ctx.moveTo(rx - 6, y - 30);
+      ctx.lineTo(rx + 6, y - 22);
+      ctx.stroke();
     }
 
     // Main platform body
@@ -1231,6 +1335,38 @@ export class GameRenderer {
       ctx.fillRect(x, y, p.w, p.h);
       ctx.fillStyle = '#facc15';
       ctx.fillRect(x, y, p.w, 5);
+    } else if (p.kind === 'mossy_wood') {
+      const fGrad = ctx.createLinearGradient(0, y, 0, y + 160);
+      fGrad.addColorStop(0, '#065f46');
+      fGrad.addColorStop(0.14, '#78350f');
+      fGrad.addColorStop(0.65, '#451a03');
+      fGrad.addColorStop(1, '#1c1917');
+      ctx.fillStyle = fGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(x, y, p.w, 7);
+      // Glowing little fairy flowers along top moss
+      for (let fx = x + 18; fx < x + p.w - 14; fx += 34) {
+        ctx.fillStyle = fx % 68 < 34 ? '#f472b6' : '#fde047';
+        ctx.beginPath();
+        ctx.arc(fx, y + 4, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'mushroom_cap') {
+      const mGrad = ctx.createLinearGradient(0, y, 0, y + p.h);
+      mGrad.addColorStop(0, '#f472b6');
+      mGrad.addColorStop(0.55, '#db2777');
+      mGrad.addColorStop(1, '#831843');
+      ctx.fillStyle = mGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(x, y, p.w, 4);
+      for (let sx = x + 22; sx < x + p.w - 18; sx += 38) {
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.85)';
+        ctx.beginPath();
+        ctx.arc(sx, y + p.h * 0.52, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       // Moss bridge
       ctx.fillStyle = '#164e3f';
@@ -1360,6 +1496,21 @@ export class GameRenderer {
       ctx.strokeStyle = '#7dd3fc';
       ctx.lineWidth = 1.8;
       ctx.stroke();
+    } else if (h.kind === 'bramble') {
+      ctx.fillStyle = '#065f46';
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 2;
+      const spikes = Math.max(3, Math.floor(h.w / 14));
+      const sw = h.w / spikes;
+      for (let i = 0; i < spikes; i++) {
+        ctx.beginPath();
+        ctx.moveTo(h.x + i * sw, h.y + h.h);
+        ctx.lineTo(h.x + i * sw + sw * 0.5, h.y - 6);
+        ctx.lineTo(h.x + (i + 1) * sw, h.y + h.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
     } else {
       ctx.fillStyle = '#84cc16';
       ctx.fillRect(h.x, h.y + 4, h.w, h.h - 4);
@@ -1453,6 +1604,8 @@ export class GameRenderer {
         ? 'rgba(249, 115, 22, 0.42)'
         : biome === 'cloud'
         ? 'rgba(250, 204, 21, 0.4)'
+        : biome === 'forest'
+        ? 'rgba(244, 114, 182, 0.38)'
         : 'rgba(52, 211, 153, 0.32)'
     );
     ctx.fillStyle = beam;
@@ -1475,6 +1628,8 @@ export class GameRenderer {
         ? '#ef4444'
         : biome === 'cloud'
         ? '#facc15'
+        : biome === 'forest'
+        ? '#f472b6'
         : '#34d399';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -1500,6 +1655,8 @@ export class GameRenderer {
         ? '#fde68a'
         : biome === 'aquatic'
         ? '#a5f3fc'
+        : biome === 'forest'
+        ? '#fbcfe8'
         : '#a7f3d0';
     ctx.font = '800 16px "Barlow Condensed", sans-serif';
     ctx.textAlign = 'center';
@@ -1525,6 +1682,8 @@ export class GameRenderer {
         ? 'rgba(249, 115, 22, 0.55)'
         : biome === 'cloud'
         ? 'rgba(250, 204, 21, 0.6)'
+        : biome === 'forest'
+        ? 'rgba(244, 114, 182, 0.6)'
         : 'rgba(52, 211, 153, 0.45)';
     ctx.lineWidth = biome === 'city' ? 2 : 3;
     ctx.beginPath();
@@ -1559,6 +1718,8 @@ export class GameRenderer {
       ? '#f97316'
       : biome === 'cloud'
       ? '#facc15'
+      : biome === 'forest'
+      ? '#f472b6'
       : '#4ade80';
     ctx.strokeStyle = '#070b12';
     ctx.lineWidth = 2.5;
@@ -2182,6 +2343,199 @@ export class GameRenderer {
       ctx.restore();
       // Lift Spider-Man onto the fluffy electric fleece
       ctx.translate(-2, -19 - bob);
+    } else if (p.mountId === 'falcon') {
+      // Mount 7: Faucon Royal
+      const inkF = '#070b12';
+      const bob = Math.sin(time * 9) * 3;
+      const flap = Math.sin(time * 14) * 14;
+      ctx.save();
+      ctx.translate(0, bob);
+
+      // Golden sky aura
+      const fglow = ctx.createRadialGradient(0, -14, 6, 0, -14, 48);
+      fglow.addColorStop(0, 'rgba(251, 191, 36, 0.48)');
+      fglow.addColorStop(1, 'rgba(146, 64, 14, 0)');
+      ctx.fillStyle = fglow;
+      ctx.beginPath();
+      ctx.arc(0, -14, 48, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sweeping feathered back wing
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = inkF;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, -18);
+      ctx.quadraticCurveTo(-24, -44 - flap, -42, -26 - flap * 0.6);
+      ctx.quadraticCurveTo(-24, -10, -4, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Tail feathers
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.moveTo(-16, -8);
+      ctx.lineTo(-42, -2);
+      ctx.lineTo(-38, 8);
+      ctx.lineTo(-14, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Streamlined falcon body & cream chest
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.ellipse(2, -10, 24, 13, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.ellipse(10, -5, 14, 7, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head & hooked golden beak
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.ellipse(24, -20, 11, 9.5, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(33, -22);
+      ctx.lineTo(44, -18);
+      ctx.lineTo(35, -13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Fierce amber eye
+      ctx.fillStyle = '#070b12';
+      ctx.beginPath();
+      ctx.arc(27, -21, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(27.8, -21.8, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front wing
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath();
+      ctx.moveTo(-2, -12);
+      ctx.quadraticCurveTo(-18, -32 + flap, -34, -14 + flap * 0.6);
+      ctx.quadraticCurveTo(-14, -2, 6, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.translate(-2, -20 - bob);
+    } else if (p.mountId === 'unicorn') {
+      // Mount 8: Licorne Enchantée
+      const inkU = '#070b12';
+      const bob = Math.sin(time * 9) * 3;
+      const gallop = Math.sin(time * 16) * 7;
+      ctx.save();
+      ctx.translate(0, bob);
+
+      // Rainbow fairy aura
+      const uglow = ctx.createRadialGradient(0, -16, 6, 0, -16, 54);
+      uglow.addColorStop(0, 'rgba(244, 114, 182, 0.45)');
+      uglow.addColorStop(0.55, 'rgba(192, 132, 252, 0.25)');
+      uglow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = uglow;
+      ctx.beginPath();
+      ctx.arc(0, -16, 54, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Flowing pastel rainbow tail
+      const tailGrad = ctx.createLinearGradient(-18, -14, -46, -2);
+      tailGrad.addColorStop(0, '#f472b6');
+      tailGrad.addColorStop(0.5, '#c084fc');
+      tailGrad.addColorStop(1, '#38bdf8');
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-18, -14);
+      ctx.quadraticCurveTo(-34, -20 + Math.sin(time * 10) * 6, -44, -2);
+      ctx.stroke();
+
+      // Galloping legs with golden hooves
+      ctx.strokeStyle = inkU;
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.lineTo(-18 - gallop, 10);
+      ctx.moveTo(10, -4);
+      ctx.lineTo(14 + gallop, 10);
+      ctx.stroke();
+      ctx.strokeStyle = '#fdf4ff';
+      ctx.lineWidth = 3.8;
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(-18 - gallop, 11, 3.2, 0, Math.PI * 2);
+      ctx.arc(14 + gallop, 11, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pearlescent body & arched neck
+      ctx.fillStyle = '#fdf4ff';
+      ctx.strokeStyle = inkU;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(-2, -13, 23, 12.5, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(12, -18);
+      ctx.lineTo(22, -32);
+      ctx.lineTo(30, -24);
+      ctx.lineTo(20, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Pastel rainbow mane
+      ctx.strokeStyle = '#f472b6';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(18, -32);
+      ctx.quadraticCurveTo(8, -26, 6, -15);
+      ctx.stroke();
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(16, -29);
+      ctx.quadraticCurveTo(6, -24, 4, -14);
+      ctx.stroke();
+
+      // Unicorn head & golden spiral horn
+      ctx.fillStyle = '#fdf4ff';
+      ctx.strokeStyle = inkU;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(27, -27, 11, 7.5, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(27, -33);
+      ctx.lineTo(42, -46);
+      ctx.lineTo(32, -30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sparkling eye
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.arc(29, -28, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.translate(-2, -22 - bob);
     }
 
     const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none';
@@ -2408,6 +2762,20 @@ export class GameRenderer {
         ctx.lineTo(-27, -30);
         ctx.lineTo(-21, -24);
         ctx.stroke();
+      } else if (p.backpackId === 'flower') {
+        // Blooming Sac Fleur pink-gold pollen aura & petals
+        const flGlow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 23);
+        flGlow.addColorStop(0, 'rgba(244, 114, 182, 0.65)');
+        flGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = flGlow;
+        ctx.beginPath();
+        ctx.arc(-14, -30, 23, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.ellipse(-22, -26, 6, 3, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(-21, -36, 6, 3, 0.5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       const bpFill =
@@ -2421,6 +2789,8 @@ export class GameRenderer {
           ? '#475569'
           : p.backpackId === 'zeus'
           ? '#f8fafc'
+          : p.backpackId === 'flower'
+          ? '#f472b6'
           : '#f8fafc';
       const bpStroke =
         p.backpackId === 'gwen'
@@ -2431,6 +2801,8 @@ export class GameRenderer {
           ? '#facc15'
           : p.backpackId === 'zeus'
           ? '#facc15'
+          : p.backpackId === 'flower'
+          ? '#065f46'
           : ink;
       ctx.fillStyle = bpFill;
       ctx.strokeStyle = bpStroke;
@@ -2451,6 +2823,8 @@ export class GameRenderer {
           ? '#facc15'
           : p.backpackId === 'zeus'
           ? '#0284c7'
+          : p.backpackId === 'flower'
+          ? '#fde047'
           : '#0f172a';
       ctx.fillRect(-19, -29, 9, 5);
       ctx.restore();
@@ -2639,6 +3013,8 @@ export class GameRenderer {
           ? '#c2410c'
           : biome === 'cloud'
           ? '#0284c7'
+          : biome === 'forest'
+          ? '#059669'
           : '#1e3a38';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -2677,7 +3053,7 @@ export class GameRenderer {
       ctx.arc(0, -6, 4, 0, Math.PI * 2);
       ctx.fill();
     } else if (e.kind === 'stalker') {
-      // Jungle bio-hunter, Frost prowler, Desert scorpion-drone, Abyssal, Volcanic or Storm stalker
+      // Jungle bio-hunter, Frost prowler, Desert scorpion-drone, Abyssal, Volcanic, Storm or Forest stalker
       ctx.fillStyle = flash
         ? '#ffffff'
         : biome === 'snow'
@@ -2692,6 +3068,8 @@ export class GameRenderer {
         ? '#450a0a'
         : biome === 'cloud'
         ? '#0369a1'
+        : biome === 'forest'
+        ? '#065f46'
         : '#1e1b4b';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -2713,6 +3091,8 @@ export class GameRenderer {
           ? '#fde047'
           : biome === 'cloud'
           ? '#fef08a'
+          : biome === 'forest'
+          ? '#f472b6'
           : '#4ade80';
       ctx.beginPath();
       ctx.moveTo(4, -10);
@@ -2734,6 +3114,8 @@ export class GameRenderer {
           ? '#fb923c'
           : biome === 'cloud'
           ? '#bae6fd'
+          : biome === 'forest'
+          ? '#fbcfe8'
           : '#a7f3d0';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -2761,6 +3143,8 @@ export class GameRenderer {
           ? '#991b1b'
           : biome === 'cloud'
           ? '#1d4ed8'
+          : biome === 'forest'
+          ? '#047857'
           : '#14532d';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -2778,6 +3162,8 @@ export class GameRenderer {
           ? '#f59e0b'
           : biome === 'cloud'
           ? '#facc15'
+          : biome === 'forest'
+          ? '#f472b6'
           : '#3f6212';
       ctx.beginPath();
       ctx.arc(0, -18, 10, 0, Math.PI * 2);
@@ -3582,6 +3968,115 @@ export class GameRenderer {
         ctx.lineWidth = 2.2;
         ctx.stroke();
       }
+    } else if (b.kind === 'hedgehog') {
+      // World 9 Final Boss: Le Hérisson Enchanté (500 PV)
+      const hglow = ctx.createRadialGradient(0, 0, 14, 0, 0, 82);
+      hglow.addColorStop(0, 'rgba(244, 114, 182, 0.34)');
+      hglow.addColorStop(0.55, 'rgba(52, 211, 153, 0.2)');
+      hglow.addColorStop(1, 'rgba(6, 78, 59, 0)');
+      ctx.fillStyle = hglow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 82, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (b.state === 'swoop') {
+        // Spinning spiky enchanted ball charge!
+        ctx.save();
+        ctx.rotate(time * 22);
+        const spikes = 14;
+        ctx.fillStyle = flash ? '#ffffff' : '#065f46';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const ang = (i * Math.PI) / spikes;
+          const r = i % 2 === 0 ? 54 : 34;
+          if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+          else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        // Spiky glowing emerald & pink crest of quills
+        ctx.fillStyle = flash ? '#ffffff' : '#065f46';
+        ctx.strokeStyle = '#070b12';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 9; i++) {
+          const ang = Math.PI * 0.68 + (i / 8) * Math.PI * 0.96;
+          const tipR = 62 + (i % 2) * 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang - 0.16) * 28, Math.sin(ang - 0.16) * 28 - 2);
+          ctx.lineTo(Math.cos(ang) * tipR, Math.sin(ang) * tipR - 2);
+          ctx.lineTo(Math.cos(ang + 0.16) * 28, Math.sin(ang + 0.16) * 28 - 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Glowing quill tip
+          ctx.fillStyle = i % 2 === 0 ? '#f472b6' : '#fde047';
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * tipR, Math.sin(ang) * tipR - 2, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = flash ? '#ffffff' : '#065f46';
+        }
+
+        // Cute-fierce rounded hedgehog body
+        ctx.fillStyle = flash ? '#ffffff' : '#78350f';
+        ctx.strokeStyle = '#070b12';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.ellipse(-4, 6, 44, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Soft cream snout & belly
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.ellipse(26, 8, 22, 16, 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Little dark nose
+        ctx.fillStyle = '#070b12';
+        ctx.beginPath();
+        ctx.arc(46, 7, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fierce glowing enchanted eye
+        ctx.fillStyle = b.phase >= 2 ? '#f472b6' : '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(26, -3, 6.5, 5, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Leaf & flower crown on top of head!
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.ellipse(4, -30, 12, 5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(18, -30, 12, 5, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath();
+        ctx.arc(11, -33, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(11, -33, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sturdy little paws
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.ellipse(-18, 39, 11, 7, 0, 0, Math.PI * 2);
+        ctx.ellipse(16, 39, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
     ctx.restore();
@@ -3749,6 +4244,30 @@ export class GameRenderer {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
+    } else if (pr.kind === 'quill') {
+      const ang = Math.atan2(pr.vy, pr.vx);
+      const glow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 20);
+      glow.addColorStop(0, 'rgba(244, 114, 182, 0.85)');
+      glow.addColorStop(1, 'rgba(52, 211, 153, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#065f46';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(-4, -5.5);
+      ctx.lineTo(18, 0);
+      ctx.lineTo(-4, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     } else {
       ctx.fillStyle = '#ef4444';
       ctx.strokeStyle = '#fef08a';
@@ -3853,6 +4372,20 @@ export class GameRenderer {
             : `rgba(254, 240, 138, ${pulse * 0.8})`;
         ctx.beginPath();
         ctx.arc(mx, my, m.r * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biome === 'forest') {
+        // Enchanted fairy dust motes (pink, emerald, gold)
+        const mx = ((m.x + time * m.speedX * 0.55) % 1) * viewW;
+        const my = ((m.y + Math.sin(time * 1.8 + m.phase) * 0.045 + 1) % 1) * viewH;
+        const pulse = 0.4 + 0.6 * Math.sin(time * 4.5 + m.phase);
+        ctx.fillStyle =
+          m.r > 2.8
+            ? `rgba(249, 168, 212, ${pulse * 0.85})`
+            : m.r > 2.1
+            ? `rgba(253, 224, 71, ${pulse * 0.82})`
+            : `rgba(110, 231, 183, ${pulse * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.35, 0, Math.PI * 2);
         ctx.fill();
       } else {
         const mx = ((m.x + time * m.speedX * 0.6) % 1) * viewW;

@@ -165,6 +165,30 @@ export const BACKPACKS: BackpackSpec[] = [
     webRegenMult: 1.6,
     magnetBonus: 300,
   },
+  {
+    id: 'flower',
+    name: 'Sac Fleur',
+    title: 'Forêt Enchantée · 500 000 jetons',
+    price: 500000,
+    primary: '#f472b6',
+    secondary: '#065f46',
+    accent: '#fde047',
+    glowColor: '#f9a8d4',
+    powerName: 'Floraison Magique',
+    powerDesc:
+      "Un sac féerique orné de pétales lumineux et de lianes d'émeraude ! Il diffuse la magie de la Forêt Enchantée pour décupler ta puissance et ton agilité.",
+    perkBullets: [
+      '+15 cœurs de vie supplémentaires',
+      '+13 dégâts de toile et +10 dégâts mêlée',
+      '+2 sauts aériens, toile +75% et aimant +360 px',
+    ],
+    bonusHp: 15,
+    bonusWebDamage: 13,
+    bonusMeleeDamage: 10,
+    extraAirJumps: 2,
+    webRegenMult: 1.75,
+    magnetBonus: 360,
+  },
 ];
 
 export function getBackpack(id: BackpackId): BackpackSpec | null {

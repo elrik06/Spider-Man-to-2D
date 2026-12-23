@@ -305,6 +305,54 @@ function MountPortrait({ mount }: { mount: MountSpec }) {
           {/* Spider-Man style glowing cyan eye */}
           <path d="M80 40 Q88 35 94 40 Q88 46 80 43 Z" fill="#e0f2fe" stroke="#070b12" strokeWidth="2" />
         </g>
+      ) : mount.id === 'falcon' ? (
+        <g>
+          {/* Sweeping royal falcon wings */}
+          <path
+            d="M46 44 Q22 10 8 28 Q26 42 44 48 Z"
+            fill="#78350f"
+            stroke="#070b12"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <path d="M26 52 L6 58 L12 66 L32 58 Z" fill="#92400e" stroke="#070b12" strokeWidth="2.2" />
+          {/* Body & cream chest */}
+          <ellipse cx="56" cy="48" rx="26" ry="14" fill="#92400e" stroke="#070b12" strokeWidth="2.8" />
+          <ellipse cx="64" cy="54" rx="15" ry="7" fill="#fef3c7" />
+          {/* Head & golden beak */}
+          <ellipse cx="82" cy="36" rx="12" ry="10" fill="#fef3c7" stroke="#070b12" strokeWidth="2.6" />
+          <path d="M92 33 L106 38 L94 44 Z" fill="#f59e0b" stroke="#070b12" strokeWidth="2.2" />
+          <circle cx="85" cy="35" r="3" fill="#070b12" />
+          <circle cx="86" cy="34" r="1.2" fill="#fbbf24" />
+          {/* Front golden-tipped wing */}
+          <path
+            d="M46 50 Q30 28 16 44 Q32 56 54 52 Z"
+            fill="#b45309"
+            stroke="#070b12"
+            strokeWidth="2.6"
+          />
+        </g>
+      ) : mount.id === 'unicorn' ? (
+        <g>
+          {/* Flowing pastel rainbow tail */}
+          <path d="M30 48 Q12 42 6 60" fill="none" stroke="#f472b6" strokeWidth="7" strokeLinecap="round" />
+          <path d="M28 50 Q14 48 10 62" fill="none" stroke="#38bdf8" strokeWidth="3.5" strokeLinecap="round" />
+          {/* Legs & golden hooves */}
+          <rect x="34" y="56" width="9" height="20" rx="4" fill="#fdf4ff" stroke="#070b12" strokeWidth="2.4" />
+          <rect x="54" y="56" width="9" height="20" rx="4" fill="#fdf4ff" stroke="#070b12" strokeWidth="2.4" />
+          <rect x="34" y="72" width="10" height="5" rx="2" fill="#fde047" stroke="#070b12" strokeWidth="1.5" />
+          <rect x="54" y="72" width="10" height="5" rx="2" fill="#fde047" stroke="#070b12" strokeWidth="1.5" />
+          {/* Pearlescent body & neck */}
+          <ellipse cx="48" cy="48" rx="24" ry="13" fill="#fdf4ff" stroke="#070b12" strokeWidth="2.6" />
+          <path d="M62 44 L72 24 L82 32 L72 50 Z" fill="#fdf4ff" stroke="#070b12" strokeWidth="2.4" />
+          {/* Rainbow mane */}
+          <path d="M68 24 Q58 32 56 44" fill="none" stroke="#f472b6" strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M66 28 Q57 35 55 44" fill="none" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" />
+          {/* Head & golden spiral horn */}
+          <ellipse cx="80" cy="31" rx="12" ry="8.5" fill="#fdf4ff" stroke="#070b12" strokeWidth="2.4" />
+          <polygon points="80,24 98,8 86,27" fill="#fde047" stroke="#070b12" strokeWidth="2" />
+          <circle cx="83" cy="30" r="2.8" fill="#a855f7" />
+        </g>
       ) : (
         <g>
           {/* Forked blue Spider-Shark tail fin */}
@@ -405,6 +453,16 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
         </g>
       )}
 
+      {/* Flower backpack emerald leaves */}
+      {pack.id === 'flower' && (
+        <g fill="#34d399" stroke="#065f46" strokeWidth="2">
+          <ellipse cx="20" cy="40" rx="10" ry="5" transform="rotate(-32 20 40)" />
+          <ellipse cx="76" cy="40" rx="10" ry="5" transform="rotate(32 76 40)" />
+          <ellipse cx="22" cy="64" rx="9" ry="4.5" transform="rotate(24 22 64)" />
+          <ellipse cx="74" cy="64" rx="9" ry="4.5" transform="rotate(-24 74 64)" />
+        </g>
+      )}
+
       {/* Top handle */}
       <path
         d="M38 24 C38 14 58 14 58 24"
@@ -478,6 +536,15 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
           strokeWidth="1.6"
           strokeLinejoin="round"
         />
+      ) : pack.id === 'flower' ? (
+        <g>
+          <circle cx="48" cy="32" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
+          <circle cx="55" cy="38" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
+          <circle cx="41" cy="38" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
+          <circle cx="44" cy="44" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
+          <circle cx="52" cy="44" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
+          <circle cx="48" cy="38" r="4.5" fill="#fde047" stroke="#065f46" strokeWidth="1.3" />
+        </g>
       ) : (
         <rect x="41" y="34" width="14" height="10" rx="2.5" fill={pack.accent} stroke="#070b12" strokeWidth="2" />
       )}
@@ -794,7 +861,7 @@ export function MerchantModal({
               )}
             </div>
 
-            {/* Six Legendary Mounts */}
+            {/* Eight Legendary Mounts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {MOUNTS.map((mount, i) => {
                 const idx = i + 1;
@@ -919,7 +986,7 @@ export function MerchantModal({
               )}
             </div>
 
-            {/* Six Backpacks Grid */}
+            {/* Seven Backpacks Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {BACKPACKS.map((pack, i) => {
                 const idx = i + 1;

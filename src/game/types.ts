@@ -12,10 +12,11 @@ export type GamePhase =
   | 'BIOME_TRANSITION_5'
   | 'BIOME_TRANSITION_6'
   | 'BIOME_TRANSITION_7'
+  | 'BIOME_TRANSITION_8'
   | 'GAME_OVER'
   | 'VICTORY_ENDING';
 
-export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert' | 'jurassic' | 'aquatic' | 'volcano' | 'cloud';
+export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert' | 'jurassic' | 'aquatic' | 'volcano' | 'cloud' | 'forest';
 
 export type SuitId =
   | 'classic'
@@ -31,9 +32,9 @@ export type SuitId =
   | 'aquaman'
   | 'zeus';
 
-export type MountId = 'none' | 'moto' | 'jet' | 'trex' | 'shark' | 'dragon' | 'lightning_sheep';
+export type MountId = 'none' | 'moto' | 'jet' | 'trex' | 'shark' | 'dragon' | 'lightning_sheep' | 'falcon' | 'unicorn';
 
-export type BackpackId = 'none' | 'normal' | 'spiderman' | 'venom' | 'docock' | 'gwen' | 'zeus';
+export type BackpackId = 'none' | 'normal' | 'spiderman' | 'venom' | 'docock' | 'gwen' | 'zeus' | 'flower';
 
 export type PlatformKind =
   | 'roof'
@@ -53,7 +54,9 @@ export type PlatformKind =
   | 'obsidian'
   | 'basalt'
   | 'cloud'
-  | 'marble';
+  | 'marble'
+  | 'mossy_wood'
+  | 'mushroom_cap';
 
 export interface Platform {
   id: string;
@@ -102,6 +105,9 @@ export interface Platform {
     | 'pillar'
     | 'cloud_puff'
     | 'lightning_rod'
+    | 'glow_shroom'
+    | 'fairy_lantern'
+    | 'rune_stone'
     | 'none';
 }
 
@@ -109,7 +115,7 @@ export interface SwingAnchor {
   id: string;
   x: number;
   y: number;
-  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner' | 'branch' | 'buoy' | 'chain' | 'thunder_ring';
+  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner' | 'branch' | 'buoy' | 'chain' | 'thunder_ring' | 'magic_vine';
 }
 
 export interface Hazard {
@@ -118,7 +124,7 @@ export interface Hazard {
   y: number;
   w: number;
   h: number;
-  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes' | 'lava' | 'jellyfish' | 'lightning_arc';
+  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes' | 'lava' | 'jellyfish' | 'lightning_arc' | 'bramble';
   pulseOffset?: number;
 }
 
@@ -164,7 +170,7 @@ export interface Enemy {
   animTime: number;
 }
 
-export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus';
+export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog';
 
 export interface Boss {
   kind: BossKind;
@@ -197,7 +203,7 @@ export interface Boss {
 export interface Projectile {
   id: number;
   owner: 'player' | 'enemy' | 'boss';
-  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast' | 'meteor' | 'tide' | 'fireball' | 'lightning';
+  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast' | 'meteor' | 'tide' | 'fireball' | 'lightning' | 'quill';
   x: number;
   y: number;
   vx: number;
@@ -243,8 +249,8 @@ export interface ExitPortal {
 }
 
 export interface LevelDef {
-  id: number; // 1..80
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  id: number; // 1..90
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   biome: BiomeId;
   name: string;
   subtitle: string;
@@ -319,8 +325,7 @@ export interface LevelRecord {
 }
 
 export interface SaveData {
-  unlockedLevel: number; // 1..80
-  unlockAll: boolean;
+  unlockedLevel: number; // 1..90
   records: Record<number, LevelRecord>;
   totalScore: number;
   pointsBalance: number;
@@ -366,7 +371,7 @@ export interface InputSnapshot {
 export interface HudSnapshot {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   biome: BiomeId;
   hp: number;
   maxHp: number;
@@ -399,7 +404,7 @@ export interface HudSnapshot {
 export interface LevelSummary {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
   biome: BiomeId;
   score: number;
   time: number;

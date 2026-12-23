@@ -194,6 +194,8 @@ class AudioEngine {
         ? 200
         : mode === 'cloud'
         ? 215
+        : mode === 'forest'
+        ? 230
         : mode === 'city'
         ? 235
         : mode === 'desert'
@@ -221,6 +223,8 @@ class AudioEngine {
     const volcanoLead = [329.6, 369.99, 440, 0, 493.88, 440, 369.99, 329.6];
     const cloudBass = [146.83, 0, 174.61, 0, 196, 174.61, 130.81, 146.83];
     const cloudLead = [587.33, 698.46, 880, 0, 783.99, 698.46, 523.25, 587.33];
+    const forestBass = [164.81, 0, 196.0, 0, 220.0, 196.0, 146.83, 164.81];
+    const forestLead = [659.25, 783.99, 880.0, 987.77, 783.99, 659.25, 587.33, 659.25];
     const bossBass = [98, 98, 116.5, 98, 130.8, 98, 116.5, 87.3];
     const bossLead = [392, 466.2, 523.2, 466.2, 587.3, 523.2, 466.2, 349.2];
 
@@ -256,6 +260,14 @@ class AudioEngine {
         if (cloudLead[idx] > 0) {
           this.tone(cloudLead[idx], cloudLead[idx] * 1.006, 0.22, 'sine', 0.018);
           if (idx === 2 || idx === 6) this.tone(cloudLead[idx] * 1.5, cloudLead[idx] * 1.5, 0.12, 'sine', 0.008);
+        }
+      } else if (mode === 'forest') {
+        if (forestBass[idx] > 0) this.tone(forestBass[idx], forestBass[idx] * 1.004, 0.28, 'sine', 0.025);
+        if (forestLead[idx] > 0) {
+          this.tone(forestLead[idx], forestLead[idx] * 1.008, 0.24, 'triangle', 0.017);
+          if (idx === 1 || idx === 3 || idx === 7) {
+            this.tone(forestLead[idx] * 2, forestLead[idx] * 2, 0.1, 'sine', 0.006);
+          }
         }
       } else {
         this.tone(bossBass[idx], bossBass[idx] * 0.96, 0.16, 'sawtooth', 0.022);

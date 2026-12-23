@@ -5,6 +5,7 @@ import {
   CITY_BG_URL,
   CLOUD_BG_URL,
   DESERT_BG_URL,
+  FOREST_BG_URL,
   JUNGLE_BG_URL,
   JURASSIC_BG_URL,
   SNOW_BG_URL,
@@ -22,6 +23,7 @@ export type StoryMode =
   | 'biome_transition_5'
   | 'biome_transition_6'
   | 'biome_transition_7'
+  | 'biome_transition_8'
   | 'ending';
 
 interface StoryPanel {
@@ -41,18 +43,18 @@ const INTRO_PANELS: StoryPanel[] = [
     accent: 'text-amber-300',
   },
   {
-    kicker: 'Mission · 80 Niveaux',
-    title: 'Huit mondes à traverser',
-    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan et le royaume des nuages pour vaincre les huit grands boss.",
+    kicker: 'Mission · 90 Niveaux',
+    title: 'Neuf mondes à traverser',
+    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages et la forêt enchantée pour vaincre les neuf grands boss.",
     image: CITY_BG_URL,
     accent: 'text-rose-300',
   },
   {
     kicker: 'Dernier Espoir',
     title: 'Rends le ciel et la terre libres',
-    text: "Tes sacs à dos, tes tenues légendaires — dont Spider-Man Zeus — et tes montures — dont le Dragon Araignée et le Mouton Éclair — décideront du sort de tous les mondes.",
-    image: CLOUD_BG_URL,
-    accent: 'text-sky-200',
+    text: "Tes sacs à dos — dont le Sac Fleur —, tes tenues légendaires et tes montures — dont le Faucon et la Licorne — décideront du sort de tous les mondes.",
+    image: FOREST_BG_URL,
+    accent: 'text-emerald-200',
   },
 ];
 
@@ -169,24 +171,41 @@ const TRANSITION_7_PANELS: StoryPanel[] = [
   {
     kicker: 'Changement de Biome · Niveaux 71 à 80',
     title: 'Le Royaume des Nuages',
-    text: "Colonnes de marbre, nuages électrisés et arcs de foudre ! Tout en haut sur son trône céleste attend le boss final : Zeus.",
+    text: "Colonnes de marbre, nuages électrisés et arcs de foudre ! Tout en haut sur son trône céleste attend Zeus.",
     image: CLOUD_BG_URL,
     accent: 'text-sky-200',
   },
 ];
 
-const ENDING_PANELS: StoryPanel[] = [
+const TRANSITION_8_PANELS: StoryPanel[] = [
   {
-    kicker: 'Fin · Zeus est vaincu',
-    title: 'La paix règne sur tous les mondes',
-    text: "Après quatre-vingts niveaux d'acrobaties à travers la ville, la jungle nocturne, la neige, le désert, le Jurassique, l'océan, le volcan et les nuages, Zeus s'incline face à Spider-Man.",
+    kicker: 'Monde 8 Terminé',
+    title: 'Zeus est vaincu',
+    text: "La tempête de l’Olympe se dissipe enfin et révèle au loin un sanctuaire magique baigné de lucioles et de poussière d’étoiles.",
     image: CLOUD_BG_URL,
     accent: 'text-sky-200',
   },
   {
+    kicker: 'Changement de Biome · Niveaux 81 à 90',
+    title: 'La Forêt Enchantée',
+    text: "Champignons lumineux, lianes magiques et ronces féeriques ! Au cœur du Bosquet sacré attend le boss final : Le Hérisson Enchanté.",
+    image: FOREST_BG_URL,
+    accent: 'text-emerald-200',
+  },
+];
+
+const ENDING_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Fin · Le Hérisson Enchanté est vaincu',
+    title: 'La paix règne sur tous les mondes',
+    text: "Après quatre-vingt-dix niveaux d'acrobaties à travers les neuf mondes, Le Hérisson Enchanté s'incline face à Spider-Man.",
+    image: FOREST_BG_URL,
+    accent: 'text-emerald-200',
+  },
+  {
     kicker: 'Épilogue',
-    title: 'L’Olympe et New York sont libres',
-    text: "Le soleil brille de nouveau sur la métropole et tous les biomes. Quelque part entre les nuages et les gratte-ciel, une silhouette veille toujours en silence.",
+    title: 'La Forêt Enchantée et New York sont libres',
+    text: "La lumière féerique brille de nouveau sur tous les biomes. Quelque part entre les arbres lumineux et les gratte-ciel, une silhouette veille toujours en silence.",
     image: TITLE_ART_URL,
     accent: 'text-amber-300',
   },
@@ -230,6 +249,8 @@ export function StoryOverlay({
       ? TRANSITION_6_PANELS
       : mode === 'biome_transition_7'
       ? TRANSITION_7_PANELS
+      : mode === 'biome_transition_8'
+      ? TRANSITION_8_PANELS
       : ENDING_PANELS;
 
   const [idx, setIdx] = useState(0);
@@ -287,6 +308,8 @@ export function StoryOverlay({
       ? 'Entrer dans le Volcan'
       : mode === 'biome_transition_7'
       ? 'Monter dans les Nuages'
+      : mode === 'biome_transition_8'
+      ? 'Entrer dans la Forêt Enchantée'
       : 'Commencer le niveau 1';
 
   return (
@@ -330,7 +353,7 @@ export function StoryOverlay({
                 <span>Score total : {totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span>Étoiles : {totalStars} / 240</span>
+              <span>Étoiles : {totalStars} / 270</span>
               {finalSummary && (
                 <>
                   <span aria-hidden="true" className="text-white/30">·</span>

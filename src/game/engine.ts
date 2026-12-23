@@ -236,6 +236,7 @@ export class GameEngine {
     const isVenomShark = kind === 'venomshark';
     const isDragon = kind === 'dragon';
     const isZeus = kind === 'zeus';
+    const isHedgehog = kind === 'hedgehog';
     return {
       kind,
       name: isGoblin
@@ -252,6 +253,8 @@ export class GameEngine {
         ? 'Le Dragon de Lave'
         : isZeus
         ? 'Zeus'
+        : isHedgehog
+        ? 'Le Hérisson Enchanté'
         : 'Le Chasseur Venimeux',
       subtitle: isGoblin
         ? 'Maître des cieux · Monde 1'
@@ -267,15 +270,17 @@ export class GameEngine {
         ? 'Seigneur du Volcan · Monde 7'
         : isZeus
         ? 'Roi de l’Olympe · Monde 8'
+        : isHedgehog
+        ? 'Gardien de la Forêt · Monde 9'
         : 'Maître de la jungle · Monde 2',
       x: level.bossSpawn.x,
       y: level.bossSpawn.y,
-      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : isTrex ? 132 : isVenomShark ? 144 : isDragon ? 156 : isZeus ? 112 : 92,
-      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : isTrex ? 124 : isVenomShark ? 98 : isDragon ? 118 : isZeus ? 124 : 98,
+      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : isTrex ? 132 : isVenomShark ? 144 : isDragon ? 156 : isZeus ? 112 : isHedgehog ? 112 : 92,
+      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : isTrex ? 124 : isVenomShark ? 98 : isDragon ? 118 : isZeus ? 124 : isHedgehog ? 94 : 98,
       vx: 0,
       vy: 0,
-      hp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : 150,
-      maxHp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : 150,
+      hp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : 150,
+      maxHp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : 150,
       phase: 1,
       facing: -1,
       state: isGoblin || isDragon || isZeus ? 'hover' : 'idle',
@@ -1321,18 +1326,36 @@ export class GameEngine {
         const mount = getMount(p.mountId);
         const mountCrush = Boolean(mount?.crushEnemies && (Math.abs(p.vx) > 250 || p.dashTimer > 0));
         if (mountCrush) {
+          const isUnicornMount = mount?.id === 'unicorn';
+          const isFalconMount = mount?.id === 'falcon';
           const isSheepMount = mount?.id === 'lightning_sheep';
           const isDragonMount = mount?.id === 'dragon';
           const isSharkMount = mount?.id === 'shark';
           const isTrexMount = mount?.id === 'trex';
           this.damageEnemy(
             e,
-            isSheepMount ? 24 : isDragonMount ? 18 : isSharkMount ? 12 : isTrexMount ? 8 : 4
+            isUnicornMount
+              ? 34
+              : isFalconMount
+              ? 28
+              : isSheepMount
+              ? 24
+              : isDragonMount
+              ? 18
+              : isSharkMount
+              ? 12
+              : isTrexMount
+              ? 8
+              : 4
           );
           this.addFloatingText(
             e.x + e.w * 0.5,
             e.y - 10,
-            isSheepMount
+            isUnicornMount
+              ? 'MAGIE!'
+              : isFalconMount
+              ? 'PIQUÉ!'
+              : isSheepMount
               ? 'ZAP!'
               : isDragonMount
               ? 'BRÛLE!'
@@ -1342,7 +1365,7 @@ export class GameEngine {
               ? 'ROAR!'
               : 'BAM!',
             mount!.accent,
-            isSheepMount || isDragonMount || isSharkMount || isTrexMount ? 24 : 20
+            isUnicornMount || isFalconMount || isSheepMount || isDragonMount || isSharkMount || isTrexMount ? 24 : 20
           );
         } else if (p.vy > 60 && p.y + p.h - p.vy * dt <= e.y + 20) {
           p.vy = -520;
@@ -2175,6 +2198,135 @@ export class GameEngine {
           b.stateTimer = 0.98 / speedMult;
         }
       }
+    } else if (b.kind === 'hedgehog') {
+      // Le Hérisson Enchanté (World 9 Enchanted Forest Final Boss - 500 PV)
+      if (b.state === 'idle') {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 10);
+        b.x += Math.sign(px - bx) * 175 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.45;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          p.spiderSenseTimer = 0.7;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 10);
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // Spiky rolling charge across the glade
+            b.state = 'swoop';
+            b.stateTimer = 1.25;
+            b.vx = Math.sign(px - bx) * 670 * speedMult;
+            b.vy = 0;
+            this.spawnBurst(bx, by + 10, '#f472b6', 10, 175);
+            audioEngine.playBossRoar();
+          } else if (b.attackIndex === 1) {
+            // Fan volley of enchanted quills
+            b.state = 'barrage';
+            b.stateTimer = 0.95;
+            const shots = b.phase >= 3 ? 7 : b.phase >= 2 ? 6 : 5;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - by, px - bx) + (i - (shots - 1) * 0.5) * 0.17;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'quill',
+                x: bx + b.facing * 32,
+                y: by - 14,
+                vx: Math.cos(ang) * 510 * speedMult,
+                vy: Math.sin(ang) * 510 * speedMult,
+                radius: 10,
+                damage: 1,
+                life: 2.6,
+                gravity: 0,
+              });
+            }
+            this.spawnBurst(bx, by - 10, '#a7f3d0', 10, 180);
+            audioEngine.playWebShoot();
+          } else {
+            // Enchanted slam leap releasing dual quill waves
+            b.state = 'leap';
+            b.stateTimer = 1.2;
+            b.vx = Math.sign(px - bx) * 390 * speedMult;
+            b.vy = -800;
+            audioEngine.playBossRoar();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.y = b.arenaFloor - b.h;
+        b.x += b.vx * dt;
+        if (b.x <= b.arenaLeft) {
+          b.x = b.arenaLeft;
+          b.vx = Math.abs(b.vx);
+          this.shakeMag = 14;
+          this.spawnBurst(b.x + 12, by, '#fde047', 8, 180);
+          audioEngine.playExplosion();
+        } else if (b.x >= b.arenaRight - b.w) {
+          b.x = b.arenaRight - b.w;
+          b.vx = -Math.abs(b.vx);
+          this.shakeMag = 14;
+          this.spawnBurst(b.x + b.w - 12, by, '#fde047', 8, 180);
+          audioEngine.playExplosion();
+        }
+        b.facing = b.vx >= 0 ? 1 : -1;
+        this.spawnBurst(bx - b.facing * 34, b.arenaFloor - 14, '#a7f3d0', 2, 130);
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.state = 'idle';
+          b.stateTimer = 0.95 / speedMult;
+        }
+      } else if (b.state === 'leap') {
+        b.vy += 1560 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        if (b.y + b.h >= b.arenaFloor) {
+          b.y = b.arenaFloor - b.h;
+          b.vy = 0;
+          b.vx = 0;
+          this.shakeMag = 24;
+          this.particles.push({
+            x: bx,
+            y: b.arenaFloor - 12,
+            vx: 0,
+            vy: 0,
+            size: 112,
+            color: '#f472b6',
+            alpha: 0.95,
+            life: 0.45,
+            maxLife: 0.45,
+            gravity: 0,
+            kind: 'ring',
+          });
+          this.spawnBurst(bx, b.arenaFloor - 12, '#fde047', 12, 220);
+          for (const dir of [-1, 1]) {
+            this.projectiles.push({
+              id: this.nextProjectileId++,
+              owner: 'boss',
+              kind: 'quill',
+              x: bx + dir * 44,
+              y: b.arenaFloor - 26,
+              vx: dir * 540 * speedMult,
+              vy: 0,
+              radius: 11,
+              damage: 1,
+              life: 2.2,
+              gravity: 0,
+            });
+          }
+          audioEngine.playExplosion();
+          b.state = 'idle';
+          b.stateTimer = 1.05 / speedMult;
+        }
+      } else {
+        b.y += (b.arenaFloor - b.h - b.y) * Math.min(1, dt * 9);
+        if (b.stateTimer <= 0) {
+          b.state = 'idle';
+          b.stateTimer = 1.0 / speedMult;
+        }
+      }
     } else {
       // Le Chasseur Venimeux (World 2 Boss - Ground/Leaping Predator)
       if (b.state === 'idle') {
@@ -2314,6 +2466,9 @@ export class GameEngine {
           } else if (pr.kind === 'lightning') {
             this.spawnBurst(pr.x, pr.y, '#38bdf8', 8, 200);
             this.spawnBurst(pr.x, pr.y, '#facc15', 6, 170);
+          } else if (pr.kind === 'quill') {
+            this.spawnBurst(pr.x, pr.y, '#a7f3d0', 7, 165);
+            this.spawnBurst(pr.x, pr.y, '#f472b6', 5, 145);
           } else {
             this.spawnBurst(pr.x, pr.y, pr.kind === 'web' ? '#f8fafc' : '#ef4444', 5, 100);
           }
@@ -2371,6 +2526,9 @@ export class GameEngine {
             this.spawnBurst(pr.x, pr.y, '#38bdf8', 10, 210);
             this.spawnBurst(pr.x, pr.y, '#facc15', 8, 190);
             audioEngine.playExplosion();
+          } else if (pr.kind === 'quill') {
+            this.spawnBurst(pr.x, pr.y, '#a7f3d0', 8, 185);
+            this.spawnBurst(pr.x, pr.y, '#f472b6', 7, 165);
           }
         }
       }
@@ -2453,7 +2611,7 @@ export class GameEngine {
       stars,
       damageTaken: this.damageTaken,
       isBoss: this.level.isBoss,
-      isFinalBoss: this.level.id === 80,
+      isFinalBoss: this.level.id === 90,
     });
   }
 

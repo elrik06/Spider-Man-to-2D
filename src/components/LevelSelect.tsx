@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Lock, Skull, Star, Unlock } from 'lucide-react';
+import { ArrowLeft, Lock, Skull, Star } from 'lucide-react';
 import { LEVEL_METADATA } from '../game/levels';
 import {
   AQUATIC_BG_URL,
   CITY_BG_URL,
   CLOUD_BG_URL,
   DESERT_BG_URL,
+  FOREST_BG_URL,
   JUNGLE_BG_URL,
   JURASSIC_BG_URL,
   SNOW_BG_URL,
@@ -16,7 +17,6 @@ import type { SaveData } from '../game/types';
 interface LevelSelectProps {
   save: SaveData;
   onSelectLevel: (id: number) => void;
-  onToggleUnlockAll: () => void;
   onBack: () => void;
   navSignal?: { dirX: -1 | 0 | 1; dirY: -1 | 0 | 1; tick: number };
   confirmTick?: number;
@@ -25,7 +25,6 @@ interface LevelSelectProps {
 export function LevelSelect({
   save,
   onSelectLevel,
-  onToggleUnlockAll,
   onBack,
   navSignal,
   confirmTick = 0,
@@ -38,10 +37,11 @@ export function LevelSelect({
   const world6 = LEVEL_METADATA.slice(50, 60);
   const world7 = LEVEL_METADATA.slice(60, 70);
   const world8 = LEVEL_METADATA.slice(70, 80);
+  const world9 = LEVEL_METADATA.slice(80, 90);
   const totalStars = Object.values(save.records).reduce((a, r) => a + r.stars, 0);
 
-  // Focus index: 0 = Back, 1 = Unlock All, 2..81 = Levels 1..80
-  const [focusIdx, setFocusIdx] = useState(() => Math.min(81, Math.max(2, save.unlockedLevel + 1)));
+  // Focus index: 0 = Back, 1..90 = Levels 1..90
+  const [focusIdx, setFocusIdx] = useState(() => Math.min(90, Math.max(1, save.unlockedLevel)));
   const cardRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -49,18 +49,18 @@ export function LevelSelect({
     setFocusIdx((prev) => {
       let next = prev;
       if (navSignal.dirY !== 0) {
-        if (prev <= 1 && navSignal.dirY === 1) {
-          next = 2;
-        } else if (prev >= 2 && prev <= 6 && navSignal.dirY === -1) {
+        if (prev === 0 && navSignal.dirY === 1) {
+          next = 1;
+        } else if (prev >= 1 && prev <= 5 && navSignal.dirY === -1) {
           next = 0;
-        } else if (prev >= 2) {
-          next = Math.max(2, Math.min(81, prev + navSignal.dirY * 5));
+        } else if (prev >= 1) {
+          next = Math.max(1, Math.min(90, prev + navSignal.dirY * 5));
         }
       } else if (navSignal.dirX !== 0) {
-        if (prev <= 1) {
-          next = prev === 0 ? 1 : 0;
+        if (prev === 0) {
+          next = navSignal.dirX === 1 ? 1 : 0;
         } else {
-          next = Math.max(2, Math.min(81, prev + navSignal.dirX));
+          next = Math.max(1, Math.min(90, prev + navSignal.dirX));
         }
       }
       return next;
@@ -78,11 +78,9 @@ export function LevelSelect({
     if (confirmTick === 0) return;
     if (focusIdx === 0) {
       onBack();
-    } else if (focusIdx === 1) {
-      onToggleUnlockAll();
     } else {
-      const levelId = focusIdx - 1;
-      const unlocked = save.unlockAll || levelId <= save.unlockedLevel;
+      const levelId = focusIdx;
+      const unlocked = levelId <= save.unlockedLevel;
       if (unlocked) onSelectLevel(levelId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,14 +112,15 @@ export function LevelSelect({
 
       <div className="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-5 gap-3">
         {levels.map((lv) => {
-          const unlocked = save.unlockAll || lv.id <= save.unlockedLevel;
+          const unlocked = lv.id <= save.unlockedLevel;
           const rec = save.records[lv.id];
           const isBoss = Boolean(lv.isBoss);
-          const idx = lv.id + 1;
+          const idx = lv.id;
           const focused = focusIdx === idx;
           const bossShort = lv.name
             .replace('Arène du ', '')
             .replace('Le Nid du ', '')
+            .replace('Le Bosquet du ', '')
             .replace('Le Trône du ', '')
             .replace('Le Trône de ', '')
             .replace('La Citadelle du ', 'Le Scorpion de Sable · ')
@@ -202,32 +201,15 @@ export function LevelSelect({
             </button>
             <div>
               <h2 className="font-display text-4xl font-bold tracking-wide text-white leading-none">
-                Carte des 80 niveaux
+                Carte des 90 niveaux
               </h2>
               <div className="mt-1 flex items-center gap-2 text-xs text-slate-400 tabular-nums">
-                <span>Étoiles : {totalStars}/240</span>
+                <span>Étoiles : {totalStars}/270</span>
                 <span aria-hidden="true">·</span>
                 <span>Score total : {save.totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
             </div>
           </div>
-
-          <button
-            ref={(el) => {
-              cardRefs.current[1] = el;
-            }}
-            type="button"
-            onMouseEnter={() => setFocusIdx(1)}
-            onClick={onToggleUnlockAll}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-              save.unlockAll
-                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
-                : 'bg-slate-900 border-white/15 text-slate-300 hover:text-white hover:bg-slate-800'
-            } ${focusIdx === 1 ? 'ring-2 ring-amber-300 scale-105' : ''}`}
-          >
-            <Unlock className="w-3.5 h-3.5" />
-            <span>{save.unlockAll ? 'Accès libre activé' : 'Débloquer tous les niveaux'}</span>
-          </button>
         </div>
 
         {renderWorld(
@@ -281,10 +263,17 @@ export function LevelSelect({
         )}
         {renderWorld(
           'Monde 8 · Le Royaume des Nuages',
-          'Niveaux 71 à 80 · Boss final : Zeus',
+          'Niveaux 71 à 80 · Boss : Zeus',
           CLOUD_BG_URL,
           'text-sky-200',
           world8
+        )}
+        {renderWorld(
+          'Monde 9 · La Forêt Enchantée',
+          'Niveaux 81 à 90 · Boss final : Le Hérisson Enchanté',
+          FOREST_BG_URL,
+          'text-emerald-200',
+          world9
         )}
       </div>
     </div>

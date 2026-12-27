@@ -1,4 +1,4 @@
-import { Gamepad2, Heart, Music, Pause, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Gamepad2, Heart, Music, Pause, SkipForward, Users, Volume2, VolumeX } from 'lucide-react';
 import { getButtonLabels } from '../game/gamepad';
 import type { HudSnapshot } from '../game/types';
 import type { TouchInputState } from '../game/engine';
@@ -7,6 +7,8 @@ interface HudProps {
   hud: HudSnapshot;
   muted: boolean;
   currentTrackTitle: string;
+  multiplayerCount?: number;
+  multiplayerCode?: string;
   onNextTrack: () => void;
   onToggleMusicPlayer: () => void;
   onToggleMute: () => void;
@@ -24,6 +26,8 @@ export function Hud({
   hud,
   muted,
   currentTrackTitle,
+  multiplayerCount = 0,
+  multiplayerCode,
   onNextTrack,
   onToggleMusicPlayer,
   onToggleMute,
@@ -126,6 +130,16 @@ export function Hud({
               )}
             </div>
           </div>
+
+          {multiplayerCount > 0 && (
+            <div
+              className="hidden sm:flex items-center gap-1.5 bg-slate-950/75 border border-sky-400/35 rounded-lg px-2.5 py-2 text-xs text-sky-200 font-semibold tabular-nums"
+              title={multiplayerCode ? `Salon WebRTC : ${multiplayerCode}` : 'Multijoueur actif'}
+            >
+              <Users className="w-4 h-4 text-sky-300" />
+              <span>{multiplayerCount}/5</span>
+            </div>
+          )}
 
           {hud.gamepadConnected && (
             <div

@@ -418,3 +418,33 @@ export interface LevelSummary {
   isBoss: boolean;
   isFinalBoss: boolean;
 }
+
+export interface RemotePlayerState {
+  peerId: string;
+  name: string;
+  color: string;
+  isHost: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  hp: number;
+  maxHp: number;
+  suitId: SuitId;
+  mountId: MountId;
+  backpackId: BackpackId;
+  grounded: boolean;
+  crouching: boolean;
+  aimUpTimer: number;
+  attackTimer: number;
+  comboStep: number;
+  dashTimer: number;
+  animTime: number;
+  dead: boolean;
+  swingX: number | null;
+  swingY: number | null;
+  lastUpdated: number;
+}

@@ -11,6 +11,7 @@ import type {
   Platform,
   PlayerState,
   Projectile,
+  RemotePlayerState,
   SwingAnchor,
 } from './types';
 
@@ -113,7 +114,8 @@ export class GameRenderer {
     projectiles: Projectile[],
     particles: Particle[],
     floatingTexts: FloatingText[],
-    nearestAnchor: SwingAnchor | null
+    nearestAnchor: SwingAnchor | null,
+    remotePlayers: RemotePlayerState[] = []
   ): void {
     ctx.save();
 
@@ -192,6 +194,112 @@ export class GameRenderer {
       ctx.moveTo(px, py);
       ctx.lineTo(player.swingAnchor.x, player.swingAnchor.y);
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // 12b. Remote Multiplayer Teammates (WebRTC PeerJS P2P)
+    for (const rp of remotePlayers) {
+      if (rp.dead) continue;
+      if (rp.swingX !== null && rp.swingY !== null) {
+        const rx = rp.x + rp.w * 0.5 + rp.facing * 8;
+        const ry = rp.y + 18;
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rp.swingX, rp.swingY);
+        ctx.stroke();
+
+        ctx.strokeStyle = rp.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rp.swingX, rp.swingY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const proxyPlayer: PlayerState = {
+        x: rp.x,
+        y: rp.y,
+        w: rp.w,
+        h: rp.h,
+        vx: rp.vx,
+        vy: rp.vy,
+        facing: rp.facing,
+        hp: rp.hp,
+        maxHp: rp.maxHp,
+        webEnergy: 100,
+        maxWebEnergy: 100,
+        grounded: rp.grounded,
+        onWall: 0,
+        coyoteTimer: 0,
+        jumpBuffer: 0,
+        jumpsRemaining: 1,
+        dashTimer: rp.dashTimer,
+        dashCooldown: 0,
+        invulnTimer: 0,
+        attackTimer: rp.attackTimer,
+        attackCooldown: 0,
+        comboStep: rp.comboStep,
+        shootCooldown: 0,
+        swingAnchor:
+          rp.swingX !== null && rp.swingY !== null
+            ? { id: 'remote', x: rp.swingX, y: rp.swingY, kind: 'lamp' }
+            : null,
+        swingLength: 0,
+        swingCooldown: 0,
+        wallJumpLock: 0,
+        spiderSenseTimer: 0,
+        animTime: rp.animTime,
+        flashTimer: 0,
+        dead: rp.dead,
+        respawnX: rp.x,
+        respawnY: rp.y,
+        squashX: 1,
+        squashY: 1,
+        suitId: rp.suitId,
+        mountId: rp.mountId,
+        backpackId: rp.backpackId,
+        killsTowardHeal: 0,
+        crouching: rp.crouching,
+        aimUpTimer: rp.aimUpTimer,
+      };
+      ctx.save();
+      ctx.globalAlpha = 0.94;
+      this.drawSpiderMan(ctx, proxyPlayer, time);
+      ctx.restore();
+
+      // Floating nickname pill + mini HP bar
+      const labelX = rp.x + rp.w * 0.5;
+      const labelY = rp.y - 24;
+      const tag = rp.isHost ? `★ ${rp.name}` : rp.name;
+      ctx.save();
+      ctx.font = 'bold 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      const tw = ctx.measureText(tag).width;
+      const boxW = Math.max(46, tw + 14);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(labelX - boxW * 0.5, labelY - 12, boxW, 18, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, labelX, labelY - 3);
+
+      // Mini HP bar under tag
+      const hpRatio = Math.max(0, Math.min(1, rp.maxHp > 0 ? rp.hp / rp.maxHp : 1));
+      const barW = boxW - 8;
+      ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+      ctx.fillRect(labelX - barW * 0.5, labelY + 8, barW, 3);
+      ctx.fillStyle = rp.color;
+      ctx.fillRect(labelX - barW * 0.5, labelY + 8, barW * hpRatio, 3);
       ctx.restore();
     }
 

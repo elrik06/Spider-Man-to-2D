@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   SkipForward,
   Star,
+  Users,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -18,11 +19,17 @@ import { ElrikIntro, ElrikMenuBadge } from './components/ElrikIntro';
 import { Hud } from './components/Hud';
 import { LevelSelect } from './components/LevelSelect';
 import { MerchantModal } from './components/MerchantModal';
+import { MultiplayerModal } from './components/MultiplayerModal';
 import { StoryOverlay } from './components/StoryOverlay';
 import { SunoPlayer } from './components/SunoPlayer';
 import { audioEngine, type MusicSnapshot } from './game/audio';
 import { GameEngine, type TouchInputState } from './game/engine';
 import { gamepadManager } from './game/gamepad';
+import {
+  getRoomCodeFromUrl,
+  multiplayerManager,
+  type MultiplayerSnapshot,
+} from './game/multiplayer';
 import { TITLE_ART_URL } from './game/renderer';
 import {
   equipBackpack,
@@ -68,7 +75,10 @@ export default function App() {
   const [summary, setSummary] = useState<LevelSummary | null>(null);
   const [showControls, setShowControls] = useState(false);
   const [showMerchant, setShowMerchant] = useState(false);
-  const [showElrikIntro, setShowElrikIntro] = useState(true);
+  const [initialInviteCode] = useState<string | null>(() => getRoomCodeFromUrl());
+  const [showMultiplayer, setShowMultiplayer] = useState<boolean>(() => Boolean(getRoomCodeFromUrl()));
+  const [mpState, setMpState] = useState<MultiplayerSnapshot>(() => multiplayerManager.getSnapshot());
+  const [showElrikIntro, setShowElrikIntro] = useState(() => !getRoomCodeFromUrl());
   const [showMusicPlayer, setShowMusicPlayer] = useState(true);
 
   // Gamepad menu navigation state
@@ -121,6 +131,16 @@ export default function App() {
     return audioEngine.onTrackChange(setMusicState);
   }, []);
 
+  // Subscribe to WebRTC PeerJS multiplayer state
+  useEffect(() => {
+    return multiplayerManager.onStatusChange(setMpState);
+  }, []);
+
+  // Keep teammates updated when the player swaps suit, mount, or backpack
+  useEffect(() => {
+    multiplayerManager.updateProfile(save.equippedSuit, save.equippedMount, save.equippedBackpack);
+  }, [save.equippedSuit, save.equippedMount, save.equippedBackpack]);
+
   // Unlock browser audio and launch the shuffled Suno playlist on the first user gesture
   useEffect(() => {
     if (save.muted) return;
@@ -139,15 +159,20 @@ export default function App() {
   }, [save.muted]);
 
   const startLevel = useCallback(
-    (id: number) => {
+    (id: number, fromRemote = false) => {
       audioEngine.unlock();
       audioEngine.startPlaylist();
       audioEngine.playUiSelect();
+      multiplayerManager.clearLevelEvents();
+      if (!fromRemote && multiplayerManager.isHost()) {
+        multiplayerManager.startLevelAsHost(id);
+      }
       setCurrentLevelId(id);
       setSummary(null);
       setHud(null);
       setShowControls(false);
       setShowMerchant(false);
+      setShowMultiplayer(false);
       if (engineRef.current) {
         engineRef.current.setSuit(save.equippedSuit);
         engineRef.current.setMount(save.equippedMount);
@@ -158,6 +183,39 @@ export default function App() {
     },
     [save.equippedSuit, save.equippedMount, save.equippedBackpack]
   );
+
+  // Wire WebRTC P2P multiplayer events into the live GameEngine
+  useEffect(() => {
+    multiplayerManager.setHooks({
+      onLevelStart: (levelId) => {
+        startLevel(levelId, true);
+      },
+      onLevelComplete: () => {
+        engineRef.current?.triggerRemoteLevelComplete();
+      },
+      onRemotePlayersUpdate: (players) => {
+        engineRef.current?.setRemotePlayers(players);
+      },
+      onRemoteShot: (shot) => {
+        engineRef.current?.applyRemoteShot(shot);
+      },
+      onRemotePickup: (pickupId) => {
+        engineRef.current?.applyRemotePickup(pickupId);
+      },
+      onRemoteEnemyHit: (enemyId, damage) => {
+        engineRef.current?.applyRemoteEnemyHit(enemyId, damage);
+      },
+      onRemoteEnemySync: (enemyId, hp, alive) => {
+        engineRef.current?.applyRemoteEnemySync(enemyId, hp, alive);
+      },
+      onRemoteBossHit: (damage) => {
+        engineRef.current?.applyRemoteBossHit(damage);
+      },
+      onRemoteBossSync: (hp, phaseNum, defeated) => {
+        engineRef.current?.applyRemoteBossSync(hp, phaseNum, defeated);
+      },
+    });
+  }, [startLevel]);
 
   const handleBuyOrEquipSuit = useCallback((suitId: SuitId) => {
     audioEngine.unlock();
@@ -265,10 +323,12 @@ export default function App() {
       } else if (idx === 2) {
         setShowMerchant(true);
       } else if (idx === 3) {
-        setShowControls(true);
+        setShowMultiplayer(true);
       } else if (idx === 4) {
-        handleNextTrack();
+        setShowControls(true);
       } else if (idx === 5) {
+        handleNextTrack();
+      } else if (idx === 6) {
         handleToggleMute();
       }
     },
@@ -319,11 +379,15 @@ export default function App() {
         if (sample.backPressed || sample.pausePressed || sample.confirmPressed) {
           setShowControls(false);
         }
+      } else if (showMultiplayer) {
+        if (sample.backPressed || sample.pausePressed) {
+          setShowMultiplayer(false);
+        }
       } else if (phase === 'TITLE') {
         if (sample.navX !== 0) {
-          setTitleFocusIdx((prev) => (prev + sample.navX + 6) % 6);
+          setTitleFocusIdx((prev) => (prev + sample.navX + 7) % 7);
         } else if (sample.navY !== 0) {
-          setTitleFocusIdx((prev) => (prev + sample.navY + 6) % 6);
+          setTitleFocusIdx((prev) => (prev + sample.navY + 7) % 7);
         }
         if (sample.confirmPressed || sample.pausePressed) {
           activateTitleItem(titleFocusIdx);
@@ -358,15 +422,16 @@ export default function App() {
         if (sample.backPressed || sample.pausePressed) {
           setPhase('PLAYING');
         } else if (sample.navY !== 0) {
-          setPauseFocusIdx((prev) => (prev + sample.navY + 7) % 7);
+          setPauseFocusIdx((prev) => (prev + sample.navY + 8) % 8);
         } else if (sample.confirmPressed) {
           audioEngine.playUiSelect();
           if (pauseFocusIdx === 0) setPhase('PLAYING');
           else if (pauseFocusIdx === 1) startLevel(currentLevelId);
           else if (pauseFocusIdx === 2) setShowMerchant(true);
-          else if (pauseFocusIdx === 3) handleNextTrack();
-          else if (pauseFocusIdx === 4) setShowControls(true);
-          else if (pauseFocusIdx === 5) setPhase('LEVEL_SELECT');
+          else if (pauseFocusIdx === 3) setShowMultiplayer(true);
+          else if (pauseFocusIdx === 4) handleNextTrack();
+          else if (pauseFocusIdx === 5) setShowControls(true);
+          else if (pauseFocusIdx === 6) setPhase('LEVEL_SELECT');
           else setPhase('TITLE');
         }
       } else if (phase === 'LEVEL_COMPLETE' && summary) {
@@ -400,6 +465,7 @@ export default function App() {
     save.muted,
     showControls,
     showMerchant,
+    showMultiplayer,
     showElrikIntro,
     currentLevelId,
     summary,
@@ -496,6 +562,8 @@ export default function App() {
           hud={hud}
           muted={save.muted}
           currentTrackTitle={musicState.track.title}
+          multiplayerCount={mpState.status === 'connected' ? mpState.members.length : 0}
+          multiplayerCode={mpState.roomCode}
           onNextTrack={handleNextTrack}
           onToggleMusicPlayer={() => setShowMusicPlayer((prev) => !prev)}
           onToggleMute={handleToggleMute}
@@ -547,7 +615,7 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setTitleFocusIdx(4)}
+                onMouseEnter={() => setTitleFocusIdx(5)}
                 onClick={handleNextTrack}
                 aria-label="Changer de musique (aléatoire)"
                 title="Musique suivante (aléatoire)"
@@ -555,18 +623,18 @@ export default function App() {
                   !save.muted
                     ? 'bg-amber-500/30 border-amber-400/45 text-amber-100 hover:bg-amber-500/45'
                     : 'bg-slate-950/65 border-white/15 text-slate-300 hover:text-white'
-                } ${titleFocusIdx === 4 ? focusRing : ''}`}
+                } ${titleFocusIdx === 5 ? focusRing : ''}`}
               >
                 <SkipForward className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>
             <button
               type="button"
-              onMouseEnter={() => setTitleFocusIdx(5)}
+              onMouseEnter={() => setTitleFocusIdx(6)}
               onClick={handleToggleMute}
               aria-label={save.muted ? 'Activer le son' : 'Couper le son'}
               className={`w-10 h-10 flex items-center justify-center rounded-lg bg-slate-950/65 hover:bg-slate-800 border border-white/15 text-slate-200 transition-all cursor-pointer ${
-                titleFocusIdx === 5 ? focusRing : ''
+                titleFocusIdx === 6 ? focusRing : ''
               }`}
             >
               {save.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -645,8 +713,24 @@ export default function App() {
                 type="button"
                 onMouseEnter={() => setTitleFocusIdx(3)}
                 onClick={() => activateTitleItem(3)}
-                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-sky-600/90 hover:bg-sky-500 border border-sky-400/40 text-white text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer comic-shadow ${
                   titleFocusIdx === 3 ? focusRing : ''
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>
+                  {mpState.status === 'connected'
+                    ? `Multijoueur (${mpState.members.length}/5)`
+                    : 'Multijoueur'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onMouseEnter={() => setTitleFocusIdx(4)}
+                onClick={() => activateTitleItem(4)}
+                className={`inline-flex items-center gap-2 px-5 py-3.5 bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-100 text-sm font-semibold rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  titleFocusIdx === 4 ? focusRing : ''
                 }`}
               >
                 <Gamepad2 className="w-4 h-4" />
@@ -863,9 +947,24 @@ export default function App() {
               <button
                 type="button"
                 onMouseEnter={() => setPauseFocusIdx(3)}
+                onClick={() => setShowMultiplayer(true)}
+                className={`w-full inline-flex items-center justify-center gap-2 py-2.5 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-sm font-medium rounded-lg transition-all cursor-pointer ${
+                  pauseFocusIdx === 3 ? focusRing : ''
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>
+                  {mpState.status === 'connected'
+                    ? `Multijoueur (${mpState.members.length}/5 · ${mpState.roomCode})`
+                    : 'Multijoueur (jusqu’à 5)'}
+                </span>
+              </button>
+              <button
+                type="button"
+                onMouseEnter={() => setPauseFocusIdx(4)}
                 onClick={handleNextTrack}
                 className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 bg-slate-800 hover:bg-slate-700 border border-amber-400/25 text-amber-200 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 3 ? focusRing : ''
+                  pauseFocusIdx === 4 ? focusRing : ''
                 }`}
               >
                 <SkipForward className="w-4 h-4 shrink-0" />
@@ -873,30 +972,30 @@ export default function App() {
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setPauseFocusIdx(4)}
+                onMouseEnter={() => setPauseFocusIdx(5)}
                 onClick={() => setShowControls(true)}
                 className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 4 ? focusRing : ''
+                  pauseFocusIdx === 5 ? focusRing : ''
                 }`}
               >
                 Commandes & Manette
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setPauseFocusIdx(5)}
+                onMouseEnter={() => setPauseFocusIdx(6)}
                 onClick={() => setPhase('LEVEL_SELECT')}
                 className={`w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-sm font-medium rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 5 ? focusRing : ''
+                  pauseFocusIdx === 6 ? focusRing : ''
                 }`}
               >
                 Carte des niveaux
               </button>
               <button
                 type="button"
-                onMouseEnter={() => setPauseFocusIdx(6)}
+                onMouseEnter={() => setPauseFocusIdx(7)}
                 onClick={() => setPhase('TITLE')}
                 className={`w-full py-2 text-slate-400 hover:text-white text-sm rounded-lg transition-all cursor-pointer ${
-                  pauseFocusIdx === 6 ? focusRing : ''
+                  pauseFocusIdx === 7 ? focusRing : ''
                 }`}
               >
                 Menu principal
@@ -1116,6 +1215,17 @@ export default function App() {
           navSignal={merchantNav}
           confirmTick={merchantConfirmTick}
           tabSwitchTick={merchantTabTick}
+        />
+      )}
+
+      {/* WebRTC PeerJS Multiplayer Modal (up to 5 players) */}
+      {showMultiplayer && (
+        <MultiplayerModal
+          mp={mpState}
+          save={save}
+          initialJoinCode={initialInviteCode}
+          onStartAsHost={(id) => startLevel(id, true)}
+          onClose={() => setShowMultiplayer(false)}
         />
       )}
 

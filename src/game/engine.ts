@@ -3,6 +3,7 @@ import { getBackpack } from './backpacks';
 import { gamepadManager } from './gamepad';
 import { buildLevel } from './levels';
 import { getMount } from './mounts';
+import { multiplayerManager, type ShotEventData } from './multiplayer';
 import { GameRenderer } from './renderer';
 import { getSuit } from './suits';
 import type {
@@ -18,6 +19,7 @@ import type {
   Platform,
   PlayerState,
   Projectile,
+  RemotePlayerState,
   SuitId,
   SwingAnchor,
 } from './types';
@@ -115,6 +117,8 @@ export class GameEngine {
   private suitId: SuitId = 'classic';
   private mountId: MountId = 'none';
   private backpackId: BackpackId = 'none';
+  private remotePlayers: RemotePlayerState[] = [];
+  private mpSyncTimer = 0;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -181,6 +185,88 @@ export class GameEngine {
     this.player.jumpsRemaining =
       2 + spec.extraAirJumps + (mount?.extraAirJumps ?? 0) + (bp?.extraAirJumps ?? 0);
     this.emitHud();
+  }
+
+  public setRemotePlayers(players: RemotePlayerState[]): void {
+    this.remotePlayers = players;
+  }
+
+  public applyRemoteShot(shot: ShotEventData): void {
+    this.projectiles.push({
+      id: this.nextProjectileId++,
+      owner: 'player',
+      kind: 'web',
+      x: shot.x,
+      y: shot.y,
+      vx: shot.vx,
+      vy: shot.vy,
+      radius: 6.5,
+      damage: 0, // Visual-only: shooter handles damage & sends hit event to host
+      life: 0.9,
+      gravity: Math.abs(shot.vy) > Math.abs(shot.vx) ? 30 : 50,
+    });
+  }
+
+  public applyRemotePickup(pickupId: string): void {
+    const pk = this.level.pickups.find((p) => p.id === pickupId);
+    if (!pk || pk.collected) return;
+    pk.collected = true;
+    if (pk.kind === 'token') {
+      this.tokensCollected += 1;
+      this.score += 50;
+      this.spawnBurst(pk.x, pk.y, '#fbbf24', 5, 110);
+    } else if (pk.kind === 'health') {
+      this.spawnBurst(pk.x, pk.y, '#4ade80', 6, 120);
+    } else {
+      this.spawnBurst(pk.x, pk.y, '#7dd3fc', 6, 120);
+    }
+  }
+
+  public applyRemoteEnemyHit(enemyId: string, damage: number): void {
+    const e = this.level.enemies.find((en) => en.id === enemyId);
+    if (!e || !e.alive) return;
+    this.damageEnemy(e, damage, true);
+  }
+
+  public applyRemoteEnemySync(enemyId: string, hp: number, alive: boolean): void {
+    const e = this.level.enemies.find((en) => en.id === enemyId);
+    if (!e) return;
+    const wasAlive = e.alive;
+    e.hp = hp;
+    e.alive = alive;
+    e.flashTimer = 0.12;
+    if (wasAlive && !alive) {
+      audioEngine.playEnemyDefeat();
+      this.spawnBurst(e.x + e.w * 0.5, e.y + e.h * 0.5, '#facc15', 14, 220);
+      this.addFloatingText(e.x + e.w * 0.5, e.y, 'BAM!', '#facc15', 24);
+    }
+  }
+
+  public applyRemoteBossHit(damage: number): void {
+    this.damageBoss(damage, true);
+  }
+
+  public applyRemoteBossSync(hp: number, phase: number, defeated: boolean): void {
+    const b = this.boss;
+    if (!b) return;
+    const wasDefeated = b.defeated;
+    b.hp = hp;
+    b.phase = phase as 1 | 2 | 3;
+    b.defeated = defeated;
+    b.flashTimer = 0.1;
+    if (!wasDefeated && defeated) {
+      b.hp = 0;
+      this.shakeMag = 20;
+      audioEngine.playExplosion();
+      audioEngine.playLevelClear();
+      this.spawnBurst(b.x + b.w * 0.5, b.y + b.h * 0.5, '#f97316', 32, 340);
+      this.level.exit.active = true;
+      this.addFloatingText(b.x + b.w * 0.5, b.y - 20, 'VICTOIRE !', '#fde047', 42);
+    }
+  }
+
+  public triggerRemoteLevelComplete(): void {
+    this.completeLevel(true);
   }
 
   private createPlayer(level: LevelDef): PlayerState {
@@ -613,6 +699,38 @@ export class GameEngine {
       this.hudTimer = 0;
       this.emitHud();
     }
+
+    if (multiplayerManager.isConnected()) {
+      this.mpSyncTimer += dt;
+      if (this.mpSyncTimer >= 0.05) {
+        this.mpSyncTimer = 0;
+        const p = this.player;
+        multiplayerManager.sendLocalState({
+          x: Math.round(p.x * 10) / 10,
+          y: Math.round(p.y * 10) / 10,
+          w: p.w,
+          h: p.h,
+          vx: Math.round(p.vx),
+          vy: Math.round(p.vy),
+          facing: p.facing,
+          hp: p.hp,
+          maxHp: p.maxHp,
+          suitId: p.suitId,
+          mountId: p.mountId,
+          backpackId: p.backpackId,
+          grounded: p.grounded,
+          crouching: p.crouching,
+          aimUpTimer: p.aimUpTimer,
+          attackTimer: p.attackTimer,
+          comboStep: p.comboStep,
+          dashTimer: p.dashTimer,
+          animTime: p.animTime,
+          dead: p.dead,
+          swingX: p.swingAnchor ? p.swingAnchor.x : null,
+          swingY: p.swingAnchor ? p.swingAnchor.y : null,
+        });
+      }
+    }
   }
 
   private updatePlatforms(dt: number): void {
@@ -818,6 +936,17 @@ export class GameEngine {
         }
         audioEngine.playWebShoot();
         this.addFloatingText(baseX, p.y - 10, 'THWIP ↑', suit.webColor, 18);
+        if (multiplayerManager.isConnected()) {
+          multiplayerManager.sendShotFired({
+            x: baseX,
+            y: baseY,
+            vx: 0,
+            vy: -900,
+            w: 14,
+            h: 14,
+            color: suit.webColor,
+          });
+        }
       } else {
         const baseX = p.x + p.w * 0.5 + p.facing * 18;
         const baseY = p.y + (p.crouching ? 12 : 22);
@@ -869,6 +998,17 @@ export class GameEngine {
           }
         }
         audioEngine.playWebShoot();
+        if (multiplayerManager.isConnected()) {
+          multiplayerManager.sendShotFired({
+            x: baseX,
+            y: baseY,
+            vx: p.facing * 880,
+            vy: -20,
+            w: 14,
+            h: 14,
+            color: suit.webColor,
+          });
+        }
       this.addFloatingText(
         p.x + p.w * 0.5 + p.facing * 18,
         p.y - 6,
@@ -1194,8 +1334,11 @@ export class GameEngine {
     }
   }
 
-  private damageEnemy(e: Enemy, amount: number): void {
+  private damageEnemy(e: Enemy, amount: number, fromRemote = false): void {
     if (!e.alive) return;
+    if (multiplayerManager.isConnected() && !multiplayerManager.isHost() && !fromRemote) {
+      multiplayerManager.sendEnemyHit(e.id, amount);
+    }
     e.hp -= amount;
     e.flashTimer = 0.14;
     e.vx = this.player.facing * 160;
@@ -1231,11 +1374,18 @@ export class GameEngine {
       this.spawnBurst(e.x + e.w * 0.5, e.y + e.h * 0.5, '#f8fafc', 7, 150);
       this.addFloatingText(e.x + e.w * 0.5, e.y, 'PAF!', '#fef08a', 20);
     }
+
+    if (multiplayerManager.isHost()) {
+      multiplayerManager.broadcastEnemySync(e.id, Math.max(0, e.hp), e.alive);
+    }
   }
 
-  private damageBoss(amount: number): void {
+  private damageBoss(amount: number, fromRemote = false): void {
     const b = this.boss;
-    if (!b || b.defeated || b.invulnTimer > 0) return;
+    if (!b || b.defeated || (b.invulnTimer > 0 && !fromRemote)) return;
+    if (multiplayerManager.isConnected() && !multiplayerManager.isHost() && !fromRemote) {
+      multiplayerManager.sendBossHit(amount);
+    }
     b.hp -= amount;
     b.flashTimer = 0.12;
     this.combo += 1;
@@ -1280,6 +1430,10 @@ export class GameEngine {
         if (!this.finished) this.completeLevel();
       }, 1500);
       this.pendingTimers.push(tId);
+    }
+
+    if (multiplayerManager.isHost()) {
+      multiplayerManager.broadcastBossSync(Math.max(0, b.hp), b.phase, b.defeated);
     }
   }
 
@@ -1329,6 +1483,9 @@ export class GameEngine {
       }
       if (d < 38) {
         pk.collected = true;
+        if (multiplayerManager.isConnected()) {
+          multiplayerManager.sendPickupCollected(pk.id);
+        }
         audioEngine.playPickup(pk.kind);
         if (pk.kind === 'token') {
           this.tokensCollected += 1;
@@ -2723,9 +2880,12 @@ export class GameEngine {
     }
   }
 
-  private completeLevel(): void {
+  private completeLevel(fromRemote = false): void {
     if (this.finished) return;
     this.finished = true;
+    if (multiplayerManager.isHost() && !fromRemote) {
+      multiplayerManager.broadcastLevelComplete(this.level.id);
+    }
     audioEngine.playLevelClear();
     const timeBonus = Math.max(0, Math.round((this.level.parTime - this.elapsed) * 15));
     const finalScore = this.score + timeBonus + (this.damageTaken === 0 ? 500 : 0);
@@ -2807,7 +2967,8 @@ export class GameEngine {
       this.projectiles,
       this.particles,
       this.floatingTexts,
-      nearest
+      nearest,
+      this.remotePlayers
     );
   }
 

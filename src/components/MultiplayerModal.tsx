@@ -244,10 +244,10 @@ export function MultiplayerModal({
                       id="mp-level"
                       type="number"
                       min={1}
-                      max={90}
+                      max={100}
                       value={levelId}
                       onChange={(e) => {
-                        const v = Math.max(1, Math.min(90, Number(e.target.value) || 1));
+                        const v = Math.max(1, Math.min(100, Number(e.target.value) || 1));
                         setLevelId(v);
                         multiplayerManager.setSelectedLevelId(v);
                       }}

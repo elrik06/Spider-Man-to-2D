@@ -16,6 +16,7 @@ import type {
 } from './types';
 
 import aquaticBgImg from '../assets/images/biome_aquatic_ocean_1797955289619.jpg';
+import christmasBgImg from '../assets/images/biome_christmas_world_1798478223927.jpg';
 import cityBgImg from '../assets/images/biome_city_sunset_1797948196603.jpg';
 import cloudBgImg from '../assets/images/biome_cloud_olympus_1797957624808.jpg';
 import desertBgImg from '../assets/images/biome_desert_dunes_1797951520180.jpg';
@@ -27,6 +28,7 @@ import titleArtImg from '../assets/images/title_spider_city_1797948195621.jpg';
 import volcanoBgImg from '../assets/images/biome_volcano_magma_1797956729010.jpg';
 
 export const AQUATIC_BG_URL = aquaticBgImg;
+export const CHRISTMAS_BG_URL = christmasBgImg;
 export const CITY_BG_URL = cityBgImg;
 export const CLOUD_BG_URL = cloudBgImg;
 export const FOREST_BG_URL = forestBgImg;
@@ -56,6 +58,7 @@ export class GameRenderer {
   private volcanoImg = new Image();
   private cloudImg = new Image();
   private forestImg = new Image();
+  private christmasImg = new Image();
   private cityLoaded = false;
   private jungleLoaded = false;
   private snowLoaded = false;
@@ -65,6 +68,7 @@ export class GameRenderer {
   private volcanoLoaded = false;
   private cloudLoaded = false;
   private forestLoaded = false;
+  private christmasLoaded = false;
   private motes: AmbientMote[] = [];
 
   constructor() {
@@ -77,6 +81,7 @@ export class GameRenderer {
     this.volcanoImg.onload = () => (this.volcanoLoaded = true);
     this.cloudImg.onload = () => (this.cloudLoaded = true);
     this.forestImg.onload = () => (this.forestLoaded = true);
+    this.christmasImg.onload = () => (this.christmasLoaded = true);
     this.cityImg.src = CITY_BG_URL;
     this.jungleImg.src = JUNGLE_BG_URL;
     this.snowImg.src = SNOW_BG_URL;
@@ -86,6 +91,7 @@ export class GameRenderer {
     this.volcanoImg.src = VOLCANO_BG_URL;
     this.cloudImg.src = CLOUD_BG_URL;
     this.forestImg.src = FOREST_BG_URL;
+    this.christmasImg.src = CHRISTMAS_BG_URL;
 
     for (let i = 0; i < 64; i++) {
       this.motes.push({
@@ -367,6 +373,8 @@ export class GameRenderer {
         ? 'rgba(14, 116, 144, 0.24)'
         : level.biome === 'forest'
         ? 'rgba(6, 78, 59, 0.34)'
+        : level.biome === 'christmas'
+        ? 'rgba(15, 23, 62, 0.3)'
         : 'rgba(2, 6, 15, 0.52)'
     );
     ctx.fillStyle = vig;
@@ -421,6 +429,11 @@ export class GameRenderer {
       grad.addColorStop(0.42, '#0f766e');
       grad.addColorStop(0.78, '#4c1d95');
       grad.addColorStop(1, '#fde68a');
+    } else if (biome === 'christmas') {
+      grad.addColorStop(0, '#0b193d');
+      grad.addColorStop(0.45, '#1e3a8a');
+      grad.addColorStop(0.78, '#0f766e');
+      grad.addColorStop(1, '#e0f2fe');
     } else {
       grad.addColorStop(0, '#040a14');
       grad.addColorStop(0.5, '#0c1f29');
@@ -446,6 +459,8 @@ export class GameRenderer {
         ? this.cloudImg
         : biome === 'forest'
         ? this.forestImg
+        : biome === 'christmas'
+        ? this.christmasImg
         : this.jungleImg;
     const loaded =
       biome === 'city'
@@ -464,6 +479,8 @@ export class GameRenderer {
         ? this.cloudLoaded
         : biome === 'forest'
         ? this.forestLoaded
+        : biome === 'christmas'
+        ? this.christmasLoaded
         : this.jungleLoaded;
     if (loaded) {
       const scale = Math.max(viewH / img.height, 1.0);
@@ -496,11 +513,13 @@ export class GameRenderer {
         ? 'rgba(12, 74, 110, 0.14)'
         : biome === 'forest'
         ? 'rgba(16, 46, 38, 0.18)'
+        : biome === 'christmas'
+        ? 'rgba(12, 24, 58, 0.18)'
         : 'rgba(5, 16, 22, 0.26)';
     ctx.fillRect(0, 0, viewW, viewH);
 
-    // Subtle moonlight / sunbeam god rays in Jungle, Aquatic, Cloud Olympus & Enchanted Forest biomes
-    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud' || biome === 'forest') {
+    // Subtle moonlight / aurora / sunbeam god rays
+    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud' || biome === 'forest' || biome === 'christmas') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       const rayColor =
@@ -510,13 +529,15 @@ export class GameRenderer {
           ? '254, 240, 138'
           : biome === 'forest'
           ? '249, 168, 212'
+          : biome === 'christmas'
+          ? '110, 231, 183'
           : '134, 239, 172';
       for (let i = 0; i < (biome === 'jungle' ? 3 : 4); i++) {
         const bx = viewW * (0.16 + i * 0.26) + Math.sin(time * 0.25 + i) * 34;
         const beam = ctx.createLinearGradient(bx, 0, bx - 140, viewH);
         beam.addColorStop(
           0,
-          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : biome === 'forest' ? 0.14 : 0.08})`
+          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : biome === 'forest' ? 0.14 : biome === 'christmas' ? 0.15 : 0.08})`
         );
         beam.addColorStop(1, `rgba(${rayColor}, 0)`);
         ctx.fillStyle = beam;
@@ -680,6 +701,29 @@ export class GameRenderer {
           ctx.arc(bx + bw * 0.2 + 14, baseY - bh * 0.38, 4, 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (biome === 'christmas') {
+        // Snowy pine silhouettes with twinkling Christmas lights
+        const cx = bx + bw * 0.35;
+        ctx.fillStyle = 'rgba(15, 45, 40, 0.62)';
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - bh * 1.15);
+        ctx.lineTo(cx - 44, baseY - bh * 0.22);
+        ctx.lineTo(cx + 44, baseY - bh * 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.38)';
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY - bh * 1.15);
+        ctx.lineTo(cx - 18, baseY - bh * 0.8);
+        ctx.lineTo(cx + 18, baseY - bh * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        const twinkle = 0.5 + 0.5 * Math.sin(time * 5 + idx);
+        ctx.fillStyle = Math.abs(idx) % 2 === 0 ? `rgba(250, 204, 21, ${twinkle})` : `rgba(239, 68, 68, ${twinkle})`;
+        ctx.beginPath();
+        ctx.arc(cx - 14, baseY - bh * 0.52, 3.6, 0, Math.PI * 2);
+        ctx.arc(cx + 12, baseY - bh * 0.38, 3.6, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.fillStyle = 'rgba(8, 22, 24, 0.72)';
         ctx.fillRect(bx, baseY - bh, bw, bh);
@@ -1157,6 +1201,76 @@ export class GameRenderer {
       ctx.moveTo(rx - 6, y - 30);
       ctx.lineTo(rx + 6, y - 22);
       ctx.stroke();
+    } else if (p.decor === 'xmas_tree' && biome === 'christmas') {
+      const tx = x + p.w * 0.72;
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(tx - 5, y - 14, 10, 14);
+      ctx.fillStyle = '#15803d';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2;
+      for (let tier = 0; tier < 3; tier++) {
+        const w = 26 - tier * 6;
+        const ty = y - 14 - tier * 16;
+        ctx.beginPath();
+        ctx.moveTo(tx - w, ty);
+        ctx.lineTo(tx, ty - 24);
+        ctx.lineTo(tx + w, ty);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      // Ornaments
+      const blink = Math.sin(time * 5 + tx) > 0;
+      ctx.fillStyle = blink ? '#ef4444' : '#facc15';
+      ctx.beginPath();
+      ctx.arc(tx - 8, y - 20, 3, 0, Math.PI * 2);
+      ctx.arc(tx + 7, y - 34, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = blink ? '#38bdf8' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(tx + 9, y - 18, 2.8, 0, Math.PI * 2);
+      ctx.arc(tx - 5, y - 44, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      // Star on top
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(tx, y - 70, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'gift_stack' && biome === 'christmas') {
+      const gx = x + p.w * 0.28;
+      // Big red box
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2;
+      ctx.fillRect(gx - 14, y - 22, 28, 22);
+      ctx.strokeRect(gx - 14, y - 22, 28, 22);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(gx - 3, y - 22, 6, 22);
+      ctx.fillRect(gx - 14, y - 14, 28, 5);
+      // Small green box on top
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(gx - 9, y - 38, 18, 16);
+      ctx.strokeRect(gx - 9, y - 38, 18, 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(gx - 2, y - 38, 4, 16);
+    } else if (p.decor === 'candy_pole' && biome === 'christmas') {
+      const cx = x + p.w * 0.72;
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, y);
+      ctx.lineTo(cx, y - 38);
+      ctx.arc(cx + 8, y - 38, 8, Math.PI, 0);
+      ctx.stroke();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 6.5;
+      ctx.setLineDash([7, 7]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
     // Main platform body
@@ -1475,6 +1589,46 @@ export class GameRenderer {
         ctx.arc(sx, y + p.h * 0.52, 4.5, 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (p.kind === 'snow_cabin') {
+      const cGrad = ctx.createLinearGradient(0, y, 0, y + 160);
+      cGrad.addColorStop(0, '#78350f');
+      cGrad.addColorStop(0.28, '#451a03');
+      cGrad.addColorStop(1, '#1c1917');
+      ctx.fillStyle = cGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      // Thick snowcap along chalet roof
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x, y, p.w, 12);
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(x, y + 9, p.w, 4);
+      // Twinkling warm Christmas string lights under roof eaves
+      for (let lx = x + 16; lx < x + p.w - 12; lx += 28) {
+        const phase = Math.floor(lx / 28) % 3;
+        ctx.fillStyle = phase === 0 ? '#ef4444' : phase === 1 ? '#facc15' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(lx, y + 18, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'candy_cane') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, p.w, p.h);
+      ctx.clip();
+      ctx.fillStyle = '#dc2626';
+      for (let sx = x - 20; sx < x + p.w + 20; sx += 26) {
+        ctx.beginPath();
+        ctx.moveTo(sx, y);
+        ctx.lineTo(sx + 13, y);
+        ctx.lineTo(sx + 2, y + p.h);
+        ctx.lineTo(sx - 11, y + p.h);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.7)';
+      ctx.fillRect(x, y, p.w, 3);
     } else {
       // Moss bridge
       ctx.fillStyle = '#164e3f';
@@ -1619,6 +1773,27 @@ export class GameRenderer {
         ctx.fill();
         ctx.stroke();
       }
+    } else if (h.kind === 'ice_present') {
+      // Spiky frosted holly-ice trap strip with red berries
+      ctx.fillStyle = '#15803d';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      const spikes = Math.max(3, Math.floor(h.w / 14));
+      const sw = h.w / spikes;
+      for (let i = 0; i < spikes; i++) {
+        ctx.beginPath();
+        ctx.moveTo(h.x + i * sw, h.y + h.h);
+        ctx.lineTo(h.x + i * sw + sw * 0.5, h.y - 7);
+        ctx.lineTo(h.x + (i + 1) * sw, h.y + h.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(h.x + i * sw + sw * 0.5, h.y + h.h - 4, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#15803d';
+      }
     } else {
       ctx.fillStyle = '#84cc16';
       ctx.fillRect(h.x, h.y + 4, h.w, h.h - 4);
@@ -1714,6 +1889,8 @@ export class GameRenderer {
         ? 'rgba(250, 204, 21, 0.4)'
         : biome === 'forest'
         ? 'rgba(244, 114, 182, 0.38)'
+        : biome === 'christmas'
+        ? 'rgba(250, 204, 21, 0.42)'
         : 'rgba(52, 211, 153, 0.32)'
     );
     ctx.fillStyle = beam;
@@ -1738,6 +1915,8 @@ export class GameRenderer {
         ? '#facc15'
         : biome === 'forest'
         ? '#f472b6'
+        : biome === 'christmas'
+        ? '#ef4444'
         : '#34d399';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -1759,7 +1938,8 @@ export class GameRenderer {
       biome === 'desert' ||
       biome === 'jurassic' ||
       biome === 'volcano' ||
-      biome === 'cloud'
+      biome === 'cloud' ||
+      biome === 'christmas'
         ? '#fde68a'
         : biome === 'aquatic'
         ? '#a5f3fc'
@@ -1792,6 +1972,8 @@ export class GameRenderer {
         ? 'rgba(250, 204, 21, 0.6)'
         : biome === 'forest'
         ? 'rgba(244, 114, 182, 0.6)'
+        : biome === 'christmas'
+        ? 'rgba(250, 204, 21, 0.68)'
         : 'rgba(52, 211, 153, 0.45)';
     ctx.lineWidth = biome === 'city' ? 2 : 3;
     ctx.beginPath();
@@ -1828,6 +2010,8 @@ export class GameRenderer {
       ? '#facc15'
       : biome === 'forest'
       ? '#f472b6'
+      : biome === 'christmas'
+      ? '#ef4444'
       : '#4ade80';
     ctx.strokeStyle = '#070b12';
     ctx.lineWidth = 2.5;
@@ -2644,6 +2828,133 @@ export class GameRenderer {
 
       ctx.restore();
       ctx.translate(-2, -22 - bob);
+    } else if (p.mountId === 'rudolph') {
+      // Mount 9: Rudolph the Red-Nosed Reindeer
+      const inkR = '#070b12';
+      const bob = Math.sin(time * 9.5) * 3;
+      const gallop = Math.sin(time * 16) * 7.5;
+      ctx.save();
+      ctx.translate(0, bob);
+
+      // Soft warm red glowing nose aura
+      const rglow = ctx.createRadialGradient(34, -25, 4, 34, -25, 34);
+      rglow.addColorStop(0, 'rgba(239, 68, 68, 0.78)');
+      rglow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = rglow;
+      ctx.beginPath();
+      ctx.arc(34, -25, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Fluffy cream tail
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = inkR;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(-25, -16, 6, 4.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Galloping reindeer legs & dark hooves
+      ctx.strokeStyle = inkR;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.lineTo(-18 - gallop, 10);
+      ctx.moveTo(10, -4);
+      ctx.lineTo(14 + gallop, 10);
+      ctx.stroke();
+      ctx.strokeStyle = '#92400e';
+      ctx.lineWidth = 3.8;
+      ctx.stroke();
+      ctx.fillStyle = '#1c1917';
+      ctx.beginPath();
+      ctx.arc(-18 - gallop, 11, 3.2, 0, Math.PI * 2);
+      ctx.arc(14 + gallop, 11, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Chestnut reindeer body & neck
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = inkR;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(-2, -13, 23, 12.5, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Cream chest fur
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.ellipse(12, -14, 9, 8, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.moveTo(12, -18);
+      ctx.lineTo(22, -32);
+      ctx.lineTo(30, -24);
+      ctx.lineTo(20, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Red festive collar harness with golden sleigh bells
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(10, -20);
+      ctx.lineTo(22, -12);
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = inkR;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(12, -19, 3.4, 0, Math.PI * 2);
+      ctx.arc(18, -15, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Branched antlers
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(22, -34);
+      ctx.lineTo(14, -49);
+      ctx.moveTo(18, -41);
+      ctx.lineTo(24, -47);
+      ctx.moveTo(26, -34);
+      ctx.lineTo(32, -49);
+      ctx.moveTo(29, -42);
+      ctx.lineTo(36, -45);
+      ctx.stroke();
+
+      // Reindeer head
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = inkR;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(27, -27, 11, 7.5, 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Eye
+      ctx.fillStyle = '#070b12';
+      ctx.beginPath();
+      ctx.arc(28, -29, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Iconic pulsing glowing RED NOSE!
+      const nPulse = 5.4 + Math.sin(time * 12) * 0.9;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(38, -25, nPulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fecaca';
+      ctx.beginPath();
+      ctx.arc(37, -26.5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+      ctx.translate(-2, -22 - bob);
     }
 
     const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none' && !p.crouching;
@@ -2814,6 +3125,19 @@ export class GameRenderer {
       }
     }
 
+    // Spider-Man Père Noël swirling snowflakes aura
+    if (suit.id === 'santa') {
+      ctx.fillStyle = '#f8fafc';
+      for (let i = 0; i < 6; i++) {
+        const ang = time * 2.1 + (i * Math.PI * 2) / 6;
+        const fx = Math.cos(ang) * (24 + Math.sin(time * 4 + i) * 3);
+        const fy = -34 + Math.sin(ang) * 20;
+        ctx.beginPath();
+        ctx.arc(fx, fy, i % 2 === 0 ? 2.6 : 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     // Equipped Backpack rendered right behind Spider-Man's torso!
     if (p.backpackId !== 'none') {
       ctx.save();
@@ -2890,6 +3214,32 @@ export class GameRenderer {
         ctx.ellipse(-22, -26, 6, 3, -0.5, 0, Math.PI * 2);
         ctx.ellipse(-21, -36, 6, 3, 0.5, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.backpackId === 'santa_sack') {
+        // Overflowing Sac Père Noël with golden glow, white fur rim & peeking candy cane
+        const sglow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 23);
+        sglow.addColorStop(0, 'rgba(250, 204, 21, 0.58)');
+        sglow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+        ctx.fillStyle = sglow;
+        ctx.beginPath();
+        ctx.arc(-14, -30, 23, 0, Math.PI * 2);
+        ctx.fill();
+        // Little candy cane sticking out top
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-19, -39);
+        ctx.lineTo(-22, -47);
+        ctx.stroke();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([2.5, 2.5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Fluffy white fur cuff at top of sack
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(-22, -42, 15, 5.5, 3);
+        ctx.fill();
       }
 
       const bpFill =
@@ -2905,6 +3255,8 @@ export class GameRenderer {
           ? '#f8fafc'
           : p.backpackId === 'flower'
           ? '#f472b6'
+          : p.backpackId === 'santa_sack'
+          ? '#b91c1c'
           : '#f8fafc';
       const bpStroke =
         p.backpackId === 'gwen'
@@ -2917,6 +3269,8 @@ export class GameRenderer {
           ? '#facc15'
           : p.backpackId === 'flower'
           ? '#065f46'
+          : p.backpackId === 'santa_sack'
+          ? '#facc15'
           : ink;
       ctx.fillStyle = bpFill;
       ctx.strokeStyle = bpStroke;
@@ -2939,6 +3293,8 @@ export class GameRenderer {
           ? '#0284c7'
           : p.backpackId === 'flower'
           ? '#fde047'
+          : p.backpackId === 'santa_sack'
+          ? '#facc15'
           : '#0f172a';
       ctx.fillRect(-19, -29, 9, 5);
       ctx.restore();
@@ -3034,6 +3390,30 @@ export class GameRenderer {
     ctx.ellipse(0, -30, suit.id === 'symbiote' ? 4.8 : 3.2, suit.id === 'symbiote' ? 5.6 : 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Spider-Man Père Noël white fur trim & black/gold Santa belt
+    if (suit.id === 'santa') {
+      // Fluffy white fur hem along bottom of jacket & collar
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-11, -21, 22, 5.5, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -41.5, 21, 5, 2.5);
+      ctx.fill();
+      ctx.stroke();
+      // Black leather belt + shining gold buckle
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-10, -26.5, 20, 4.5);
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-3.6, -27.2, 7.2, 5.9);
+      ctx.strokeRect(-3.6, -27.2, 7.2, 5.9);
+    }
+
     // Front arm
     ctx.strokeStyle = ink;
     ctx.lineWidth = 9;
@@ -3097,6 +3477,34 @@ export class GameRenderer {
     ctx.fill();
     ctx.stroke();
 
+    // Iconic swaying Santa hat with fluffy white trim & bouncing pom-pom
+    if (suit.id === 'santa') {
+      const sway = Math.sin(time * 8 + (running ? 1.5 : 0)) * 2.5 - (p.vx * 0.008) * p.facing;
+      // Red conical hat
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-11, -55);
+      ctx.quadraticCurveTo(-2, -73, -15 + sway, -68);
+      ctx.quadraticCurveTo(-8 + sway * 0.6, -63, 12, -55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // White fluffy headband trim
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-12.5, -59.5, 26, 6.2, 3.2);
+      ctx.fill();
+      ctx.stroke();
+      // Bouncing white pom-pom
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-16 + sway, -67, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
     ctx.restore();
     void cy;
   }
@@ -3133,6 +3541,8 @@ export class GameRenderer {
           ? '#0284c7'
           : biome === 'forest'
           ? '#059669'
+          : biome === 'christmas'
+          ? '#b91c1c'
           : '#1e3a38';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -3171,7 +3581,7 @@ export class GameRenderer {
       ctx.arc(0, -6, 4, 0, Math.PI * 2);
       ctx.fill();
     } else if (e.kind === 'stalker') {
-      // Jungle bio-hunter, Frost prowler, Desert scorpion-drone, Abyssal, Volcanic, Storm or Forest stalker
+      // Jungle bio-hunter, Frost prowler, Desert scorpion-drone, Abyssal, Volcanic, Storm, Forest or Christmas stalker
       ctx.fillStyle = flash
         ? '#ffffff'
         : biome === 'snow'
@@ -3188,6 +3598,8 @@ export class GameRenderer {
         ? '#0369a1'
         : biome === 'forest'
         ? '#065f46'
+        : biome === 'christmas'
+        ? '#991b1b'
         : '#1e1b4b';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -3211,6 +3623,8 @@ export class GameRenderer {
           ? '#fef08a'
           : biome === 'forest'
           ? '#f472b6'
+          : biome === 'christmas'
+          ? '#facc15'
           : '#4ade80';
       ctx.beginPath();
       ctx.moveTo(4, -10);
@@ -3234,6 +3648,8 @@ export class GameRenderer {
           ? '#bae6fd'
           : biome === 'forest'
           ? '#fbcfe8'
+          : biome === 'christmas'
+          ? '#e0f2fe'
           : '#a7f3d0';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -3263,6 +3679,8 @@ export class GameRenderer {
           ? '#1d4ed8'
           : biome === 'forest'
           ? '#047857'
+          : biome === 'christmas'
+          ? '#15803d'
           : '#14532d';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 3;
@@ -3282,6 +3700,8 @@ export class GameRenderer {
           ? '#facc15'
           : biome === 'forest'
           ? '#f472b6'
+          : biome === 'christmas'
+          ? '#dc2626'
           : '#3f6212';
       ctx.beginPath();
       ctx.arc(0, -18, 10, 0, Math.PI * 2);
@@ -4195,6 +4615,131 @@ export class GameRenderer {
         ctx.fill();
         ctx.stroke();
       }
+    } else if (b.kind === 'goblin_elf') {
+      // World 10 Final Boss: Le Lutin Gobelin (500 PV)
+      const gglow = ctx.createRadialGradient(0, 0, 12, 0, 0, 82);
+      gglow.addColorStop(0, 'rgba(239, 68, 68, 0.36)');
+      gglow.addColorStop(0.55, 'rgba(34, 197, 94, 0.22)');
+      gglow.addColorStop(1, 'rgba(15, 23, 62, 0)');
+      ctx.fillStyle = gglow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 82, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Festive candy-cane glider wings under feet
+      ctx.fillStyle = flash ? '#ffffff' : '#dc2626';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-54, 34);
+      ctx.lineTo(0, 18);
+      ctx.lineTo(54, 34);
+      ctx.lineTo(42, 46);
+      ctx.lineTo(-42, 46);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // White glider stripes
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-30, 32, 10, 12);
+      ctx.fillRect(20, 32, 10, 12);
+
+      // Green elf tunic body
+      ctx.fillStyle = flash ? '#ffffff' : '#15803d';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-22, -6, 44, 36, 10);
+      ctx.fill();
+      ctx.stroke();
+      // Golden belt buckle
+      ctx.fillStyle = '#070b12';
+      ctx.fillRect(-22, 14, 44, 8);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(-7, 12, 14, 12);
+
+      // Red scarf fluttering behind
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.quadraticCurveTo(-34, -2 + Math.sin(time * 10) * 6, -48, 8);
+      ctx.stroke();
+
+      // Mischievous Goblin-Elf pointed ears
+      ctx.fillStyle = flash ? '#ffffff' : '#4ade80';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-18, -20);
+      ctx.lineTo(-44, -28);
+      ctx.lineTo(-18, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(18, -20);
+      ctx.lineTo(44, -28);
+      ctx.lineTo(18, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Goblin-Elf head
+      ctx.fillStyle = flash ? '#ffffff' : '#4ade80';
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 22, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing mischievous eyes & grin
+      ctx.fillStyle = b.phase >= 2 ? '#ef4444' : '#facc15';
+      ctx.beginPath();
+      ctx.ellipse(-8, -21, 5.5, 4, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(8, -21, 5.5, 4, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-10, -8);
+      ctx.quadraticCurveTo(0, -1, 10, -8);
+      ctx.lineTo(6, -11);
+      ctx.lineTo(-6, -11);
+      ctx.closePath();
+      ctx.fill();
+
+      // Long pointy Christmas Goblin-Elf hat with white fur & golden jingle bell!
+      const hatSway = Math.sin(time * 7) * 5;
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-22, -30);
+      ctx.quadraticCurveTo(-8 + hatSway, -66, -24 + hatSway * 1.4, -56);
+      ctx.quadraticCurveTo(6, -50, 22, -30);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.roundRect(-24, -34, 48, 8, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(-24 + hatSway * 1.4, -56, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Holding glowing red ornament bomb
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(28, 4, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(25, -7, 6, 4);
     }
 
     ctx.restore();
@@ -4386,6 +4931,27 @@ export class GameRenderer {
       ctx.fill();
       ctx.stroke();
       ctx.restore();
+    } else if (pr.kind === 'ornament') {
+      const oglow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 22);
+      oglow.addColorStop(0, 'rgba(250, 204, 21, 0.85)');
+      oglow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = oglow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = pr.id % 2 === 0 ? '#dc2626' : '#16a34a';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(pr.x - 4, pr.y - pr.radius - 4, 8, 5);
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath();
+      ctx.arc(pr.x - pr.radius * 0.35, pr.y - pr.radius * 0.3, 3, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillStyle = '#ef4444';
       ctx.strokeStyle = '#fef08a';
@@ -4505,6 +5071,27 @@ export class GameRenderer {
         ctx.beginPath();
         ctx.arc(mx, my, m.r * 1.35, 0, Math.PI * 2);
         ctx.fill();
+      } else if (biome === 'christmas') {
+        // Gentle falling snowflakes + warm twinkling gold & red Christmas sparkles
+        if (m.r > 2.9) {
+          const mx = ((m.x + time * m.speedX * 0.5) % 1) * viewW;
+          const my = ((m.y + Math.sin(time * 2 + m.phase) * 0.04 + 1) % 1) * viewH;
+          const pulse = 0.45 + 0.55 * Math.sin(time * 5 + m.phase);
+          ctx.fillStyle =
+            Math.floor(m.phase * 10) % 2 === 0
+              ? `rgba(250, 204, 21, ${pulse * 0.85})`
+              : `rgba(239, 68, 68, ${pulse * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const mx = ((m.x + time * m.speedX * 1.4 + Math.sin(time * 1.3 + m.phase) * 0.02) % 1) * viewW;
+          const my = ((m.y + time * m.speedY * 0.9) % 1) * viewH;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+          ctx.beginPath();
+          ctx.arc(mx, my, m.r * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else {
         const mx = ((m.x + time * m.speedX * 0.6) % 1) * viewW;
         const my = ((m.y + Math.sin(time + m.phase) * 0.03 + 1) % 1) * viewH;

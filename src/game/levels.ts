@@ -16,7 +16,7 @@ interface LevelMeta {
   name: string;
   subtitle: string;
   isBoss?: boolean;
-  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog';
+  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog' | 'goblin_elf';
   segments: number;
   gapScale: number;
   verticality: number;
@@ -1309,7 +1309,7 @@ export const LEVEL_METADATA: LevelMeta[] = [
   {
     id: 90,
     name: 'Le Bosquet du Hérisson',
-    subtitle: 'Boss Final · Monde 9 · Forêt Enchantée',
+    subtitle: 'Boss · Monde 9 · Forêt Enchantée',
     isBoss: true,
     bossKind: 'hedgehog',
     segments: 1,
@@ -1321,6 +1321,150 @@ export const LEVEL_METADATA: LevelMeta[] = [
     hazardRatio: 0,
     swingHeavy: true,
     parTime: 170,
+  },
+
+  // MONDE 10 : LE MONDE DE NOËL (Niveaux 91 à 100)
+  {
+    id: 91,
+    name: 'Le Village du Père Noël',
+    subtitle: 'Chalets enneigés et guirlandes dorées',
+    segments: 14,
+    gapScale: 1.24,
+    verticality: 0.96,
+    enemyDensity: 1.28,
+    movingRatio: 0.32,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 126,
+  },
+  {
+    id: 92,
+    name: 'La Fabrique de Jouets',
+    subtitle: 'Engrenages festifs et paquets surprises',
+    segments: 15,
+    gapScale: 1.26,
+    verticality: 0.98,
+    enemyDensity: 1.3,
+    movingRatio: 0.36,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.44,
+    swingHeavy: true,
+    parTime: 128,
+  },
+  {
+    id: 93,
+    name: 'La Forêt de Sapins Illuminés',
+    subtitle: 'Lumières de Noël et flocons tourbillonnants',
+    segments: 15,
+    gapScale: 1.26,
+    verticality: 1.0,
+    enemyDensity: 1.32,
+    movingRatio: 0.34,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 130,
+  },
+  {
+    id: 94,
+    name: "Les Ponts de Sucre d'Orge",
+    subtitle: 'Passerelles rayées au-dessus de la neige',
+    segments: 15,
+    gapScale: 1.28,
+    verticality: 1.02,
+    enemyDensity: 1.34,
+    movingRatio: 0.38,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 132,
+  },
+  {
+    id: 95,
+    name: 'La Vallée des Cadeaux',
+    subtitle: 'Rubans d’or et embuscades sous le sapin',
+    segments: 15,
+    gapScale: 1.28,
+    verticality: 1.0,
+    enemyDensity: 1.35,
+    movingRatio: 0.36,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 134,
+  },
+  {
+    id: 96,
+    name: 'Le Clocher de Minuit',
+    subtitle: 'Carillons d’argent sous l’aurore boréale',
+    segments: 16,
+    gapScale: 1.3,
+    verticality: 1.04,
+    enemyDensity: 1.36,
+    movingRatio: 0.38,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 136,
+  },
+  {
+    id: 97,
+    name: "L'Écurie de Rudolph",
+    subtitle: 'Éclats rouges et grelots étincelants',
+    segments: 16,
+    gapScale: 1.3,
+    verticality: 1.04,
+    enemyDensity: 1.38,
+    movingRatio: 0.38,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 138,
+  },
+  {
+    id: 98,
+    name: 'La Piste du Traîneau',
+    subtitle: 'Pleine vitesse vers la caverne polaire',
+    segments: 16,
+    gapScale: 1.32,
+    verticality: 1.05,
+    enemyDensity: 1.4,
+    movingRatio: 0.4,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.52,
+    swingHeavy: true,
+    parTime: 140,
+  },
+  {
+    id: 99,
+    name: "L'Atelier du Lutin Gobelin",
+    subtitle: 'Dernier rempart avant le boss de Noël',
+    segments: 16,
+    gapScale: 1.32,
+    verticality: 1.06,
+    enemyDensity: 1.42,
+    movingRatio: 0.4,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.54,
+    swingHeavy: true,
+    parTime: 142,
+  },
+  {
+    id: 100,
+    name: 'La Caverne du Lutin Gobelin',
+    subtitle: 'Boss Final · Monde 10 · Noël',
+    isBoss: true,
+    bossKind: 'goblin_elf',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 180,
   },
 ];
 
@@ -1379,7 +1523,7 @@ function makeEnemy(
 }
 
 function buildBossLevel(meta: LevelMeta): LevelDef {
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1396,7 +1540,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 7
       : meta.id <= 80
       ? 8
-      : 9;
+      : meta.id <= 90
+      ? 9
+      : 10;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1414,7 +1560,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'volcano'
       : world === 8
       ? 'cloud'
-      : 'forest';
+      : world === 9
+      ? 'forest'
+      : 'christmas';
   const floorY = 620;
   const arenaW = 1280;
 
@@ -1435,7 +1583,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'obsidian'
       : biome === 'cloud'
       ? 'cloud'
-      : 'mossy_wood';
+      : biome === 'forest'
+      ? 'mossy_wood'
+      : 'snow_cabin';
   const ledgeKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1453,7 +1603,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'basalt'
       : biome === 'cloud'
       ? 'marble'
-      : 'mushroom_cap';
+      : biome === 'forest'
+      ? 'mushroom_cap'
+      : 'candy_cane';
 
   const platforms: Platform[] = [
     {
@@ -1482,7 +1634,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'obsidian_spire'
           : biome === 'cloud'
           ? 'pillar'
-          : 'rune_stone',
+          : biome === 'forest'
+          ? 'rune_stone'
+          : 'xmas_tree',
     },
     {
       id: 'boss-left-wall',
@@ -1532,7 +1686,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'ember_pot'
           : biome === 'cloud'
           ? 'cloud_puff'
-          : 'glow_shroom',
+          : biome === 'forest'
+          ? 'glow_shroom'
+          : 'gift_stack',
     },
     {
       id: 'boss-ledge-r',
@@ -1560,8 +1716,10 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'volcano_vent'
           : biome === 'cloud'
           ? 'lightning_rod'
-          : 'fairy_lantern',
-      },
+          : biome === 'forest'
+          ? 'fairy_lantern'
+          : 'candy_pole',
+    },
     {
       id: 'boss-ledge-mid',
       x: arenaW / 2 - 115,
@@ -1588,11 +1746,22 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 1.75
           : biome === 'cloud'
           ? 1.85
-          : 1.95,
+          : biome === 'forest'
+          ? 1.95
+          : 2.05,
       movePhase: 0,
       baseX: arenaW / 2 - 115,
       baseY: floorY - 265,
-      decor: biome === 'city' ? 'none' : biome === 'jungle' ? 'lantern' : biome === 'forest' ? 'fairy_lantern' : 'none',
+      decor:
+        biome === 'city'
+          ? 'none'
+          : biome === 'jungle'
+          ? 'lantern'
+          : biome === 'forest'
+          ? 'fairy_lantern'
+          : biome === 'christmas'
+          ? 'gift_stack'
+          : 'none',
     },
   ];
 
@@ -1613,7 +1782,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'chain'
       : biome === 'cloud'
       ? 'thunder_ring'
-      : 'magic_vine';
+      : biome === 'forest'
+      ? 'magic_vine'
+      : 'garland_ring';
   const anchorKindAlt: SwingAnchor['kind'] =
     biome === 'city'
       ? 'lamp'
@@ -1631,7 +1802,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'chain'
       : biome === 'cloud'
       ? 'thunder_ring'
-      : 'magic_vine';
+      : biome === 'forest'
+      ? 'magic_vine'
+      : 'garland_ring';
 
   const anchors: SwingAnchor[] = [
     { id: 'ba-1', x: 260, y: 215, kind: anchorKind },
@@ -1675,7 +1848,7 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
     bossSpawn: {
       x: arenaW - 280,
       y:
-        meta.bossKind === 'goblin' || meta.bossKind === 'dragon' || meta.bossKind === 'zeus'
+        meta.bossKind === 'goblin' || meta.bossKind === 'dragon' || meta.bossKind === 'zeus' || meta.bossKind === 'goblin_elf'
           ? 250
           : floorY - 120,
       arenaLeft: 60,
@@ -1686,13 +1859,13 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
 }
 
 export function buildLevel(levelId: number): LevelDef {
-  const clamped = Math.max(1, Math.min(90, levelId));
+  const clamped = Math.max(1, Math.min(100, levelId));
   const meta = LEVEL_METADATA[clamped - 1];
   if (meta.isBoss) {
     return buildBossLevel(meta);
   }
 
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1709,7 +1882,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 7
       : meta.id <= 80
       ? 8
-      : 9;
+      : meta.id <= 90
+      ? 9
+      : 10;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1727,10 +1902,14 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'volcano'
       : world === 8
       ? 'cloud'
-      : 'forest';
+      : world === 9
+      ? 'forest'
+      : 'christmas';
   const rand = createSeededRandom(
     meta.id * 97 +
-      (world === 9
+      (world === 10
+        ? 12251
+        : world === 9
         ? 10429
         : world === 8
         ? 8893
@@ -1765,6 +1944,7 @@ export function buildLevel(levelId: number): LevelDef {
   const volcanoDecors: Platform['decor'][] = ['obsidian_spire', 'volcano_vent', 'ember_pot', 'none'];
   const cloudDecors: Platform['decor'][] = ['pillar', 'cloud_puff', 'lightning_rod', 'none'];
   const forestDecors: Platform['decor'][] = ['glow_shroom', 'fairy_lantern', 'rune_stone', 'none'];
+  const christmasDecors: Platform['decor'][] = ['xmas_tree', 'gift_stack', 'candy_pole', 'none'];
 
   const basePlatKind: PlatformKind =
     biome === 'city'
@@ -1783,7 +1963,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'obsidian'
       : biome === 'cloud'
       ? 'cloud'
-      : 'mossy_wood';
+      : biome === 'forest'
+      ? 'mossy_wood'
+      : 'snow_cabin';
   const altPlatKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1801,9 +1983,11 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'basalt'
       : biome === 'cloud'
       ? 'marble'
-      : 'mushroom_cap';
+      : biome === 'forest'
+      ? 'mushroom_cap'
+      : 'candy_cane';
 
-  // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud / forest ledge
+  // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud / forest / christmas ledge
   let cursorX = 0;
   let cursorY = 540;
   platforms.push({
@@ -1832,7 +2016,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'obsidian_spire'
         : biome === 'cloud'
         ? 'pillar'
-        : 'glow_shroom',
+        : biome === 'forest'
+        ? 'glow_shroom'
+        : 'xmas_tree',
   });
 
   // Gentle intro tokens
@@ -1892,7 +2078,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'chain'
             : biome === 'cloud'
             ? 'thunder_ring'
-            : 'magic_vine',
+            : biome === 'forest'
+            ? 'magic_vine'
+            : 'garland_ring',
       });
 
       // Arc of tokens beneath the swing
@@ -1937,6 +2125,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind = 'marble';
       } else if (biome === 'forest' && rand() < 0.48) {
         kind = 'mushroom_cap';
+      } else if (biome === 'christmas' && rand() < 0.48) {
+        kind = 'candy_cane';
       } else if (biome === 'city' && rand() < 0.3) {
         kind = 'steel';
       }
@@ -1960,7 +2150,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? volcanoDecors
         : biome === 'cloud'
         ? cloudDecors
-        : forestDecors;
+        : biome === 'forest'
+        ? forestDecors
+        : christmasDecors;
     const decor = isCheckpointSeg
       ? biome === 'city'
         ? 'billboard'
@@ -1978,7 +2170,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'ember_pot'
         : biome === 'cloud'
         ? 'cloud_puff'
-        : 'fairy_lantern'
+        : biome === 'forest'
+        ? 'fairy_lantern'
+        : 'gift_stack'
       : kind === 'roof' ||
         kind === 'ruin' ||
         kind === 'snowroof' ||
@@ -1987,7 +2181,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind === 'coral' ||
         kind === 'obsidian' ||
         kind === 'cloud' ||
-        kind === 'mossy_wood'
+        kind === 'mossy_wood' ||
+        kind === 'snow_cabin'
       ? decors[Math.floor(rand() * decors.length)]
       : 'none';
 
@@ -2040,6 +2235,8 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'lightning_rod'
             : biome === 'forest'
             ? 'glow_shroom'
+            : biome === 'christmas'
+            ? 'gift_stack'
             : 'none',
       });
       pickups.push({
@@ -2109,7 +2306,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'lava'
             : biome === 'cloud'
             ? 'lightning_arc'
-            : 'bramble',
+            : biome === 'forest'
+            ? 'bramble'
+            : 'ice_present',
         pulseOffset: rand() * 5,
       });
     }
@@ -2166,7 +2365,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'chain'
         : biome === 'cloud'
         ? 'thunder_ring'
-        : 'magic_vine',
+        : biome === 'forest'
+        ? 'magic_vine'
+        : 'garland_ring',
   });
 
   platforms.push({
@@ -2195,7 +2396,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'obsidian_spire'
         : biome === 'cloud'
         ? 'pillar'
-        : 'rune_stone',
+        : biome === 'forest'
+        ? 'rune_stone'
+        : 'xmas_tree',
   });
 
   const totalTokens = pickups.filter((p) => p.kind === 'token').length;

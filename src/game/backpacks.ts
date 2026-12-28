@@ -189,6 +189,30 @@ export const BACKPACKS: BackpackSpec[] = [
     webRegenMult: 1.75,
     magnetBonus: 360,
   },
+  {
+    id: 'santa_sack',
+    name: 'Sac Père Noël',
+    title: 'Monde de Noël · 650 000 jetons',
+    price: 650000,
+    primary: '#dc2626',
+    secondary: '#f8fafc',
+    accent: '#facc15',
+    glowColor: '#fde047',
+    powerName: 'Hotte de Noël',
+    powerDesc:
+      "La légendaire hotte rouge bordée de fourrure blanche, débordant de cadeaux et de sucres d'orge ! Elle offre la magie de Noël pour surmultiplier ta puissance.",
+    perkBullets: [
+      '+18 cœurs de vie supplémentaires',
+      '+15 dégâts de toile et +12 dégâts mêlée',
+      '+2 sauts aériens, toile +90% et aimant +420 px',
+    ],
+    bonusHp: 18,
+    bonusWebDamage: 15,
+    bonusMeleeDamage: 12,
+    extraAirJumps: 2,
+    webRegenMult: 1.9,
+    magnetBonus: 420,
+  },
 ];
 
 export function getBackpack(id: BackpackId): BackpackSpec | null {

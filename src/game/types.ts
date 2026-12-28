@@ -13,10 +13,11 @@ export type GamePhase =
   | 'BIOME_TRANSITION_6'
   | 'BIOME_TRANSITION_7'
   | 'BIOME_TRANSITION_8'
+  | 'BIOME_TRANSITION_9'
   | 'GAME_OVER'
   | 'VICTORY_ENDING';
 
-export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert' | 'jurassic' | 'aquatic' | 'volcano' | 'cloud' | 'forest';
+export type BiomeId = 'city' | 'jungle' | 'snow' | 'desert' | 'jurassic' | 'aquatic' | 'volcano' | 'cloud' | 'forest' | 'christmas';
 
 export type SuitId =
   | 'classic'
@@ -30,11 +31,12 @@ export type SuitId =
   | 'pharaoh'
   | 'omega'
   | 'aquaman'
-  | 'zeus';
+  | 'zeus'
+  | 'santa';
 
-export type MountId = 'none' | 'moto' | 'jet' | 'trex' | 'shark' | 'dragon' | 'lightning_sheep' | 'falcon' | 'unicorn';
+export type MountId = 'none' | 'moto' | 'jet' | 'trex' | 'shark' | 'dragon' | 'lightning_sheep' | 'falcon' | 'unicorn' | 'rudolph';
 
-export type BackpackId = 'none' | 'normal' | 'spiderman' | 'venom' | 'docock' | 'gwen' | 'zeus' | 'flower';
+export type BackpackId = 'none' | 'normal' | 'spiderman' | 'venom' | 'docock' | 'gwen' | 'zeus' | 'flower' | 'santa_sack';
 
 export type PlatformKind =
   | 'roof'
@@ -56,7 +58,9 @@ export type PlatformKind =
   | 'cloud'
   | 'marble'
   | 'mossy_wood'
-  | 'mushroom_cap';
+  | 'mushroom_cap'
+  | 'snow_cabin'
+  | 'candy_cane';
 
 export interface Platform {
   id: string;
@@ -108,6 +112,9 @@ export interface Platform {
     | 'glow_shroom'
     | 'fairy_lantern'
     | 'rune_stone'
+    | 'xmas_tree'
+    | 'gift_stack'
+    | 'candy_pole'
     | 'none';
 }
 
@@ -115,7 +122,7 @@ export interface SwingAnchor {
   id: string;
   x: number;
   y: number;
-  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner' | 'branch' | 'buoy' | 'chain' | 'thunder_ring' | 'magic_vine';
+  kind: 'lamp' | 'beam' | 'vine' | 'drone' | 'icicle' | 'banner' | 'branch' | 'buoy' | 'chain' | 'thunder_ring' | 'magic_vine' | 'garland_ring';
 }
 
 export interface Hazard {
@@ -124,7 +131,7 @@ export interface Hazard {
   y: number;
   w: number;
   h: number;
-  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes' | 'lava' | 'jellyfish' | 'lightning_arc' | 'bramble';
+  kind: 'electric' | 'thorns' | 'acid' | 'icicles' | 'spikes' | 'lava' | 'jellyfish' | 'lightning_arc' | 'bramble' | 'ice_present';
   pulseOffset?: number;
 }
 
@@ -170,7 +177,7 @@ export interface Enemy {
   animTime: number;
 }
 
-export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog';
+export type BossKind = 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog' | 'goblin_elf';
 
 export interface Boss {
   kind: BossKind;
@@ -203,7 +210,7 @@ export interface Boss {
 export interface Projectile {
   id: number;
   owner: 'player' | 'enemy' | 'boss';
-  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast' | 'meteor' | 'tide' | 'fireball' | 'lightning' | 'quill';
+  kind: 'web' | 'laser' | 'pumpkin' | 'spore' | 'tendril' | 'iceshard' | 'sandblast' | 'meteor' | 'tide' | 'fireball' | 'lightning' | 'quill' | 'ornament';
   x: number;
   y: number;
   vx: number;
@@ -249,8 +256,8 @@ export interface ExitPortal {
 }
 
 export interface LevelDef {
-  id: number; // 1..90
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  id: number; // 1..100
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   biome: BiomeId;
   name: string;
   subtitle: string;
@@ -327,7 +334,7 @@ export interface LevelRecord {
 }
 
 export interface SaveData {
-  unlockedLevel: number; // 1..90
+  unlockedLevel: number; // 1..100
   records: Record<number, LevelRecord>;
   totalScore: number;
   pointsBalance: number;
@@ -373,7 +380,7 @@ export interface InputSnapshot {
 export interface HudSnapshot {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   biome: BiomeId;
   hp: number;
   maxHp: number;
@@ -406,7 +413,7 @@ export interface HudSnapshot {
 export interface LevelSummary {
   levelId: number;
   levelName: string;
-  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   biome: BiomeId;
   score: number;
   time: number;

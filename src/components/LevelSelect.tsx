@@ -3,6 +3,7 @@ import { ArrowLeft, Lock, Skull, Star } from 'lucide-react';
 import { LEVEL_METADATA } from '../game/levels';
 import {
   AQUATIC_BG_URL,
+  CHRISTMAS_BG_URL,
   CITY_BG_URL,
   CLOUD_BG_URL,
   DESERT_BG_URL,
@@ -38,10 +39,11 @@ export function LevelSelect({
   const world7 = LEVEL_METADATA.slice(60, 70);
   const world8 = LEVEL_METADATA.slice(70, 80);
   const world9 = LEVEL_METADATA.slice(80, 90);
+  const world10 = LEVEL_METADATA.slice(90, 100);
   const totalStars = Object.values(save.records).reduce((a, r) => a + r.stars, 0);
 
-  // Focus index: 0 = Back, 1..90 = Levels 1..90
-  const [focusIdx, setFocusIdx] = useState(() => Math.min(90, Math.max(1, save.unlockedLevel)));
+  // Focus index: 0 = Back, 1..100 = Levels 1..100
+  const [focusIdx, setFocusIdx] = useState(() => Math.min(100, Math.max(1, save.unlockedLevel)));
   const cardRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -54,13 +56,13 @@ export function LevelSelect({
         } else if (prev >= 1 && prev <= 5 && navSignal.dirY === -1) {
           next = 0;
         } else if (prev >= 1) {
-          next = Math.max(1, Math.min(90, prev + navSignal.dirY * 5));
+          next = Math.max(1, Math.min(100, prev + navSignal.dirY * 5));
         }
       } else if (navSignal.dirX !== 0) {
         if (prev === 0) {
           next = navSignal.dirX === 1 ? 1 : 0;
         } else {
-          next = Math.max(1, Math.min(90, prev + navSignal.dirX));
+          next = Math.max(1, Math.min(100, prev + navSignal.dirX));
         }
       }
       return next;
@@ -125,7 +127,8 @@ export function LevelSelect({
             .replace('Le Trône de ', '')
             .replace('La Citadelle du ', 'Le Scorpion de Sable · ')
             .replace('La Vallée du ', 'Le ')
-            .replace('Les Abysses du ', 'Le ');
+            .replace('Les Abysses du ', 'Le ')
+            .replace('La Caverne du ', 'Le ');
 
           return (
             <button
@@ -201,10 +204,10 @@ export function LevelSelect({
             </button>
             <div>
               <h2 className="font-display text-4xl font-bold tracking-wide text-white leading-none">
-                Carte des 90 niveaux
+                Carte des 100 niveaux
               </h2>
               <div className="mt-1 flex items-center gap-2 text-xs text-slate-400 tabular-nums">
-                <span>Étoiles : {totalStars}/270</span>
+                <span>Étoiles : {totalStars}/300</span>
                 <span aria-hidden="true">·</span>
                 <span>Score total : {save.totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
@@ -270,10 +273,17 @@ export function LevelSelect({
         )}
         {renderWorld(
           'Monde 9 · La Forêt Enchantée',
-          'Niveaux 81 à 90 · Boss final : Le Hérisson Enchanté',
+          'Niveaux 81 à 90 · Boss : Le Hérisson Enchanté',
           FOREST_BG_URL,
           'text-emerald-200',
           world9
+        )}
+        {renderWorld(
+          'Monde 10 · Le Monde de Noël',
+          'Niveaux 91 à 100 · Boss final : Le Lutin Gobelin',
+          CHRISTMAS_BG_URL,
+          'text-rose-200',
+          world10
         )}
       </div>
     </div>

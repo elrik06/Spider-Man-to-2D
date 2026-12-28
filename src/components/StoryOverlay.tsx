@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronRight, RotateCcw, Trophy } from 'lucide-react';
 import {
   AQUATIC_BG_URL,
+  CHRISTMAS_BG_URL,
   CITY_BG_URL,
   CLOUD_BG_URL,
   DESERT_BG_URL,
@@ -24,6 +25,7 @@ export type StoryMode =
   | 'biome_transition_6'
   | 'biome_transition_7'
   | 'biome_transition_8'
+  | 'biome_transition_9'
   | 'ending';
 
 interface StoryPanel {
@@ -43,18 +45,18 @@ const INTRO_PANELS: StoryPanel[] = [
     accent: 'text-amber-300',
   },
   {
-    kicker: 'Mission · 90 Niveaux',
-    title: 'Neuf mondes à traverser',
-    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages et la forêt enchantée pour vaincre les neuf grands boss.",
+    kicker: 'Mission · 100 Niveaux',
+    title: 'Dix mondes à traverser',
+    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages, la forêt enchantée et le monde de Noël pour vaincre les dix grands boss.",
     image: CITY_BG_URL,
     accent: 'text-rose-300',
   },
   {
     kicker: 'Dernier Espoir',
     title: 'Rends le ciel et la terre libres',
-    text: "Tes sacs à dos — dont le Sac Fleur —, tes tenues légendaires et tes montures — dont le Faucon et la Licorne — décideront du sort de tous les mondes.",
-    image: FOREST_BG_URL,
-    accent: 'text-emerald-200',
+    text: "Tes sacs à dos — dont le Sac Père Noël —, tes tenues légendaires — dont Spider-Man Père Noël — et tes montures — dont Rudolph — décideront du sort de tous les mondes.",
+    image: CHRISTMAS_BG_URL,
+    accent: 'text-rose-200',
   },
 ];
 
@@ -188,24 +190,41 @@ const TRANSITION_8_PANELS: StoryPanel[] = [
   {
     kicker: 'Changement de Biome · Niveaux 81 à 90',
     title: 'La Forêt Enchantée',
-    text: "Champignons lumineux, lianes magiques et ronces féeriques ! Au cœur du Bosquet sacré attend le boss final : Le Hérisson Enchanté.",
+    text: "Champignons lumineux, lianes magiques et ronces féeriques ! Au cœur du Bosquet sacré attend Le Hérisson Enchanté.",
     image: FOREST_BG_URL,
     accent: 'text-emerald-200',
   },
 ];
 
-const ENDING_PANELS: StoryPanel[] = [
+const TRANSITION_9_PANELS: StoryPanel[] = [
   {
-    kicker: 'Fin · Le Hérisson Enchanté est vaincu',
-    title: 'La paix règne sur tous les mondes',
-    text: "Après quatre-vingt-dix niveaux d'acrobaties à travers les neuf mondes, Le Hérisson Enchanté s'incline face à Spider-Man.",
+    kicker: 'Monde 9 Terminé',
+    title: 'Le Hérisson Enchanté est vaincu',
+    text: "La Forêt Enchantée retrouve son calme… mais tout au nord, sous une aurore boréale éclatante, le village du Père Noël a été pris d’assaut !",
     image: FOREST_BG_URL,
     accent: 'text-emerald-200',
   },
   {
+    kicker: 'Changement de Biome · Niveaux 91 à 100',
+    title: 'Le Monde de Noël',
+    text: "Chalets enneigés, ponts de sucre d’orge et sapins illuminés ! Enfourche Rudolph et affronte le boss final : Le Lutin Gobelin.",
+    image: CHRISTMAS_BG_URL,
+    accent: 'text-rose-200',
+  },
+];
+
+const ENDING_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Fin · Le Lutin Gobelin est vaincu',
+    title: 'Noël et tous les mondes sont sauvés !',
+    text: "Après cent niveaux d'acrobaties à travers les dix mondes, Le Lutin Gobelin s'incline face à Spider-Man. Les cadeaux sont sauvés !",
+    image: CHRISTMAS_BG_URL,
+    accent: 'text-rose-200',
+  },
+  {
     kicker: 'Épilogue',
-    title: 'La Forêt Enchantée et New York sont libres',
-    text: "La lumière féerique brille de nouveau sur tous les biomes. Quelque part entre les arbres lumineux et les gratte-ciel, une silhouette veille toujours en silence.",
+    title: 'Joyeux Noël sur toute la Métropole',
+    text: "Les guirlandes brillent de nouveau sous l'aurore boréale. Quelque part au-dessus des sapins et des gratte-ciel, une silhouette veille toujours en silence.",
     image: TITLE_ART_URL,
     accent: 'text-amber-300',
   },
@@ -251,6 +270,8 @@ export function StoryOverlay({
       ? TRANSITION_7_PANELS
       : mode === 'biome_transition_8'
       ? TRANSITION_8_PANELS
+      : mode === 'biome_transition_9'
+      ? TRANSITION_9_PANELS
       : ENDING_PANELS;
 
   const [idx, setIdx] = useState(0);
@@ -310,6 +331,8 @@ export function StoryOverlay({
       ? 'Monter dans les Nuages'
       : mode === 'biome_transition_8'
       ? 'Entrer dans la Forêt Enchantée'
+      : mode === 'biome_transition_9'
+      ? 'Entrer dans le Monde de Noël'
       : 'Commencer le niveau 1';
 
   return (
@@ -353,7 +376,7 @@ export function StoryOverlay({
                 <span>Score total : {totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span>Étoiles : {totalStars} / 270</span>
+              <span>Étoiles : {totalStars} / 300</span>
               {finalSummary && (
                 <>
                   <span aria-hidden="true" className="text-white/30">·</span>

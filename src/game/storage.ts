@@ -1,7 +1,7 @@
 import type { BackpackId, LevelRecord, MountId, SaveData, SuitId } from './types';
 import { getBackpack } from './backpacks';
 import { getMount } from './mounts';
-import { getSuit } from './suits';
+import { getSuit, isSuitFreePromo } from './suits';
 
 const STORAGE_KEY = 'spiderman_ombres_save_v1';
 
@@ -28,10 +28,17 @@ export function loadSave(): SaveData {
     if (!raw) return defaultSave();
     const parsed = JSON.parse(raw) as Partial<SaveData>;
     const totalScore = typeof parsed.totalScore === 'number' ? parsed.totalScore : 0;
-    const unlockedSuits: SuitId[] =
+    const records = parsed.records && typeof parsed.records === 'object' ? parsed.records : {};
+    const campaignCompleted = Boolean(parsed.campaignCompleted);
+    const unlockedSuitsSet = new Set<SuitId>(
       Array.isArray(parsed.unlockedSuits) && parsed.unlockedSuits.length > 0
-        ? Array.from(new Set<SuitId>(['classic', ...parsed.unlockedSuits]))
-        : ['classic'];
+        ? ['classic', ...parsed.unlockedSuits]
+        : ['classic']
+    );
+    if (records[100]?.completed || campaignCompleted) {
+      unlockedSuitsSet.add('santa');
+    }
+    const unlockedSuits: SuitId[] = Array.from(unlockedSuitsSet);
     const equippedSuit: SuitId =
       parsed.equippedSuit && unlockedSuits.includes(parsed.equippedSuit)
         ? parsed.equippedSuit
@@ -49,7 +56,8 @@ export function loadSave(): SaveData {
                 m === 'dragon' ||
                 m === 'lightning_sheep' ||
                 m === 'falcon' ||
-                m === 'unicorn'
+                m === 'unicorn' ||
+                m === 'rudolph'
             )
           )
         )
@@ -71,7 +79,8 @@ export function loadSave(): SaveData {
                 b === 'docock' ||
                 b === 'gwen' ||
                 b === 'zeus' ||
-                b === 'flower'
+                b === 'flower' ||
+                b === 'santa_sack'
             )
           )
         )
@@ -84,8 +93,8 @@ export function loadSave(): SaveData {
 
     return {
       unlockedLevel:
-        typeof parsed.unlockedLevel === 'number' ? Math.max(1, Math.min(90, parsed.unlockedLevel)) : 1,
-      records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
+        typeof parsed.unlockedLevel === 'number' ? Math.max(1, Math.min(100, parsed.unlockedLevel)) : 1,
+      records,
       totalScore,
       pointsBalance:
         typeof parsed.pointsBalance === 'number' ? Math.max(0, parsed.pointsBalance) : totalScore,
@@ -96,7 +105,7 @@ export function loadSave(): SaveData {
       unlockedBackpacks,
       equippedBackpack,
       muted: Boolean(parsed.muted),
-      campaignCompleted: Boolean(parsed.campaignCompleted),
+      campaignCompleted,
     };
   } catch {
     return defaultSave();
@@ -131,7 +140,11 @@ export function recordLevelCompletion(
   };
   const records = { ...save.records, [levelId]: updatedRecord };
   const totalScore = Object.values(records).reduce((acc, r) => acc + r.bestScore, 0);
-  const unlockedLevel = Math.min(90, Math.max(save.unlockedLevel, levelId + 1));
+  const unlockedLevel = Math.min(100, Math.max(save.unlockedLevel, levelId + 1));
+  const unlockedSuits =
+    levelId === 100 && !save.unlockedSuits.includes('santa')
+      ? [...save.unlockedSuits, 'santa' as SuitId]
+      : save.unlockedSuits;
   const next: SaveData = {
     ...save,
     records,
@@ -139,7 +152,8 @@ export function recordLevelCompletion(
     // Every completed level awards its full score to the spendable wallet
     pointsBalance: save.pointsBalance + score,
     unlockedLevel,
-    campaignCompleted: save.campaignCompleted || levelId === 90,
+    unlockedSuits,
+    campaignCompleted: save.campaignCompleted || levelId === 100,
   };
   persistSave(next);
   return next;
@@ -152,12 +166,23 @@ export function purchaseSuit(save: SaveData, suitId: SuitId): SaveData {
     return next;
   }
   const spec = getSuit(suitId);
-  if (save.pointsBalance < spec.price) {
+  const freePromo = isSuitFreePromo(spec);
+  if (spec.unlockAfterLevel && !freePromo) {
+    const bossDefeated = Boolean(
+      save.records[spec.unlockAfterLevel]?.completed ||
+        (spec.unlockAfterLevel === 100 && save.campaignCompleted)
+    );
+    if (!bossDefeated) {
+      return save;
+    }
+  }
+  if (!freePromo && save.pointsBalance < spec.price) {
     return save;
   }
+  const effectivePrice = freePromo ? 0 : spec.price;
   const next: SaveData = {
     ...save,
-    pointsBalance: save.pointsBalance - spec.price,
+    pointsBalance: save.pointsBalance - effectivePrice,
     unlockedSuits: [...save.unlockedSuits, suitId],
     equippedSuit: suitId,
   };

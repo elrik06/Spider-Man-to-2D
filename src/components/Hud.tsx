@@ -99,7 +99,9 @@ export function Hud({
                 ? 'Monde 7 : Le Volcan'
                 : hud.world === 8
                 ? 'Monde 8 : Les Nuages'
-                : 'Monde 9 : Forêt Enchantée'}
+                : hud.world === 9
+                ? 'Monde 9 : Forêt Enchantée'
+                : 'Monde 10 : Noël'}
             </span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-300">
@@ -224,6 +226,8 @@ export function Hud({
                     ? 'bg-gradient-to-r from-sky-300 via-amber-300 to-cyan-400'
                     : hud.biome === 'forest'
                     ? 'bg-gradient-to-r from-emerald-300 via-pink-400 to-amber-300'
+                    : hud.biome === 'christmas'
+                    ? 'bg-gradient-to-r from-red-500 via-amber-300 to-emerald-400'
                     : 'bg-gradient-to-r from-emerald-500 via-teal-400 to-purple-500'
                 }`}
                 style={{ width: `${bossPct}%` }}

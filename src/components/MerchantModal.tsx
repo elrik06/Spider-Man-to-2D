@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Backpack, Bike, Check, Coins, Lock, Shirt, ShoppingBag, X } from 'lucide-react';
 import { BACKPACKS, type BackpackSpec } from '../game/backpacks';
 import { MOUNTS, type MountSpec } from '../game/mounts';
-import { SUITS, type SuitSpec } from '../game/suits';
+import { isSuitFreePromo, SUITS, type SuitSpec } from '../game/suits';
 import type { BackpackId, MountId, SaveData, SuitId } from '../game/types';
 
 type MarketTab = 'tenue' | 'monture' | 'sac';
@@ -79,6 +79,18 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
         </g>
       )}
 
+      {suit.id === 'santa' && (
+        <g>
+          <circle cx="48" cy="46" r="38" fill="none" stroke="#f8fafc" strokeWidth="2" strokeDasharray="8 6" />
+          <circle cx="16" cy="24" r="3" fill="#ffffff" />
+          <circle cx="81" cy="22" r="2.6" fill="#e0f2fe" />
+          <circle cx="14" cy="54" r="2.4" fill="#e0f2fe" />
+          <circle cx="82" cy="56" r="3" fill="#ffffff" />
+          <circle cx="28" cy="14" r="2" fill="#fde047" />
+          <circle cx="70" cy="13" r="2.2" fill="#fde047" />
+        </g>
+      )}
+
       <path
         d="M22 86 C22 64 32 58 48 58 C64 58 74 64 74 86 Z"
         fill={suit.secondary}
@@ -98,6 +110,13 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
         ry={suit.id === 'symbiote' ? 8 : 6}
         fill={suit.emblemColor}
       />
+      {suit.id === 'santa' && (
+        <g>
+          <rect x="30" y="57" width="36" height="7" rx="3.5" fill="#f8fafc" stroke="#070b12" strokeWidth="2" />
+          <rect x="26" y="79" width="44" height="7" fill="#0f172a" />
+          <rect x="42" y="77.5" width="12" height="10" rx="1.5" fill="#facc15" stroke="#78350f" strokeWidth="1.5" />
+        </g>
+      )}
       <circle
         cx="48"
         cy="39"
@@ -111,12 +130,26 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
           suit.id === 'pharaoh' ||
           suit.id === 'omega' ||
           suit.id === 'aquaman' ||
-          suit.id === 'zeus'
+          suit.id === 'zeus' ||
+          suit.id === 'santa'
             ? suit.accent
             : '#070b12'
         }
         strokeWidth="3"
       />
+      {suit.id === 'santa' && (
+        <g>
+          <path
+            d="M27 25 Q40 2 69 18 Q58 24 68 25 Z"
+            fill="#dc2626"
+            stroke="#070b12"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <rect x="25" y="21" width="46" height="8.5" rx="4.2" fill="#f8fafc" stroke="#070b12" strokeWidth="2.4" />
+          <circle cx="71" cy="18" r="5.5" fill="#ffffff" stroke="#070b12" strokeWidth="2.2" />
+        </g>
+      )}
       <g stroke="rgba(7,11,18,0.32)" strokeWidth="1.2">
         <line x1="48" y1="18" x2="48" y2="60" />
         <line x1="27" y1="39" x2="69" y2="39" />
@@ -353,6 +386,34 @@ function MountPortrait({ mount }: { mount: MountSpec }) {
           <polygon points="80,24 98,8 86,27" fill="#fde047" stroke="#070b12" strokeWidth="2" />
           <circle cx="83" cy="30" r="2.8" fill="#a855f7" />
         </g>
+      ) : mount.id === 'rudolph' ? (
+        <g>
+          {/* Red glowing nose halo */}
+          <circle cx="90" cy="34" r="14" fill="rgba(239,68,68,0.38)" />
+          {/* Fluffy cream tail */}
+          <ellipse cx="22" cy="46" rx="7" ry="5" fill="#fef3c7" stroke="#070b12" strokeWidth="2" />
+          {/* Legs & hooves */}
+          <rect x="34" y="56" width="9" height="20" rx="4" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
+          <rect x="54" y="56" width="9" height="20" rx="4" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
+          <rect x="34" y="72" width="10" height="5" rx="2" fill="#1c1917" />
+          <rect x="54" y="72" width="10" height="5" rx="2" fill="#1c1917" />
+          {/* Reindeer body & chest */}
+          <ellipse cx="48" cy="48" rx="24" ry="13" fill="#92400e" stroke="#070b12" strokeWidth="2.6" />
+          <ellipse cx="64" cy="48" rx="9" ry="8" fill="#fde68a" />
+          <path d="M62 44 L72 24 L82 32 L72 50 Z" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
+          {/* Red festive collar & golden sleigh bells */}
+          <line x1="60" y1="42" x2="73" y2="51" stroke="#dc2626" strokeWidth="4.5" strokeLinecap="round" />
+          <circle cx="62" cy="44" r="3.4" fill="#facc15" stroke="#070b12" strokeWidth="1.2" />
+          <circle cx="69" cy="48" r="3.4" fill="#facc15" stroke="#070b12" strokeWidth="1.2" />
+          {/* Branched antlers */}
+          <path d="M72 24 L64 8 M68 16 L75 11 M78 24 L85 8 M81 16 L90 12" stroke="#451a03" strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          {/* Head & eye */}
+          <ellipse cx="78" cy="32" rx="12" ry="8" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
+          <circle cx="80" cy="30" r="2.5" fill="#070b12" />
+          {/* Bright glowing red nose! */}
+          <circle cx="90" cy="34" r="5.8" fill="#ef4444" stroke="#070b12" strokeWidth="1.6" />
+          <circle cx="88.5" cy="32.5" r="2" fill="#fecaca" />
+        </g>
       ) : (
         <g>
           {/* Forked blue Spider-Shark tail fin */}
@@ -463,6 +524,17 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
         </g>
       )}
 
+      {/* Santa sack peeking gift box & candy cane */}
+      {pack.id === 'santa_sack' && (
+        <g>
+          <rect x="52" y="10" width="16" height="16" rx="2" fill="#16a34a" stroke="#070b12" strokeWidth="2" />
+          <rect x="58.5" y="10" width="3" height="16" fill="#facc15" />
+          <rect x="52" y="16.5" width="16" height="3" fill="#facc15" />
+          <path d="M36 28 L31 12 Q28 6 24 12" fill="none" stroke="#f8fafc" strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M36 28 L31 12 Q28 6 24 12" fill="none" stroke="#dc2626" strokeWidth="3.5" strokeDasharray="4 4" strokeLinecap="round" />
+        </g>
+      )}
+
       {/* Top handle */}
       <path
         d="M38 24 C38 14 58 14 58 24"
@@ -485,6 +557,11 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
         stroke="#070b12"
         strokeWidth="3"
       />
+
+      {/* Santa sack fluffy white fur cuff */}
+      {pack.id === 'santa_sack' && (
+        <rect x="23" y="21" width="50" height="10" rx="5" fill="#f8fafc" stroke="#070b12" strokeWidth="2.4" />
+      )}
 
       {/* Gwen neon magenta hood accent */}
       {pack.id === 'gwen' && (
@@ -544,6 +621,11 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
           <circle cx="44" cy="44" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
           <circle cx="52" cy="44" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
           <circle cx="48" cy="38" r="4.5" fill="#fde047" stroke="#065f46" strokeWidth="1.3" />
+        </g>
+      ) : pack.id === 'santa_sack' ? (
+        <g>
+          <path d="M40 38 Q48 30 56 38 Q48 46 40 38 Z" fill="#facc15" stroke="#070b12" strokeWidth="1.6" />
+          <circle cx="48" cy="38" r="4" fill="#dc2626" stroke="#facc15" strokeWidth="1.5" />
         </g>
       ) : (
         <rect x="41" y="34" width="14" height="10" rx="2.5" fill={pack.accent} stroke="#070b12" strokeWidth="2" />
@@ -625,7 +707,15 @@ export function MerchantModal({
       const target = SUITS[focusIdx];
       if (!target) return;
       const owned = save.unlockedSuits.includes(target.id);
-      if (owned || save.pointsBalance >= target.price) {
+      const freePromo = isSuitFreePromo(target);
+      const bossLocked =
+        !freePromo &&
+        Boolean(
+          target.unlockAfterLevel &&
+            !save.records[target.unlockAfterLevel]?.completed &&
+            !(target.unlockAfterLevel === 100 && save.campaignCompleted)
+        );
+      if (owned || freePromo || (!bossLocked && save.pointsBalance >= target.price)) {
         onBuyOrEquipSuit(target.id);
       }
     } else if (tab === 'monture') {
@@ -745,7 +835,15 @@ export function MerchantModal({
             {SUITS.map((suit, idx) => {
               const owned = save.unlockedSuits.includes(suit.id);
               const equipped = save.equippedSuit === suit.id;
-              const canAfford = save.pointsBalance >= suit.price;
+              const freePromo = isSuitFreePromo(suit);
+              const bossLocked =
+                !freePromo &&
+                Boolean(
+                  suit.unlockAfterLevel &&
+                    !save.records[suit.unlockAfterLevel]?.completed &&
+                    !(suit.unlockAfterLevel === 100 && save.campaignCompleted)
+                );
+              const canAfford = freePromo || (!bossLocked && save.pointsBalance >= suit.price);
               const focused = idx === focusIdx;
 
               return (
@@ -767,7 +865,11 @@ export function MerchantModal({
                         <div className="font-display text-2xl font-bold text-white leading-tight truncate">
                           {suit.name}
                         </div>
-                        <div className="text-xs text-slate-400">{suit.title}</div>
+                        <div className={`text-xs ${freePromo && !owned ? 'text-emerald-300 font-semibold' : 'text-slate-400'}`}>
+                          {freePromo
+                            ? 'Gratuite jusqu’au 1er janv. 2027'
+                            : suit.title}
+                        </div>
                         <div className="mt-1 text-xs font-semibold text-amber-300">
                           {suit.powerName}
                         </div>
@@ -799,6 +901,26 @@ export function MerchantModal({
                         className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
                         Équiper cette tenue
+                      </button>
+                    ) : bossLocked ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 cursor-not-allowed"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Gratuite · Vaincs Le Lutin Gobelin (Niv. 100)</span>
+                      </button>
+                    ) : freePromo || suit.price === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => onBuyOrEquipSuit(suit.id)}
+                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-colors cursor-pointer"
+                      >
+                        <Shirt className="w-3.5 h-3.5" />
+                        <span>
+                          {freePromo ? 'Obtenir gratuitement (jusqu’au 1er janv.)' : 'Obtenir gratuitement'}
+                        </span>
                       </button>
                     ) : (
                       <button

@@ -5,6 +5,8 @@ export interface SuitSpec {
   name: string;
   title: string;
   price: number;
+  unlockAfterLevel?: number;
+  freeUntil?: string;
   powerName: string;
   powerDesc: string;
   perkBullets: string[];
@@ -421,8 +423,53 @@ export const SUITS: SuitSpec[] = [
     shootCooldown: 0.06,
     cosmicWave: true,
   },
+  {
+    id: 'santa',
+    name: 'Spider-Man Père Noël',
+    title: 'Récompense de Noël · Gratuite (Boss Niv. 100)',
+    price: 0,
+    unlockAfterLevel: 100,
+    freeUntil: '2027-01-01T23:59:59',
+    powerName: 'Avalanche de Cadeaux',
+    powerDesc:
+      'Costume festif rouge velours, fourrure blanche et bonnet à pompon : triple tir de flocons magiques, aura enneigée et générosité légendaire !',
+    perkBullets: [
+      '18 cœurs · Toile max 380',
+      'Triple tir de flocons (6 dégâts ×3)',
+      'Bonnet de Noël animé + ceinture dorée',
+      'Aimant à jetons (280 px) & vol de vie ×2',
+    ],
+    primary: '#dc2626',
+    secondary: '#f8fafc',
+    accent: '#facc15',
+    eyeColor: '#fef9c3',
+    emblemColor: '#fde047',
+    webColor: '#e0f2fe',
+    auraColor: 'rgba(248, 250, 252, 0.44)',
+    maxHp: 18,
+    maxWebEnergy: 380,
+    webRegenMult: 3.6,
+    speedMult: 1.44,
+    dashCooldownMult: 0.3,
+    webDamage: 6,
+    webCount: 3,
+    webStunSec: 5.5,
+    meleeDamage: 9,
+    meleeReach: 118,
+    extraAirJumps: 2,
+    lifeStealEveryKills: 2,
+    tokenMagnetRadius: 280,
+    shootCooldown: 0.09,
+    cosmicWave: true,
+  },
 ];
 
 export function getSuit(id: SuitId): SuitSpec {
   return SUITS.find((s) => s.id === id) ?? SUITS[0];
+}
+
+export function isSuitFreePromo(spec: SuitSpec, now = Date.now()): boolean {
+  if (!spec.freeUntil) return false;
+  const end = new Date(spec.freeUntil).getTime();
+  return Number.isFinite(end) && now <= end;
 }

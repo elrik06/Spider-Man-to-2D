@@ -245,7 +245,7 @@ class MultiplayerManager {
   }
 
   public setSelectedLevelId(levelId: number): void {
-    this.selectedLevelId = Math.max(1, Math.min(90, levelId));
+    this.selectedLevelId = Math.max(1, Math.min(100, levelId));
     this.emitStatus();
   }
 
@@ -357,7 +357,7 @@ class MultiplayerManager {
     this.leaveRoom(false);
     this.myName = saveNickname(nickname);
     this.currentProfile = profile;
-    this.selectedLevelId = Math.max(1, Math.min(90, levelId));
+    this.selectedLevelId = Math.max(1, Math.min(100, levelId));
     this.role = 'host';
     this.status = 'connecting';
     this.error = null;

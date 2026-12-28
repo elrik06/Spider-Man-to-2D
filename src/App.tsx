@@ -304,7 +304,9 @@ export default function App() {
       setPhase('BIOME_TRANSITION_7');
     } else if (summary.levelId === 80) {
       setPhase('BIOME_TRANSITION_8');
-    } else if (summary.levelId >= 90) {
+    } else if (summary.levelId === 90) {
+      setPhase('BIOME_TRANSITION_9');
+    } else if (summary.levelId >= 100) {
       setPhase('VICTORY_ENDING');
     } else {
       startLevel(summary.levelId + 1);
@@ -414,6 +416,7 @@ export default function App() {
         phase === 'BIOME_TRANSITION_6' ||
         phase === 'BIOME_TRANSITION_7' ||
         phase === 'BIOME_TRANSITION_8' ||
+        phase === 'BIOME_TRANSITION_9' ||
         phase === 'VICTORY_ENDING'
       ) {
         if (sample.confirmPressed || sample.pausePressed) setStoryAdvanceTick((t) => t + 1);
@@ -510,7 +513,7 @@ export default function App() {
                 res.totalTokens
               )
             );
-            if (res.levelId === 90) {
+            if (res.levelId === 100) {
               setPhase('VICTORY_ENDING');
             } else {
               setPhase('LEVEL_COMPLETE');
@@ -645,15 +648,15 @@ export default function App() {
           {/* Focal Hero Content */}
           <main className="relative z-10 flex flex-col justify-center h-[calc(100%-88px)] px-6 sm:px-14 lg:px-20 max-w-3xl pb-12">
             <div className="flex flex-wrap items-center gap-2 text-sm text-amber-300 font-medium mb-3">
-              <span>90 niveaux</span>
+              <span>100 niveaux</span>
               <span aria-hidden="true">·</span>
-              <span>9 biomes</span>
+              <span>10 biomes</span>
               <span aria-hidden="true">·</span>
-              <span>9 boss</span>
+              <span>10 boss</span>
               <span aria-hidden="true">·</span>
-              <span>8 montures</span>
+              <span>9 montures</span>
               <span aria-hidden="true">·</span>
-              <span>7 sacs à dos</span>
+              <span>8 sacs à dos</span>
             </div>
 
             <h1 className="font-display text-6xl sm:text-7xl lg:text-8xl font-extrabold italic tracking-tight text-white comic-text-shadow leading-[0.94]">
@@ -664,8 +667,8 @@ export default function App() {
             </h1>
 
             <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-              Traverse la ville, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages et la forêt enchantée.
-              Affronte Le Hérisson Enchanté, équipe le Sac Fleur et chevauche le Faucon ou la Licorne.
+              Traverse 10 mondes jusqu’au village enneigé de Noël.
+              Affronte Le Lutin Gobelin, équipe le Sac Père Noël et chevauche Rudolph.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -694,7 +697,7 @@ export default function App() {
                 }`}
               >
                 <Map className="w-4 h-4" />
-                <span>90 Niveaux</span>
+                <span>100 Niveaux</span>
               </button>
 
               <button
@@ -754,7 +757,7 @@ export default function App() {
                   </>
                 )}
                 <span aria-hidden="true">·</span>
-                <span>Étoiles : {totalStars}/270</span>
+                <span>Étoiles : {totalStars}/300</span>
                 <span aria-hidden="true">·</span>
                 <button
                   type="button"
@@ -859,6 +862,15 @@ export default function App() {
         />
       )}
 
+      {phase === 'BIOME_TRANSITION_9' && (
+        <StoryOverlay
+          mode="biome_transition_9"
+          advanceTick={storyAdvanceTick}
+          skipTick={storySkipTick}
+          onFinish={() => startLevel(91)}
+        />
+      )}
+
       {phase === 'VICTORY_ENDING' && (
         <StoryOverlay
           mode="ending"
@@ -872,7 +884,7 @@ export default function App() {
         />
       )}
 
-      {/* 90-Level Campaign Map */}
+      {/* 100-Level Campaign Map */}
       {phase === 'LEVEL_SELECT' && (
         <LevelSelect
           save={save}
@@ -906,7 +918,9 @@ export default function App() {
                   ? 'Le Volcan'
                   : currentLevelId <= 80
                   ? 'Les Nuages'
-                  : 'Forêt Enchantée'}
+                  : currentLevelId <= 90
+                  ? 'Forêt Enchantée'
+                  : 'Monde de Noël'}
               </div>
               <h2 className="font-display text-4xl font-bold text-white tracking-wide mt-1">
                 Pause
@@ -1089,6 +1103,8 @@ export default function App() {
                     ? 'Monter au Royaume des Nuages'
                     : summary.levelId === 80
                     ? 'Entrer dans la Forêt Enchantée'
+                    : summary.levelId === 90
+                    ? 'Entrer dans le Monde de Noël'
                     : `Niveau ${summary.levelId + 1}`}
                 </span>
                 <ChevronRight className="w-4 h-4" />
@@ -1208,6 +1224,8 @@ export default function App() {
               ? 'Aller vers les Nuages'
               : summary?.levelId === 80
               ? 'Aller vers la Forêt Enchantée'
+              : summary?.levelId === 90
+              ? 'Aller vers le Monde de Noël'
               : summary
               ? `Niveau ${summary.levelId + 1}`
               : undefined

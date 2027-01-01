@@ -16,7 +16,7 @@ interface LevelMeta {
   name: string;
   subtitle: string;
   isBoss?: boolean;
-  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog' | 'goblin_elf';
+  bossKind?: 'goblin' | 'hunter' | 'frost' | 'scorpion' | 'trex' | 'venomshark' | 'dragon' | 'zeus' | 'hedgehog' | 'goblin_elf' | 'alien_overlord';
   segments: number;
   gapScale: number;
   verticality: number;
@@ -1466,6 +1466,151 @@ export const LEVEL_METADATA: LevelMeta[] = [
     swingHeavy: true,
     parTime: 180,
   },
+  // =========================================================================
+  // WORLD 11 — Planète Extraterrestre (Niveaux 101 à 110)
+  // =========================================================================
+  {
+    id: 101,
+    name: 'Atterrissage sur Xénora',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 12,
+    gapScale: 1.0,
+    verticality: 0.9,
+    enemyDensity: 1.15,
+    movingRatio: 0.34,
+    crumbleRatio: 0.24,
+    hazardRatio: 0.42,
+    swingHeavy: true,
+    parTime: 118,
+  },
+  {
+    id: 102,
+    name: 'Les Cratères Bioluminescents',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 12,
+    gapScale: 1.02,
+    verticality: 0.94,
+    enemyDensity: 1.2,
+    movingRatio: 0.36,
+    crumbleRatio: 0.25,
+    hazardRatio: 0.44,
+    swingHeavy: true,
+    parTime: 122,
+  },
+  {
+    id: 103,
+    name: 'La Forêt de Champignons Néon',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 13,
+    gapScale: 1.04,
+    verticality: 0.96,
+    enemyDensity: 1.22,
+    movingRatio: 0.36,
+    crumbleRatio: 0.26,
+    hazardRatio: 0.46,
+    swingHeavy: true,
+    parTime: 126,
+  },
+  {
+    id: 104,
+    name: 'Les Flèches de Cristal Pourpre',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 13,
+    gapScale: 1.05,
+    verticality: 1.0,
+    enemyDensity: 1.26,
+    movingRatio: 0.38,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.48,
+    swingHeavy: true,
+    parTime: 130,
+  },
+  {
+    id: 105,
+    name: 'Le Pont des Soucoupes',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 13,
+    gapScale: 1.06,
+    verticality: 1.02,
+    enemyDensity: 1.3,
+    movingRatio: 0.4,
+    crumbleRatio: 0.28,
+    hazardRatio: 0.5,
+    swingHeavy: true,
+    parTime: 132,
+  },
+  {
+    id: 106,
+    name: 'Les Bassins de Plasma Vert',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 14,
+    gapScale: 1.07,
+    verticality: 1.02,
+    enemyDensity: 1.32,
+    movingRatio: 0.4,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.52,
+    swingHeavy: true,
+    parTime: 136,
+  },
+  {
+    id: 107,
+    name: 'L’Ascension des Lunes Jumelles',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 14,
+    gapScale: 1.08,
+    verticality: 1.06,
+    enemyDensity: 1.36,
+    movingRatio: 0.42,
+    crumbleRatio: 0.3,
+    hazardRatio: 0.54,
+    swingHeavy: true,
+    parTime: 140,
+  },
+  {
+    id: 108,
+    name: 'La Citadelle Xéno',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 14,
+    gapScale: 1.09,
+    verticality: 1.06,
+    enemyDensity: 1.38,
+    movingRatio: 0.42,
+    crumbleRatio: 0.32,
+    hazardRatio: 0.55,
+    swingHeavy: true,
+    parTime: 144,
+  },
+  {
+    id: 109,
+    name: 'Les Portes du Vaisseau-Mère',
+    subtitle: 'Monde 11 · Planète Extraterrestre',
+    segments: 15,
+    gapScale: 1.1,
+    verticality: 1.08,
+    enemyDensity: 1.44,
+    movingRatio: 0.44,
+    crumbleRatio: 0.34,
+    hazardRatio: 0.56,
+    swingHeavy: true,
+    parTime: 148,
+  },
+  {
+    id: 110,
+    name: 'Le Trône du Seigneur Alien',
+    subtitle: 'Boss Final · Monde 11 · Extraterrestre',
+    isBoss: true,
+    bossKind: 'alien_overlord',
+    segments: 1,
+    gapScale: 0,
+    verticality: 0,
+    enemyDensity: 0,
+    movingRatio: 0,
+    crumbleRatio: 0,
+    hazardRatio: 0,
+    swingHeavy: true,
+    parTime: 185,
+  },
 ];
 
 function createSeededRandom(seed: number): () => number {
@@ -1523,7 +1668,7 @@ function makeEnemy(
 }
 
 function buildBossLevel(meta: LevelMeta): LevelDef {
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1542,7 +1687,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 8
       : meta.id <= 90
       ? 9
-      : 10;
+      : meta.id <= 100
+      ? 10
+      : 11;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1562,7 +1709,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'cloud'
       : world === 9
       ? 'forest'
-      : 'christmas';
+      : world === 10
+      ? 'christmas'
+      : 'alien';
   const floorY = 620;
   const arenaW = 1280;
 
@@ -1585,7 +1734,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'cloud'
       : biome === 'forest'
       ? 'mossy_wood'
-      : 'snow_cabin';
+      : biome === 'christmas'
+      ? 'snow_cabin'
+      : 'alien_rock';
   const ledgeKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1605,7 +1756,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'marble'
       : biome === 'forest'
       ? 'mushroom_cap'
-      : 'candy_cane';
+      : biome === 'christmas'
+      ? 'candy_cane'
+      : 'alien_pad';
 
   const platforms: Platform[] = [
     {
@@ -1636,7 +1789,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'pillar'
           : biome === 'forest'
           ? 'rune_stone'
-          : 'xmas_tree',
+          : biome === 'christmas'
+          ? 'xmas_tree'
+          : 'alien_crystal',
     },
     {
       id: 'boss-left-wall',
@@ -1688,7 +1843,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'cloud_puff'
           : biome === 'forest'
           ? 'glow_shroom'
-          : 'gift_stack',
+          : biome === 'christmas'
+          ? 'gift_stack'
+          : 'alien_shroom',
     },
     {
       id: 'boss-ledge-r',
@@ -1718,7 +1875,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'lightning_rod'
           : biome === 'forest'
           ? 'fairy_lantern'
-          : 'candy_pole',
+          : biome === 'christmas'
+          ? 'candy_pole'
+          : 'ufo_beacon',
     },
     {
       id: 'boss-ledge-mid',
@@ -1748,7 +1907,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 1.85
           : biome === 'forest'
           ? 1.95
-          : 2.05,
+          : biome === 'christmas'
+          ? 2.05
+          : 2.15,
       movePhase: 0,
       baseX: arenaW / 2 - 115,
       baseY: floorY - 265,
@@ -1761,6 +1922,8 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
           ? 'fairy_lantern'
           : biome === 'christmas'
           ? 'gift_stack'
+          : biome === 'alien'
+          ? 'alien_crystal'
           : 'none',
     },
   ];
@@ -1784,7 +1947,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'thunder_ring'
       : biome === 'forest'
       ? 'magic_vine'
-      : 'garland_ring';
+      : biome === 'christmas'
+      ? 'garland_ring'
+      : 'ufo_ring';
   const anchorKindAlt: SwingAnchor['kind'] =
     biome === 'city'
       ? 'lamp'
@@ -1804,7 +1969,9 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
       ? 'thunder_ring'
       : biome === 'forest'
       ? 'magic_vine'
-      : 'garland_ring';
+      : biome === 'christmas'
+      ? 'garland_ring'
+      : 'ufo_ring';
 
   const anchors: SwingAnchor[] = [
     { id: 'ba-1', x: 260, y: 215, kind: anchorKind },
@@ -1848,7 +2015,11 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
     bossSpawn: {
       x: arenaW - 280,
       y:
-        meta.bossKind === 'goblin' || meta.bossKind === 'dragon' || meta.bossKind === 'zeus' || meta.bossKind === 'goblin_elf'
+        meta.bossKind === 'goblin' ||
+        meta.bossKind === 'dragon' ||
+        meta.bossKind === 'zeus' ||
+        meta.bossKind === 'goblin_elf' ||
+        meta.bossKind === 'alien_overlord'
           ? 250
           : floorY - 120,
       arenaLeft: 60,
@@ -1859,13 +2030,13 @@ function buildBossLevel(meta: LevelMeta): LevelDef {
 }
 
 export function buildLevel(levelId: number): LevelDef {
-  const clamped = Math.max(1, Math.min(100, levelId));
+  const clamped = Math.max(1, Math.min(110, levelId));
   const meta = LEVEL_METADATA[clamped - 1];
   if (meta.isBoss) {
     return buildBossLevel(meta);
   }
 
-  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 =
+  const world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 =
     meta.id <= 10
       ? 1
       : meta.id <= 20
@@ -1884,7 +2055,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 8
       : meta.id <= 90
       ? 9
-      : 10;
+      : meta.id <= 100
+      ? 10
+      : 11;
   const biome: BiomeId =
     world === 1
       ? 'city'
@@ -1904,10 +2077,14 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'cloud'
       : world === 9
       ? 'forest'
-      : 'christmas';
+      : world === 10
+      ? 'christmas'
+      : 'alien';
   const rand = createSeededRandom(
     meta.id * 97 +
-      (world === 10
+      (world === 11
+        ? 14197
+        : world === 10
         ? 12251
         : world === 9
         ? 10429
@@ -1945,6 +2122,7 @@ export function buildLevel(levelId: number): LevelDef {
   const cloudDecors: Platform['decor'][] = ['pillar', 'cloud_puff', 'lightning_rod', 'none'];
   const forestDecors: Platform['decor'][] = ['glow_shroom', 'fairy_lantern', 'rune_stone', 'none'];
   const christmasDecors: Platform['decor'][] = ['xmas_tree', 'gift_stack', 'candy_pole', 'none'];
+  const alienDecors: Platform['decor'][] = ['alien_shroom', 'alien_crystal', 'ufo_beacon', 'none'];
 
   const basePlatKind: PlatformKind =
     biome === 'city'
@@ -1965,7 +2143,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'cloud'
       : biome === 'forest'
       ? 'mossy_wood'
-      : 'snow_cabin';
+      : biome === 'christmas'
+      ? 'snow_cabin'
+      : 'alien_rock';
   const altPlatKind: PlatformKind =
     biome === 'city'
       ? 'steel'
@@ -1985,7 +2165,9 @@ export function buildLevel(levelId: number): LevelDef {
       ? 'marble'
       : biome === 'forest'
       ? 'mushroom_cap'
-      : 'candy_cane';
+      : biome === 'christmas'
+      ? 'candy_cane'
+      : 'alien_pad';
 
   // Starting safe rooftop / ruin / snowy roof / desert sandstone / fossil / coral / obsidian / cloud / forest / christmas ledge
   let cursorX = 0;
@@ -2018,7 +2200,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'pillar'
         : biome === 'forest'
         ? 'glow_shroom'
-        : 'xmas_tree',
+        : biome === 'christmas'
+        ? 'xmas_tree'
+        : 'alien_shroom',
   });
 
   // Gentle intro tokens
@@ -2080,7 +2264,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'thunder_ring'
             : biome === 'forest'
             ? 'magic_vine'
-            : 'garland_ring',
+            : biome === 'christmas'
+            ? 'garland_ring'
+            : 'ufo_ring',
       });
 
       // Arc of tokens beneath the swing
@@ -2127,6 +2313,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind = 'mushroom_cap';
       } else if (biome === 'christmas' && rand() < 0.48) {
         kind = 'candy_cane';
+      } else if (biome === 'alien' && rand() < 0.48) {
+        kind = 'alien_pad';
       } else if (biome === 'city' && rand() < 0.3) {
         kind = 'steel';
       }
@@ -2152,7 +2340,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? cloudDecors
         : biome === 'forest'
         ? forestDecors
-        : christmasDecors;
+        : biome === 'christmas'
+        ? christmasDecors
+        : alienDecors;
     const decor = isCheckpointSeg
       ? biome === 'city'
         ? 'billboard'
@@ -2172,7 +2362,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'cloud_puff'
         : biome === 'forest'
         ? 'fairy_lantern'
-        : 'gift_stack'
+        : biome === 'christmas'
+        ? 'gift_stack'
+        : 'ufo_beacon'
       : kind === 'roof' ||
         kind === 'ruin' ||
         kind === 'snowroof' ||
@@ -2182,7 +2374,8 @@ export function buildLevel(levelId: number): LevelDef {
         kind === 'obsidian' ||
         kind === 'cloud' ||
         kind === 'mossy_wood' ||
-        kind === 'snow_cabin'
+        kind === 'snow_cabin' ||
+        kind === 'alien_rock'
       ? decors[Math.floor(rand() * decors.length)]
       : 'none';
 
@@ -2237,6 +2430,8 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'glow_shroom'
             : biome === 'christmas'
             ? 'gift_stack'
+            : biome === 'alien'
+            ? 'alien_crystal'
             : 'none',
       });
       pickups.push({
@@ -2308,7 +2503,9 @@ export function buildLevel(levelId: number): LevelDef {
             ? 'lightning_arc'
             : biome === 'forest'
             ? 'bramble'
-            : 'ice_present',
+            : biome === 'christmas'
+            ? 'ice_present'
+            : 'plasma_pool',
         pulseOffset: rand() * 5,
       });
     }
@@ -2367,7 +2564,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'thunder_ring'
         : biome === 'forest'
         ? 'magic_vine'
-        : 'garland_ring',
+        : biome === 'christmas'
+        ? 'garland_ring'
+        : 'ufo_ring',
   });
 
   platforms.push({
@@ -2398,7 +2597,9 @@ export function buildLevel(levelId: number): LevelDef {
         ? 'pillar'
         : biome === 'forest'
         ? 'rune_stone'
-        : 'xmas_tree',
+        : biome === 'christmas'
+        ? 'xmas_tree'
+        : 'alien_crystal',
   });
 
   const totalTokens = pickups.filter((p) => p.kind === 'token').length;

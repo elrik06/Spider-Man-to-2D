@@ -91,6 +91,37 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
         </g>
       )}
 
+      {suit.id === 'spider2027' && (
+        <g>
+          <circle cx="48" cy="46" r="39" fill="none" stroke="#facc15" strokeWidth="2.2" strokeDasharray="10 5" />
+          <circle cx="48" cy="46" r="33" fill="none" stroke="#22d3ee" strokeWidth="1.2" strokeOpacity="0.65" />
+          <circle cx="15" cy="24" r="2.8" fill="#fde047" />
+          <circle cx="81" cy="24" r="2.6" fill="#22d3ee" />
+          <circle cx="13" cy="54" r="2.4" fill="#22d3ee" />
+          <circle cx="83" cy="56" r="2.8" fill="#fde047" />
+        </g>
+      )}
+
+      {suit.id === 'astronaut' && (
+        <g>
+          <ellipse
+            cx="48"
+            cy="44"
+            rx="40"
+            ry="13"
+            transform="rotate(-14 48 44)"
+            fill="none"
+            stroke="#38bdf8"
+            strokeWidth="1.8"
+            strokeDasharray="7 5"
+          />
+          <circle cx="16" cy="22" r="2.6" fill="#fef08a" />
+          <circle cx="81" cy="20" r="2.4" fill="#38bdf8" />
+          <circle cx="13" cy="56" r="2.1" fill="#a3e635" />
+          <circle cx="83" cy="54" r="2.5" fill="#fef08a" />
+        </g>
+      )}
+
       <path
         d="M22 86 C22 64 32 58 48 58 C64 58 74 64 74 86 Z"
         fill={suit.secondary}
@@ -117,11 +148,26 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
           <rect x="42" y="77.5" width="12" height="10" rx="1.5" fill="#facc15" stroke="#78350f" strokeWidth="1.5" />
         </g>
       )}
+      {suit.id === 'spider2027' && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M31 63 L40 73 L32 85" stroke="#facc15" strokeWidth="2.2" />
+          <path d="M65 63 L56 73 L64 85" stroke="#facc15" strokeWidth="2.2" />
+          <circle cx="48" cy="73" r="3" fill="#22d3ee" />
+        </g>
+      )}
+      {suit.id === 'astronaut' && (
+        <g>
+          <rect x="29" y="56" width="38" height="7" rx="3.5" fill="#f97316" stroke="#070b12" strokeWidth="2" />
+          <rect x="38" y="66" width="20" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.6" />
+          <circle cx="44" cy="73" r="2.2" fill="#22d3ee" />
+          <circle cx="52" cy="73" r="2.2" fill="#f97316" />
+        </g>
+      )}
       <circle
         cx="48"
         cy="39"
-        r="21"
-        fill={suit.primary}
+        r={suit.id === 'astronaut' ? 23 : 21}
+        fill={suit.id === 'astronaut' ? '#f1f5f9' : suit.primary}
         stroke={
           suit.id === 'cosmic' ||
           suit.id === 'volt' ||
@@ -131,7 +177,9 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
           suit.id === 'omega' ||
           suit.id === 'aquaman' ||
           suit.id === 'zeus' ||
-          suit.id === 'santa'
+          suit.id === 'santa' ||
+          suit.id === 'spider2027' ||
+          suit.id === 'astronaut'
             ? suit.accent
             : '#070b12'
         }
@@ -150,22 +198,81 @@ function SuitPortrait({ suit }: { suit: SuitSpec }) {
           <circle cx="71" cy="18" r="5.5" fill="#ffffff" stroke="#070b12" strokeWidth="2.2" />
         </g>
       )}
-      <g stroke="rgba(7,11,18,0.32)" strokeWidth="1.2">
-        <line x1="48" y1="18" x2="48" y2="60" />
-        <line x1="27" y1="39" x2="69" y2="39" />
-      </g>
-      <path
-        d="M33 36 Q40 28 45 36 Q40 45 33 41 Z"
-        fill={suit.eyeColor}
-        stroke="#070b12"
-        strokeWidth="2.4"
-      />
-      <path
-        d="M63 36 Q56 28 51 36 Q56 45 63 41 Z"
-        fill={suit.eyeColor}
-        stroke="#070b12"
-        strokeWidth="2.4"
-      />
+      {suit.id === 'spider2027' && (
+        <g>
+          <rect
+            x="28"
+            y="8"
+            width="40"
+            height="14"
+            rx="5"
+            fill="#0f172a"
+            stroke="#facc15"
+            strokeWidth="2"
+          />
+          <text
+            x="48"
+            y="18.2"
+            textAnchor="middle"
+            fill="#22d3ee"
+            fontSize="10.5"
+            fontWeight="700"
+            fontFamily="monospace"
+          >
+            2027
+          </text>
+        </g>
+      )}
+      {suit.id === 'astronaut' ? (
+        <g>
+          <ellipse
+            cx="48"
+            cy="39"
+            rx="16.5"
+            ry="13"
+            fill="#f59e0b"
+            stroke="#070b12"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M36 35 Q43 28 53 31"
+            fill="none"
+            stroke="#fef9c3"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            opacity="0.85"
+          />
+          <path
+            d="M36 39 Q41 34 45 39 Q41 44 36 42 Z"
+            fill={suit.eyeColor}
+            opacity="0.85"
+          />
+          <path
+            d="M60 39 Q55 34 51 39 Q55 44 60 42 Z"
+            fill={suit.eyeColor}
+            opacity="0.85"
+          />
+        </g>
+      ) : (
+        <>
+          <g stroke="rgba(7,11,18,0.32)" strokeWidth="1.2">
+            <line x1="48" y1="18" x2="48" y2="60" />
+            <line x1="27" y1="39" x2="69" y2="39" />
+          </g>
+          <path
+            d="M33 36 Q40 28 45 36 Q40 45 33 41 Z"
+            fill={suit.eyeColor}
+            stroke="#070b12"
+            strokeWidth="2.4"
+          />
+          <path
+            d="M63 36 Q56 28 51 36 Q56 45 63 41 Z"
+            fill={suit.eyeColor}
+            stroke="#070b12"
+            strokeWidth="2.4"
+          />
+        </>
+      )}
     </svg>
   );
 }
@@ -386,33 +493,33 @@ function MountPortrait({ mount }: { mount: MountSpec }) {
           <polygon points="80,24 98,8 86,27" fill="#fde047" stroke="#070b12" strokeWidth="2" />
           <circle cx="83" cy="30" r="2.8" fill="#a855f7" />
         </g>
-      ) : mount.id === 'rudolph' ? (
+      ) : mount.id === 'rocket' ? (
         <g>
-          {/* Red glowing nose halo */}
-          <circle cx="90" cy="34" r="14" fill="rgba(239,68,68,0.38)" />
-          {/* Fluffy cream tail */}
-          <ellipse cx="22" cy="46" rx="7" ry="5" fill="#fef3c7" stroke="#070b12" strokeWidth="2" />
-          {/* Legs & hooves */}
-          <rect x="34" y="56" width="9" height="20" rx="4" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
-          <rect x="54" y="56" width="9" height="20" rx="4" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
-          <rect x="34" y="72" width="10" height="5" rx="2" fill="#1c1917" />
-          <rect x="54" y="72" width="10" height="5" rx="2" fill="#1c1917" />
-          {/* Reindeer body & chest */}
-          <ellipse cx="48" cy="48" rx="24" ry="13" fill="#92400e" stroke="#070b12" strokeWidth="2.6" />
-          <ellipse cx="64" cy="48" rx="9" ry="8" fill="#fde68a" />
-          <path d="M62 44 L72 24 L82 32 L72 50 Z" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
-          {/* Red festive collar & golden sleigh bells */}
-          <line x1="60" y1="42" x2="73" y2="51" stroke="#dc2626" strokeWidth="4.5" strokeLinecap="round" />
-          <circle cx="62" cy="44" r="3.4" fill="#facc15" stroke="#070b12" strokeWidth="1.2" />
-          <circle cx="69" cy="48" r="3.4" fill="#facc15" stroke="#070b12" strokeWidth="1.2" />
-          {/* Branched antlers */}
-          <path d="M72 24 L64 8 M68 16 L75 11 M78 24 L85 8 M81 16 L90 12" stroke="#451a03" strokeWidth="3.2" strokeLinecap="round" fill="none" />
-          {/* Head & eye */}
-          <ellipse cx="78" cy="32" rx="12" ry="8" fill="#92400e" stroke="#070b12" strokeWidth="2.4" />
-          <circle cx="80" cy="30" r="2.5" fill="#070b12" />
-          {/* Bright glowing red nose! */}
-          <circle cx="90" cy="34" r="5.8" fill="#ef4444" stroke="#070b12" strokeWidth="1.6" />
-          <circle cx="88.5" cy="32.5" r="2" fill="#fecaca" />
+          {/* Plasma thruster exhaust */}
+          <path d="M24 38 L2 44 L24 50 Z" fill="#f97316" />
+          <path d="M24 41 L10 44 L24 47 Z" fill="#fef08a" />
+          {/* Crimson stabilizer fins */}
+          <path d="M36 33 L18 16 L46 31 Z" fill="#dc2626" stroke="#070b12" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M36 55 L18 72 L46 57 Z" fill="#dc2626" stroke="#070b12" strokeWidth="2.5" strokeLinejoin="round" />
+          {/* Rear nozzle */}
+          <rect x="20" y="37" width="9" height="14" rx="2" fill="#334155" stroke="#070b12" strokeWidth="2.2" />
+          {/* Silver rocket fuselage */}
+          <path
+            d="M27 32 L72 30 Q92 34 102 44 Q92 54 72 58 L27 56 Z"
+            fill="#e2e8f0"
+            stroke="#070b12"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Crimson racing stripe & nose cone */}
+          <path d="M74 30 Q92 34 102 44 Q92 54 74 58 Z" fill="#dc2626" stroke="#070b12" strokeWidth="2.4" />
+          <rect x="34" y="42" width="38" height="4" rx="2" fill="#dc2626" opacity="0.9" />
+          {/* Glowing cyan cockpit porthole */}
+          <circle cx="58" cy="44" r="9" fill="#38bdf8" stroke="#070b12" strokeWidth="2.6" />
+          <path d="M53 40 Q56 37 61 39" fill="none" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round" />
+          {/* Orbit spark dots */}
+          <circle cx="14" cy="28" r="2.2" fill="#38bdf8" />
+          <circle cx="12" cy="60" r="2" fill="#fde047" />
         </g>
       ) : (
         <g>
@@ -524,14 +631,30 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
         </g>
       )}
 
-      {/* Santa sack peeking gift box & candy cane */}
-      {pack.id === 'santa_sack' && (
+      {/* Sac 2027 futuristic golden & cyan firework sparkles */}
+      {pack.id === 'pack2027' && (
         <g>
-          <rect x="52" y="10" width="16" height="16" rx="2" fill="#16a34a" stroke="#070b12" strokeWidth="2" />
-          <rect x="58.5" y="10" width="3" height="16" fill="#facc15" />
-          <rect x="52" y="16.5" width="16" height="3" fill="#facc15" />
-          <path d="M36 28 L31 12 Q28 6 24 12" fill="none" stroke="#f8fafc" strokeWidth="5.5" strokeLinecap="round" />
-          <path d="M36 28 L31 12 Q28 6 24 12" fill="none" stroke="#dc2626" strokeWidth="3.5" strokeDasharray="4 4" strokeLinecap="round" />
+          <circle cx="48" cy="48" r="39" fill="none" stroke="#facc15" strokeWidth="2" strokeDasharray="9 5" />
+          <circle cx="17" cy="24" r="2.6" fill="#fde047" />
+          <circle cx="79" cy="26" r="2.4" fill="#22d3ee" />
+          <circle cx="15" cy="60" r="2.2" fill="#22d3ee" />
+          <circle cx="80" cy="62" r="2.6" fill="#fde047" />
+          <rect x="30" y="76" width="8" height="6" rx="2" fill="#22d3ee" />
+          <rect x="58" y="76" width="8" height="6" rx="2" fill="#22d3ee" />
+        </g>
+      )}
+
+      {/* Sac Alien bioluminescent tentacles & antennae */}
+      {pack.id === 'alien_pack' && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M36 25 Q26 11 19 16" stroke="#a3e635" strokeWidth="3" />
+          <circle cx="19" cy="16" r="3.4" fill="#a3e635" stroke="#070b12" strokeWidth="1.4" />
+          <path d="M60 25 Q70 11 77 16" stroke="#a3e635" strokeWidth="3" />
+          <circle cx="77" cy="16" r="3.4" fill="#a3e635" stroke="#070b12" strokeWidth="1.4" />
+          <path d="M27 56 Q13 58 14 72" stroke="#10b981" strokeWidth="4" />
+          <path d="M69 56 Q83 58 82 72" stroke="#10b981" strokeWidth="4" />
+          <circle cx="18" cy="36" r="2.4" fill="#4ade80" />
+          <circle cx="78" cy="38" r="2.2" fill="#c084fc" />
         </g>
       )}
 
@@ -558,9 +681,9 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
         strokeWidth="3"
       />
 
-      {/* Santa sack fluffy white fur cuff */}
-      {pack.id === 'santa_sack' && (
-        <rect x="23" y="21" width="50" height="10" rx="5" fill="#f8fafc" stroke="#070b12" strokeWidth="2.4" />
+      {/* Sac 2027 gold top cyber trim */}
+      {pack.id === 'pack2027' && (
+        <rect x="25" y="23" width="46" height="6" rx="3" fill="none" stroke="#facc15" strokeWidth="2.2" />
       )}
 
       {/* Gwen neon magenta hood accent */}
@@ -622,15 +745,246 @@ function BackpackPortrait({ pack }: { pack: BackpackSpec }) {
           <circle cx="52" cy="44" r="5" fill="#fdf4ff" stroke="#db2777" strokeWidth="1.2" />
           <circle cx="48" cy="38" r="4.5" fill="#fde047" stroke="#065f46" strokeWidth="1.3" />
         </g>
-      ) : pack.id === 'santa_sack' ? (
+      ) : pack.id === 'pack2027' ? (
         <g>
-          <path d="M40 38 Q48 30 56 38 Q48 46 40 38 Z" fill="#facc15" stroke="#070b12" strokeWidth="1.6" />
-          <circle cx="48" cy="38" r="4" fill="#dc2626" stroke="#facc15" strokeWidth="1.5" />
+          <rect x="31" y="32" width="34" height="14" rx="4" fill="#0f172a" stroke="#facc15" strokeWidth="1.8" />
+          <text
+            x="48"
+            y="42.2"
+            textAnchor="middle"
+            fill="#22d3ee"
+            fontSize="10"
+            fontWeight="700"
+            fontFamily="monospace"
+          >
+            2027
+          </text>
+        </g>
+      ) : pack.id === 'alien_pack' ? (
+        <g>
+          <ellipse cx="48" cy="39" rx="11" ry="8.5" fill="#052e16" stroke="#a3e635" strokeWidth="2.2" />
+          <ellipse cx="48" cy="39" rx="5.5" ry="6.5" fill="#a3e635" />
+          <ellipse cx="48" cy="39" rx="2.2" ry="5" fill="#070b12" />
+          <circle cx="46" cy="36.5" r="1.4" fill="#ecfccb" />
         </g>
       ) : (
         <rect x="41" y="34" width="14" height="10" rx="2.5" fill={pack.accent} stroke="#070b12" strokeWidth="2" />
       )}
     </svg>
+  );
+}
+
+const NOIR_RAIN_DROPS = [
+  { left: '8%', top: '4%', delay: '0s', dur: '1.1s' },
+  { left: '16%', top: '18%', delay: '0.28s', dur: '0.95s' },
+  { left: '24%', top: '8%', delay: '0.52s', dur: '1.2s' },
+  { left: '34%', top: '22%', delay: '0.12s', dur: '1.05s' },
+  { left: '46%', top: '2%', delay: '0.4s', dur: '0.92s' },
+  { left: '58%', top: '14%', delay: '0.68s', dur: '1.12s' },
+  { left: '68%', top: '6%', delay: '0.2s', dur: '1.0s' },
+  { left: '76%', top: '20%', delay: '0.46s', dur: '1.18s' },
+  { left: '86%', top: '10%', delay: '0.08s', dur: '0.98s' },
+  { left: '92%', top: '24%', delay: '0.6s', dur: '1.08s' },
+];
+
+function NoirMarketIntro({ fading, onSkip }: { fading: boolean; onSkip: () => void }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label="Passer l’animation d’entrée du marché"
+      onClick={onSkip}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') onSkip();
+      }}
+      className={`absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-b from-slate-950 via-zinc-950 to-black overflow-hidden cursor-pointer select-none transition-opacity duration-500 ${
+        fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
+      {/* Film-noir diagonal rain streaks */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {NOIR_RAIN_DROPS.map((d, i) => (
+          <span
+            key={i}
+            style={{
+              left: d.left,
+              top: d.top,
+              animationDelay: d.delay,
+              animationDuration: d.dur,
+            }}
+            className="noir-rain-line absolute block w-px h-24 bg-gradient-to-b from-transparent via-slate-300/45 to-transparent rotate-12"
+          />
+        ))}
+      </div>
+
+      {/* Monochrome overhead spotlight cone */}
+      <div
+        aria-hidden="true"
+        className="noir-spotlight pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[480px] h-full bg-gradient-to-b from-slate-200/20 via-slate-400/5 to-transparent [clip-path:polygon(38%_0%,62%_0%,96%_100%,4%_100%)]"
+      />
+
+      {/* Fine halftone comic grain */}
+      <div aria-hidden="true" className="halftone-overlay pointer-events-none absolute inset-0 opacity-60" />
+
+      {/* Spider-Man Noir swinging in with fedora hat */}
+      <div className="noir-swing-in relative flex flex-col items-center">
+        {/* Silk web line anchored at top */}
+        <div
+          aria-hidden="true"
+          className="w-0.5 h-24 -mt-24 bg-gradient-to-b from-slate-400/20 via-slate-200/80 to-white"
+        />
+
+        <svg viewBox="0 0 240 250" className="w-60 h-60 sm:w-72 sm:h-72 drop-shadow-[0_18px_35px_rgba(0,0,0,0.9)]" aria-hidden="true">
+          <defs>
+            <radialGradient id="noir-halo" cx="50%" cy="42%" r="48%">
+              <stop offset="0%" stopColor="#e2e8f0" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="noir-coat" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#1e293b" />
+              <stop offset="55%" stopColor="#0f172a" />
+              <stop offset="100%" stopColor="#020617" />
+            </linearGradient>
+          </defs>
+
+          <circle cx="120" cy="112" r="96" fill="url(#noir-halo)" />
+
+          {/* Trench coat silhouette & swaying hem */}
+          <g className="noir-coat-sway">
+            <path
+              d="M52 246 L68 148 Q90 128 120 128 Q150 128 172 148 L192 246 Q156 234 120 242 Q84 234 52 246 Z"
+              fill="url(#noir-coat)"
+              stroke="#020617"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+            {/* Coat lapels & noir highlight edge */}
+            <path
+              d="M84 140 L114 198 L94 198 L72 152 Z"
+              fill="#0b1120"
+              stroke="#475569"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M156 140 L126 198 L146 198 L168 152 Z"
+              fill="#0b1120"
+              stroke="#475569"
+              strokeWidth="1.6"
+            />
+            {/* Subtle silver chest spider emblem inside coat */}
+            <ellipse cx="120" cy="176" rx="8" ry="10" fill="#cbd5e1" opacity="0.82" />
+            <g stroke="#cbd5e1" strokeWidth="1.6" strokeLinecap="round" opacity="0.72">
+              <path d="M113 172 L102 166 M112 178 L100 180 M114 183 L104 191" />
+              <path d="M127 172 L138 166 M128 178 L140 180 M126 183 L136 191" />
+            </g>
+            {/* Upturned dramatic noir trench collar */}
+            <path
+              d="M78 142 L68 106 L96 122 L92 146 Z"
+              fill="#111827"
+              stroke="#64748b"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M162 142 L172 106 L144 122 L148 146 Z"
+              fill="#111827"
+              stroke="#64748b"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Head / Spider-Man Noir matte black mask */}
+          <ellipse cx="120" cy="94" rx="34" ry="37" fill="#0f172a" stroke="#475569" strokeWidth="2.4" />
+          {/* Subtle noir web lines on mask */}
+          <g stroke="rgba(148,163,184,0.22)" strokeWidth="1.2">
+            <line x1="120" y1="58" x2="120" y2="130" />
+            <line x1="87" y1="95" x2="153" y2="95" />
+            <path d="M95 72 Q120 82 145 72" fill="none" />
+            <path d="M93 114 Q120 105 147 114" fill="none" />
+          </g>
+
+          {/* Expressive glowing white angled Noir eyes */}
+          <g className="noir-eye-glow">
+            <path
+              d="M93 88 Q106 78 115 92 Q105 104 93 96 Z"
+              fill="#f8fafc"
+              stroke="#020617"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M147 88 Q134 78 125 92 Q135 104 147 96 Z"
+              fill="#f8fafc"
+              stroke="#020617"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Iconic animated Noir fedora hat tipping slightly */}
+          <g className="noir-hat-tip">
+            {/* Crown */}
+            <path
+              d="M78 66 L86 24 Q104 16 120 26 Q136 16 154 24 L162 66 Z"
+              fill="#111827"
+              stroke="#64748b"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            {/* Hat band */}
+            <path
+              d="M80 56 Q120 62 160 56 L162 66 Q120 72 78 66 Z"
+              fill="#334155"
+              stroke="#020617"
+              strokeWidth="1.6"
+            />
+            {/* Wide dramatic fedora brim */}
+            <path
+              d="M36 69 Q120 46 204 71 Q166 86 120 82 Q74 86 36 69 Z"
+              fill="#090d16"
+              stroke="#94a3b8"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Gloved hand raised near fedora brim */}
+          <g>
+            <path
+              d="M168 158 Q186 124 184 82"
+              fill="none"
+              stroke="#0f172a"
+              strokeWidth="16"
+              strokeLinecap="round"
+            />
+            <path
+              d="M168 158 Q186 124 184 82"
+              fill="none"
+              stroke="#475569"
+              strokeWidth="2"
+              strokeLinecap="round"
+              opacity="0.65"
+            />
+            <ellipse cx="183" cy="76" rx="11" ry="9" fill="#090d16" stroke="#94a3b8" strokeWidth="2" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Comic Noir greeting */}
+      <div className="elrik-fade-up relative text-center px-6 -mt-3" style={{ animationDelay: '0.28s' }}>
+        <h3 className="font-display text-4xl sm:text-5xl font-bold tracking-wider text-white comic-text-shadow uppercase">
+          Bienvenue au Marché
+        </h3>
+        <p className="mt-1.5 text-sm text-amber-300/90 font-medium tracking-wide">
+          Fais ton choix dans l’ombre…
+        </p>
+      </div>
+
+      <span className="absolute bottom-4 right-5 text-xs text-slate-400 hover:text-white transition-colors">
+        Cliquer pour passer
+      </span>
+    </div>
   );
 }
 
@@ -659,17 +1013,34 @@ export function MerchantModal({
   confirmTick = 0,
   tabSwitchTick = 0,
 }: MerchantModalProps) {
+  const visibleSuits = SUITS.filter((s) => !s.legacyOnly || save.unlockedSuits.includes(s.id));
+  const [showNoirIntro, setShowNoirIntro] = useState(true);
+  const [noirIntroFading, setNoirIntroFading] = useState(false);
   const [tab, setTab] = useState<MarketTab>('tenue');
   const [focusIdx, setFocusIdx] = useState(() =>
     Math.max(
       0,
-      SUITS.findIndex((s) => s.id === save.equippedSuit)
+      visibleSuits.findIndex((s) => s.id === save.equippedSuit)
     )
   );
 
+  useEffect(() => {
+    const fadeTimer = window.setTimeout(() => setNoirIntroFading(true), 2200);
+    const hideTimer = window.setTimeout(() => setShowNoirIntro(false), 2750);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
+
+  const dismissNoirIntro = () => {
+    setNoirIntroFading(true);
+    window.setTimeout(() => setShowNoirIntro(false), 220);
+  };
+
   const activeCount =
     tab === 'tenue'
-      ? SUITS.length
+      ? visibleSuits.length
       : tab === 'monture'
       ? MOUNTS.length + 1
       : BACKPACKS.length + 1;
@@ -682,10 +1053,11 @@ export function MerchantModal({
 
   useEffect(() => {
     if (tab === 'tenue') {
-      setFocusIdx(Math.max(0, SUITS.findIndex((s) => s.id === save.equippedSuit)));
+      setFocusIdx(Math.max(0, visibleSuits.findIndex((s) => s.id === save.equippedSuit)));
     } else {
       setFocusIdx(0);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, save.equippedSuit]);
 
   useEffect(() => {
@@ -703,8 +1075,12 @@ export function MerchantModal({
 
   useEffect(() => {
     if (confirmTick === 0) return;
+    if (showNoirIntro) {
+      dismissNoirIntro();
+      return;
+    }
     if (tab === 'tenue') {
-      const target = SUITS[focusIdx];
+      const target = visibleSuits[focusIdx];
       if (!target) return;
       const owned = save.unlockedSuits.includes(target.id);
       const freePromo = isSuitFreePromo(target);
@@ -746,15 +1122,19 @@ export function MerchantModal({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Escape') onClose();
+      if (e.code === 'Escape') {
+        if (showNoirIntro) dismissNoirIntro();
+        else onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, showNoirIntro]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6">
-      <div className="w-full max-w-5xl max-h-[92vh] flex flex-col bg-slate-900 border border-white/15 rounded-xl comic-shadow overflow-hidden">
+      <div className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-slate-900 border border-white/15 rounded-xl comic-shadow overflow-hidden">
+        {showNoirIntro && <NoirMarketIntro fading={noirIntroFading} onSkip={dismissNoirIntro} />}
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border-b border-white/10">
           <div className="flex items-center gap-3">
@@ -832,7 +1212,7 @@ export function MerchantModal({
         {/* Active Tab Content */}
         {tab === 'tenue' ? (
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SUITS.map((suit, idx) => {
+            {visibleSuits.map((suit, idx) => {
               const owned = save.unlockedSuits.includes(suit.id);
               const equipped = save.equippedSuit === suit.id;
               const freePromo = isSuitFreePromo(suit);

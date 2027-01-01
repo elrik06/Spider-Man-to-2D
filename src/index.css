@@ -180,6 +180,115 @@
   animation: elrik-ring-expand 2.1s ease-out infinite;
 }
 
+@keyframes noir-swing-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px) scale(0.88) rotate(-4deg);
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(10px) scale(1.03) rotate(1.6deg);
+  }
+  74% {
+    transform: translateY(-4px) scale(0.99) rotate(-0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes noir-hat-tip {
+  0%,
+  26% {
+    transform: rotate(0deg) translateY(0);
+  }
+  48% {
+    transform: rotate(-7deg) translateY(-2px);
+  }
+  68% {
+    transform: rotate(2deg) translateY(1px);
+  }
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes noir-coat-sway {
+  0%,
+  100% {
+    transform: skewX(0deg);
+  }
+  50% {
+    transform: skewX(-2.5deg);
+  }
+}
+
+@keyframes noir-rain {
+  from {
+    transform: translateY(-30px) translateX(8px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  to {
+    transform: translateY(160px) translateX(-18px);
+    opacity: 0;
+  }
+}
+
+@keyframes noir-spotlight {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes noir-eye-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.75));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(255, 255, 255, 1));
+  }
+}
+
+.noir-swing-in {
+  animation: noir-swing-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.noir-hat-tip {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: noir-hat-tip 2.1s ease-in-out 0.5s forwards;
+}
+
+.noir-coat-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: noir-coat-sway 2.8s ease-in-out infinite;
+}
+
+.noir-rain-line {
+  animation: noir-rain 1.15s linear infinite;
+}
+
+.noir-spotlight {
+  animation: noir-spotlight 2.4s ease-in-out infinite;
+}
+
+.noir-eye-glow {
+  animation: noir-eye-glow 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

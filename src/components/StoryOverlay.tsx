@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, RotateCcw, Trophy } from 'lucide-react';
 import {
+  ALIEN_BG_URL,
   AQUATIC_BG_URL,
   CHRISTMAS_BG_URL,
   CITY_BG_URL,
@@ -26,6 +27,7 @@ export type StoryMode =
   | 'biome_transition_7'
   | 'biome_transition_8'
   | 'biome_transition_9'
+  | 'biome_transition_10'
   | 'ending';
 
 interface StoryPanel {
@@ -45,18 +47,18 @@ const INTRO_PANELS: StoryPanel[] = [
     accent: 'text-amber-300',
   },
   {
-    kicker: 'Mission · 100 Niveaux',
-    title: 'Dix mondes à traverser',
-    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages, la forêt enchantée et le monde de Noël pour vaincre les dix grands boss.",
+    kicker: 'Mission · 110 Niveaux',
+    title: 'Onze mondes à traverser',
+    text: "Enfile le masque de Spider-Man. Traverse la ville au crépuscule, la jungle nocturne, la neige, le désert, le Jurassique, la cité aquatique, le volcan, les nuages, la forêt enchantée, le monde de Noël et la planète extraterrestre.",
     image: CITY_BG_URL,
     accent: 'text-rose-300',
   },
   {
     kicker: 'Dernier Espoir',
-    title: 'Rends le ciel et la terre libres',
-    text: "Tes sacs à dos — dont le Sac Père Noël —, tes tenues légendaires — dont Spider-Man Père Noël — et tes montures — dont Rudolph — décideront du sort de tous les mondes.",
-    image: CHRISTMAS_BG_URL,
-    accent: 'text-rose-200',
+    title: 'Rends la galaxie libre',
+    text: "Tes tenues légendaires — dont Spider-Man Astronaute et 2027 —, tes sacs à dos — dont le Sac Alien — et tes montures — dont la Fusée Araignée — décideront du sort de l'univers.",
+    image: ALIEN_BG_URL,
+    accent: 'text-lime-300',
   },
 ];
 
@@ -207,24 +209,41 @@ const TRANSITION_9_PANELS: StoryPanel[] = [
   {
     kicker: 'Changement de Biome · Niveaux 91 à 100',
     title: 'Le Monde de Noël',
-    text: "Chalets enneigés, ponts de sucre d’orge et sapins illuminés ! Enfourche Rudolph et affronte le boss final : Le Lutin Gobelin.",
+    text: "Chalets enneigés, ponts de sucre d’orge et sapins illuminés ! Affronte le redoutable Lutin Gobelin pour protéger le village.",
     image: CHRISTMAS_BG_URL,
     accent: 'text-rose-200',
   },
 ];
 
-const ENDING_PANELS: StoryPanel[] = [
+const TRANSITION_10_PANELS: StoryPanel[] = [
   {
-    kicker: 'Fin · Le Lutin Gobelin est vaincu',
-    title: 'Noël et tous les mondes sont sauvés !',
-    text: "Après cent niveaux d'acrobaties à travers les dix mondes, Le Lutin Gobelin s'incline face à Spider-Man. Les cadeaux sont sauvés !",
+    kicker: 'Monde 10 Terminé',
+    title: 'Le Lutin Gobelin est vaincu',
+    text: "Noël est sauvé… mais un faisceau lumineux venu de l’espace fend l’aurore boréale ! Une flotte extraterrestre emporte Spider-Man vers une planète inconnue.",
     image: CHRISTMAS_BG_URL,
     accent: 'text-rose-200',
   },
   {
+    kicker: 'Changement de Biome · Niveaux 101 à 110',
+    title: 'Planète Extraterrestre',
+    text: "Champignons bioluminescents, cristaux néon et soucoupes volantes ! Enfile la tenue Astronaute, équipe le Sac Alien et la Fusée Araignée pour défier Le Seigneur Alien.",
+    image: ALIEN_BG_URL,
+    accent: 'text-lime-300',
+  },
+];
+
+const ENDING_PANELS: StoryPanel[] = [
+  {
+    kicker: 'Fin · Le Seigneur Alien est vaincu',
+    title: 'La Terre et la galaxie sont sauvées !',
+    text: "Après cent dix niveaux d'acrobaties à travers onze mondes, la soucoupe du Seigneur Alien s'incline face à Spider-Man. Tous les mondes respirent enfin !",
+    image: ALIEN_BG_URL,
+    accent: 'text-lime-300',
+  },
+  {
     kicker: 'Épilogue',
-    title: 'Joyeux Noël sur toute la Métropole',
-    text: "Les guirlandes brillent de nouveau sous l'aurore boréale. Quelque part au-dessus des sapins et des gratte-ciel, une silhouette veille toujours en silence.",
+    title: 'Héros de tous les mondes',
+    text: "Des gratte-ciel de Manhattan jusqu'aux étoiles lointaines, une silhouette veille toujours en silence sur la Métropole et au-delà.",
     image: TITLE_ART_URL,
     accent: 'text-amber-300',
   },
@@ -272,6 +291,8 @@ export function StoryOverlay({
       ? TRANSITION_8_PANELS
       : mode === 'biome_transition_9'
       ? TRANSITION_9_PANELS
+      : mode === 'biome_transition_10'
+      ? TRANSITION_10_PANELS
       : ENDING_PANELS;
 
   const [idx, setIdx] = useState(0);
@@ -333,6 +354,8 @@ export function StoryOverlay({
       ? 'Entrer dans la Forêt Enchantée'
       : mode === 'biome_transition_9'
       ? 'Entrer dans le Monde de Noël'
+      : mode === 'biome_transition_10'
+      ? 'Atterrir sur la Planète Alien'
       : 'Commencer le niveau 1';
 
   return (
@@ -376,7 +399,7 @@ export function StoryOverlay({
                 <span>Score total : {totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span>Étoiles : {totalStars} / 300</span>
+              <span>Étoiles : {totalStars} / 330</span>
               {finalSummary && (
                 <>
                   <span aria-hidden="true" className="text-white/30">·</span>

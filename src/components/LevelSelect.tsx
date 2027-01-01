@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Lock, Skull, Star } from 'lucide-react';
 import { LEVEL_METADATA } from '../game/levels';
 import {
+  ALIEN_BG_URL,
   AQUATIC_BG_URL,
   CHRISTMAS_BG_URL,
   CITY_BG_URL,
@@ -40,10 +41,11 @@ export function LevelSelect({
   const world8 = LEVEL_METADATA.slice(70, 80);
   const world9 = LEVEL_METADATA.slice(80, 90);
   const world10 = LEVEL_METADATA.slice(90, 100);
+  const world11 = LEVEL_METADATA.slice(100, 110);
   const totalStars = Object.values(save.records).reduce((a, r) => a + r.stars, 0);
 
-  // Focus index: 0 = Back, 1..100 = Levels 1..100
-  const [focusIdx, setFocusIdx] = useState(() => Math.min(100, Math.max(1, save.unlockedLevel)));
+  // Focus index: 0 = Back, 1..110 = Levels 1..110
+  const [focusIdx, setFocusIdx] = useState(() => Math.min(110, Math.max(1, save.unlockedLevel)));
   const cardRefs = useRef<Record<number, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -56,13 +58,13 @@ export function LevelSelect({
         } else if (prev >= 1 && prev <= 5 && navSignal.dirY === -1) {
           next = 0;
         } else if (prev >= 1) {
-          next = Math.max(1, Math.min(100, prev + navSignal.dirY * 5));
+          next = Math.max(1, Math.min(110, prev + navSignal.dirY * 5));
         }
       } else if (navSignal.dirX !== 0) {
         if (prev === 0) {
           next = navSignal.dirX === 1 ? 1 : 0;
         } else {
-          next = Math.max(1, Math.min(100, prev + navSignal.dirX));
+          next = Math.max(1, Math.min(110, prev + navSignal.dirX));
         }
       }
       return next;
@@ -204,10 +206,10 @@ export function LevelSelect({
             </button>
             <div>
               <h2 className="font-display text-4xl font-bold tracking-wide text-white leading-none">
-                Carte des 100 niveaux
+                Carte des 110 niveaux
               </h2>
               <div className="mt-1 flex items-center gap-2 text-xs text-slate-400 tabular-nums">
-                <span>Étoiles : {totalStars}/300</span>
+                <span>Étoiles : {totalStars}/330</span>
                 <span aria-hidden="true">·</span>
                 <span>Score total : {save.totalScore.toLocaleString('fr-FR')} pts</span>
               </div>
@@ -280,10 +282,17 @@ export function LevelSelect({
         )}
         {renderWorld(
           'Monde 10 · Le Monde de Noël',
-          'Niveaux 91 à 100 · Boss final : Le Lutin Gobelin',
+          'Niveaux 91 à 100 · Boss : Le Lutin Gobelin',
           CHRISTMAS_BG_URL,
           'text-rose-200',
           world10
+        )}
+        {renderWorld(
+          'Monde 11 · Planète Extraterrestre',
+          'Niveaux 101 à 110 · Boss final : Le Seigneur Alien',
+          ALIEN_BG_URL,
+          'text-lime-300',
+          world11
         )}
       </div>
     </div>

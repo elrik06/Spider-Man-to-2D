@@ -331,6 +331,7 @@ export class GameEngine {
     const isZeus = kind === 'zeus';
     const isHedgehog = kind === 'hedgehog';
     const isGoblinElf = kind === 'goblin_elf';
+    const isAlienOverlord = kind === 'alien_overlord';
     return {
       kind,
       name: isGoblin
@@ -351,6 +352,8 @@ export class GameEngine {
         ? 'Le Hérisson Enchanté'
         : isGoblinElf
         ? 'Le Lutin Gobelin'
+        : isAlienOverlord
+        ? 'Le Seigneur Alien'
         : 'Le Chasseur Venimeux',
       subtitle: isGoblin
         ? 'Maître des cieux · Monde 1'
@@ -370,18 +373,20 @@ export class GameEngine {
         ? 'Gardien de la Forêt · Monde 9'
         : isGoblinElf
         ? 'Farceur de Noël · Monde 10'
+        : isAlienOverlord
+        ? 'Maître des Étoiles · Monde 11'
         : 'Maître de la jungle · Monde 2',
       x: level.bossSpawn.x,
       y: level.bossSpawn.y,
-      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : isTrex ? 132 : isVenomShark ? 144 : isDragon ? 156 : isZeus ? 112 : isHedgehog ? 112 : isGoblinElf ? 104 : 92,
-      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : isTrex ? 124 : isVenomShark ? 98 : isDragon ? 118 : isZeus ? 124 : isHedgehog ? 94 : isGoblinElf ? 108 : 98,
+      w: isGoblin ? 88 : isFrost ? 98 : isScorpion ? 112 : isTrex ? 132 : isVenomShark ? 144 : isDragon ? 156 : isZeus ? 112 : isHedgehog ? 112 : isGoblinElf ? 104 : isAlienOverlord ? 128 : 92,
+      h: isGoblin ? 92 : isFrost ? 104 : isScorpion ? 96 : isTrex ? 124 : isVenomShark ? 98 : isDragon ? 118 : isZeus ? 124 : isHedgehog ? 94 : isGoblinElf ? 108 : isAlienOverlord ? 104 : 98,
       vx: 0,
       vy: 0,
-      hp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : isGoblinElf ? 500 : 150,
-      maxHp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : isGoblinElf ? 500 : 150,
+      hp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : isGoblinElf ? 500 : isAlienOverlord ? 500 : 150,
+      maxHp: isGoblin ? 100 : isFrost ? 200 : isScorpion ? 300 : isTrex ? 400 : isVenomShark ? 500 : isDragon ? 500 : isZeus ? 500 : isHedgehog ? 500 : isGoblinElf ? 500 : isAlienOverlord ? 500 : 150,
       phase: 1,
       facing: -1,
-      state: isGoblin || isDragon || isZeus || isGoblinElf ? 'hover' : 'idle',
+      state: isGoblin || isDragon || isZeus || isGoblinElf || isAlienOverlord ? 'hover' : 'idle',
       stateTimer: 1.5,
       attackIndex: 0,
       flashTimer: 0,
@@ -1035,6 +1040,10 @@ export class GameEngine {
           ? 'FOUDRE!'
           : suit.id === 'santa'
           ? 'HO HO!'
+          : suit.id === 'spider2027'
+          ? '2027!'
+          : suit.id === 'astronaut'
+          ? 'ORBITE!'
           : 'THWIP!',
         suit.webColor,
         18
@@ -1629,7 +1638,7 @@ export class GameEngine {
         const mount = getMount(p.mountId);
         const mountCrush = Boolean(mount?.crushEnemies && (Math.abs(p.vx) > 250 || p.dashTimer > 0));
         if (mountCrush) {
-          const isRudolphMount = mount?.id === 'rudolph';
+          const isRocketMount = mount?.id === 'rocket';
           const isUnicornMount = mount?.id === 'unicorn';
           const isFalconMount = mount?.id === 'falcon';
           const isSheepMount = mount?.id === 'lightning_sheep';
@@ -1638,8 +1647,8 @@ export class GameEngine {
           const isTrexMount = mount?.id === 'trex';
           this.damageEnemy(
             e,
-            isRudolphMount
-              ? 38
+            isRocketMount
+              ? 42
               : isUnicornMount
               ? 34
               : isFalconMount
@@ -1657,8 +1666,8 @@ export class GameEngine {
           this.addFloatingText(
             e.x + e.w * 0.5,
             e.y - 10,
-            isRudolphMount
-              ? 'HO HO!'
+            isRocketMount
+              ? 'FUSÉE!'
               : isUnicornMount
               ? 'MAGIE!'
               : isFalconMount
@@ -1673,7 +1682,7 @@ export class GameEngine {
               ? 'ROAR!'
               : 'BAM!',
             mount!.accent,
-            isRudolphMount || isUnicornMount || isFalconMount || isSheepMount || isDragonMount || isSharkMount || isTrexMount ? 24 : 20
+            isRocketMount || isUnicornMount || isFalconMount || isSheepMount || isDragonMount || isSharkMount || isTrexMount ? 24 : 20
           );
         } else if (p.vy > 60 && p.y + p.h - p.vy * dt <= e.y + 20) {
           p.vy = -520;
@@ -2731,6 +2740,102 @@ export class GameEngine {
           b.stateTimer = 0.98 / speedMult;
         }
       }
+    } else if (b.kind === 'alien_overlord') {
+      // Le Seigneur Alien (World 11 Extraterrestrial Boss - 500 PV)
+      if (b.state === 'hover') {
+        const hoverY = 195 + Math.sin(this.worldTime * 3.4) * 48;
+        b.y += (hoverY - b.y) * Math.min(1, dt * 4.8);
+        b.x += Math.sin(this.worldTime * 2.1) * 260 * speedMult * dt;
+        b.x = Math.max(b.arenaLeft + 40, Math.min(b.arenaRight - b.w - 40, b.x));
+        if (b.stateTimer <= 0) {
+          b.state = 'telegraph';
+          b.stateTimer = 0.42;
+          b.attackIndex = (b.attackIndex + 1) % 3;
+          b.targetX = px;
+          b.targetY = py;
+          p.spiderSenseTimer = 0.72;
+          audioEngine.playSpiderSense();
+        }
+      } else if (b.state === 'telegraph') {
+        b.y += Math.sin(this.worldTime * 20) * 1.8;
+        if (b.stateTimer <= 0) {
+          if (b.attackIndex === 0) {
+            // UFO warp swoop across the alien arena!
+            b.state = 'swoop';
+            b.stateTimer = 1.0;
+            const ang = Math.atan2(py - by, px - bx);
+            b.vx = Math.cos(ang) * 700 * speedMult;
+            b.vy = Math.sin(ang) * 700 * speedMult;
+            this.spawnBurst(bx, by, '#a3e635', 12, 210);
+            audioEngine.playBossRoar();
+          } else if (b.attackIndex === 1) {
+            // Fan volley of glowing alien plasma orbs!
+            b.state = 'barrage';
+            b.stateTimer = 0.92;
+            const shots = b.phase >= 3 ? 7 : b.phase >= 2 ? 6 : 5;
+            for (let i = 0; i < shots; i++) {
+              const ang = Math.atan2(py - by, px - bx) + (i - (shots - 1) * 0.5) * 0.2;
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'plasma_orb',
+                x: bx,
+                y: by + 16,
+                vx: Math.cos(ang) * 520 * speedMult,
+                vy: Math.sin(ang) * 520 * speedMult,
+                radius: 12,
+                damage: 1,
+                life: 2.8,
+                gravity: 0,
+              });
+            }
+            this.spawnBurst(bx, by, '#22d3ee', 12, 200);
+            audioEngine.playWebShoot();
+          } else {
+            // Orbital plasma rain from the saucer!
+            b.state = 'bombard';
+            b.stateTimer = 1.1;
+            const bombs = b.phase >= 3 ? 7 : b.phase >= 2 ? 6 : 5;
+            for (let i = 0; i < bombs; i++) {
+              this.projectiles.push({
+                id: this.nextProjectileId++,
+                owner: 'boss',
+                kind: 'plasma_orb',
+                x: bx,
+                y: by + 22,
+                vx: (Math.random() - 0.5) * 600,
+                vy: -240 - Math.random() * 190,
+                radius: 13,
+                damage: 1,
+                life: 3.1,
+                gravity: 560,
+              });
+            }
+            this.spawnBurst(bx, by, '#c084fc', 12, 200);
+            audioEngine.playExplosion();
+          }
+        }
+      } else if (b.state === 'swoop') {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.x = Math.max(b.arenaLeft, Math.min(b.arenaRight - b.w, b.x));
+        b.y = Math.max(85, Math.min(b.arenaFloor - b.h, b.y));
+        if (Math.random() < 0.65) {
+          this.spawnBurst(bx, by + 20, Math.random() < 0.5 ? '#a3e635' : '#c084fc', 1, 95);
+        }
+        if (b.stateTimer <= 0) {
+          b.vx = 0;
+          b.vy = 0;
+          b.state = 'hover';
+          b.stateTimer = 0.9 / speedMult;
+        }
+      } else {
+        b.y += (200 - b.y) * Math.min(1, dt * 4.2);
+        if (b.stateTimer <= 0) {
+          b.state = 'hover';
+          b.stateTimer = 0.94 / speedMult;
+        }
+      }
     } else {
       // Le Chasseur Venimeux (World 2 Boss - Ground/Leaping Predator)
       if (b.state === 'idle') {
@@ -3026,7 +3131,7 @@ export class GameEngine {
       stars,
       damageTaken: this.damageTaken,
       isBoss: this.level.isBoss,
-      isFinalBoss: this.level.id === 100,
+      isFinalBoss: this.level.id === 110,
     });
   }
 

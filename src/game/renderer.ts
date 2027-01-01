@@ -15,6 +15,7 @@ import type {
   SwingAnchor,
 } from './types';
 
+import alienBgImg from '../assets/images/biome_alien_world_1798821685763.jpg';
 import aquaticBgImg from '../assets/images/biome_aquatic_ocean_1797955289619.jpg';
 import christmasBgImg from '../assets/images/biome_christmas_world_1798478223927.jpg';
 import cityBgImg from '../assets/images/biome_city_sunset_1797948196603.jpg';
@@ -27,6 +28,7 @@ import snowBgImg from '../assets/images/biome_snow_city_1797949314281.jpg';
 import titleArtImg from '../assets/images/title_spider_city_1797948195621.jpg';
 import volcanoBgImg from '../assets/images/biome_volcano_magma_1797956729010.jpg';
 
+export const ALIEN_BG_URL = alienBgImg;
 export const AQUATIC_BG_URL = aquaticBgImg;
 export const CHRISTMAS_BG_URL = christmasBgImg;
 export const CITY_BG_URL = cityBgImg;
@@ -59,6 +61,7 @@ export class GameRenderer {
   private cloudImg = new Image();
   private forestImg = new Image();
   private christmasImg = new Image();
+  private alienImg = new Image();
   private cityLoaded = false;
   private jungleLoaded = false;
   private snowLoaded = false;
@@ -69,6 +72,7 @@ export class GameRenderer {
   private cloudLoaded = false;
   private forestLoaded = false;
   private christmasLoaded = false;
+  private alienLoaded = false;
   private motes: AmbientMote[] = [];
 
   constructor() {
@@ -82,6 +86,7 @@ export class GameRenderer {
     this.cloudImg.onload = () => (this.cloudLoaded = true);
     this.forestImg.onload = () => (this.forestLoaded = true);
     this.christmasImg.onload = () => (this.christmasLoaded = true);
+    this.alienImg.onload = () => (this.alienLoaded = true);
     this.cityImg.src = CITY_BG_URL;
     this.jungleImg.src = JUNGLE_BG_URL;
     this.snowImg.src = SNOW_BG_URL;
@@ -92,6 +97,7 @@ export class GameRenderer {
     this.cloudImg.src = CLOUD_BG_URL;
     this.forestImg.src = FOREST_BG_URL;
     this.christmasImg.src = CHRISTMAS_BG_URL;
+    this.alienImg.src = ALIEN_BG_URL;
 
     for (let i = 0; i < 64; i++) {
       this.motes.push({
@@ -375,6 +381,8 @@ export class GameRenderer {
         ? 'rgba(6, 78, 59, 0.34)'
         : level.biome === 'christmas'
         ? 'rgba(15, 23, 62, 0.3)'
+        : level.biome === 'alien'
+        ? 'rgba(34, 8, 62, 0.34)'
         : 'rgba(2, 6, 15, 0.52)'
     );
     ctx.fillStyle = vig;
@@ -434,6 +442,11 @@ export class GameRenderer {
       grad.addColorStop(0.45, '#1e3a8a');
       grad.addColorStop(0.78, '#0f766e');
       grad.addColorStop(1, '#e0f2fe');
+    } else if (biome === 'alien') {
+      grad.addColorStop(0, '#14082b');
+      grad.addColorStop(0.46, '#3b0764');
+      grad.addColorStop(0.78, '#0f766e');
+      grad.addColorStop(1, '#4ade80');
     } else {
       grad.addColorStop(0, '#040a14');
       grad.addColorStop(0.5, '#0c1f29');
@@ -461,6 +474,8 @@ export class GameRenderer {
         ? this.forestImg
         : biome === 'christmas'
         ? this.christmasImg
+        : biome === 'alien'
+        ? this.alienImg
         : this.jungleImg;
     const loaded =
       biome === 'city'
@@ -481,6 +496,8 @@ export class GameRenderer {
         ? this.forestLoaded
         : biome === 'christmas'
         ? this.christmasLoaded
+        : biome === 'alien'
+        ? this.alienLoaded
         : this.jungleLoaded;
     if (loaded) {
       const scale = Math.max(viewH / img.height, 1.0);
@@ -515,11 +532,13 @@ export class GameRenderer {
         ? 'rgba(16, 46, 38, 0.18)'
         : biome === 'christmas'
         ? 'rgba(12, 24, 58, 0.18)'
+        : biome === 'alien'
+        ? 'rgba(28, 10, 52, 0.2)'
         : 'rgba(5, 16, 22, 0.26)';
     ctx.fillRect(0, 0, viewW, viewH);
 
     // Subtle moonlight / aurora / sunbeam god rays
-    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud' || biome === 'forest' || biome === 'christmas') {
+    if (biome === 'jungle' || biome === 'aquatic' || biome === 'cloud' || biome === 'forest' || biome === 'christmas' || biome === 'alien') {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
       const rayColor =
@@ -531,13 +550,15 @@ export class GameRenderer {
           ? '249, 168, 212'
           : biome === 'christmas'
           ? '110, 231, 183'
+          : biome === 'alien'
+          ? '163, 230, 53'
           : '134, 239, 172';
       for (let i = 0; i < (biome === 'jungle' ? 3 : 4); i++) {
         const bx = viewW * (0.16 + i * 0.26) + Math.sin(time * 0.25 + i) * 34;
         const beam = ctx.createLinearGradient(bx, 0, bx - 140, viewH);
         beam.addColorStop(
           0,
-          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : biome === 'forest' ? 0.14 : biome === 'christmas' ? 0.15 : 0.08})`
+          `rgba(${rayColor}, ${biome === 'aquatic' ? 0.16 : biome === 'cloud' ? 0.2 : biome === 'forest' ? 0.14 : biome === 'christmas' ? 0.15 : biome === 'alien' ? 0.13 : 0.08})`
         );
         beam.addColorStop(1, `rgba(${rayColor}, 0)`);
         ctx.fillStyle = beam;
@@ -724,6 +745,27 @@ export class GameRenderer {
         ctx.arc(cx - 14, baseY - bh * 0.52, 3.6, 0, Math.PI * 2);
         ctx.arc(cx + 12, baseY - bh * 0.38, 3.6, 0, Math.PI * 2);
         ctx.fill();
+      } else if (biome === 'alien') {
+        // Distant alien spire silhouettes with floating glowing saucers
+        const cx = bx + bw * 0.4;
+        ctx.fillStyle = 'rgba(46, 16, 101, 0.68)';
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, baseY);
+        ctx.lineTo(cx, baseY - bh * 1.15);
+        ctx.lineTo(cx + 28, baseY);
+        ctx.closePath();
+        ctx.fill();
+        if (Math.abs(idx) % 2 === 0) {
+          const sy = baseY - bh * 1.12 + Math.sin(time * 2.2 + idx) * 8;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(cx + 20, sy, 22, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(163, 230, 53, 0.72)';
+          ctx.beginPath();
+          ctx.arc(cx + 20, sy - 3, 7, Math.PI, 0);
+          ctx.fill();
+        }
       } else {
         ctx.fillStyle = 'rgba(8, 22, 24, 0.72)';
         ctx.fillRect(bx, baseY - bh, bw, bh);
@@ -1271,6 +1313,50 @@ export class GameRenderer {
       ctx.setLineDash([7, 7]);
       ctx.stroke();
       ctx.setLineDash([]);
+    } else if (p.decor === 'alien_shroom' && biome === 'alien') {
+      const mx = x + p.w * 0.28;
+      ctx.fillStyle = '#0f766e';
+      ctx.fillRect(mx - 4, y - 24, 8, 24);
+      ctx.fillStyle = '#22d3ee';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(mx, y - 25, 20, 10, 0, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#a3e635';
+      ctx.beginPath();
+      ctx.arc(mx - 7, y - 28, 2.8, 0, Math.PI * 2);
+      ctx.arc(mx + 6, y - 30, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.decor === 'alien_crystal' && biome === 'alien') {
+      const cx = x + p.w * 0.72;
+      ctx.fillStyle = '#a855f7';
+      ctx.strokeStyle = '#e9d5ff';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, y);
+      ctx.lineTo(cx, y - 36);
+      ctx.lineTo(cx + 10, y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.moveTo(cx + 8, y);
+      ctx.lineTo(cx + 18, y - 22);
+      ctx.lineTo(cx + 22, y);
+      ctx.closePath();
+      ctx.fill();
+    } else if (p.decor === 'ufo_beacon' && biome === 'alien') {
+      const bx = x + p.w * 0.5;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(bx - 4, y - 32, 8, 32);
+      ctx.fillStyle = '#a3e635';
+      ctx.beginPath();
+      ctx.arc(bx, y - 34, 7 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Main platform body
@@ -1629,6 +1715,30 @@ export class GameRenderer {
       ctx.restore();
       ctx.fillStyle = 'rgba(250, 204, 21, 0.7)';
       ctx.fillRect(x, y, p.w, 3);
+    } else if (p.kind === 'alien_rock') {
+      const aGrad = ctx.createLinearGradient(0, y, 0, y + 160);
+      aGrad.addColorStop(0, '#581c87');
+      aGrad.addColorStop(0.28, '#2e1065');
+      aGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = aGrad;
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(x, y, p.w, 6);
+      ctx.fillStyle = '#a3e635';
+      for (let cx = x + 18; cx < x + p.w - 14; cx += 42) {
+        ctx.beginPath();
+        ctx.ellipse(cx, y + 26, 9, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (p.kind === 'alien_pad') {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x, y, p.w, p.h);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(x, y, p.w, 6);
+      ctx.fillStyle = '#a855f7';
+      for (let gx = x + 12; gx < x + p.w - 12; gx += 28) {
+        ctx.fillRect(gx, y + 10, 14, Math.min(6, Math.max(0, p.h - 12)));
+      }
     } else {
       // Moss bridge
       ctx.fillStyle = '#164e3f';
@@ -1794,6 +1904,19 @@ export class GameRenderer {
         ctx.fill();
         ctx.fillStyle = '#15803d';
       }
+    } else if (h.kind === 'plasma_pool') {
+      // Bubbling neon green & violet extraterrestrial plasma pool
+      ctx.fillStyle = '#581c87';
+      ctx.fillRect(h.x, h.y + 4, h.w, h.h - 4);
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(h.x, h.y + 4, h.w, 5);
+      for (let px = h.x + 10; px < h.x + h.w - 8; px += 16) {
+        const py = h.y + 3 + Math.sin(time * 5 + px) * 3;
+        ctx.fillStyle = (Math.floor(px / 16) % 2 === 0) ? '#22d3ee' : '#a3e635';
+        ctx.beginPath();
+        ctx.arc(px, py, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       ctx.fillStyle = '#84cc16';
       ctx.fillRect(h.x, h.y + 4, h.w, h.h - 4);
@@ -1891,6 +2014,8 @@ export class GameRenderer {
         ? 'rgba(244, 114, 182, 0.38)'
         : biome === 'christmas'
         ? 'rgba(250, 204, 21, 0.42)'
+        : biome === 'alien'
+        ? 'rgba(163, 230, 53, 0.42)'
         : 'rgba(52, 211, 153, 0.32)'
     );
     ctx.fillStyle = beam;
@@ -1917,6 +2042,8 @@ export class GameRenderer {
         ? '#f472b6'
         : biome === 'christmas'
         ? '#ef4444'
+        : biome === 'alien'
+        ? '#a3e635'
         : '#34d399';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -1945,6 +2072,8 @@ export class GameRenderer {
         ? '#a5f3fc'
         : biome === 'forest'
         ? '#fbcfe8'
+        : biome === 'alien'
+        ? '#bef264'
         : '#a7f3d0';
     ctx.font = '800 16px "Barlow Condensed", sans-serif';
     ctx.textAlign = 'center';
@@ -1974,6 +2103,8 @@ export class GameRenderer {
         ? 'rgba(244, 114, 182, 0.6)'
         : biome === 'christmas'
         ? 'rgba(250, 204, 21, 0.68)'
+        : biome === 'alien'
+        ? 'rgba(34, 211, 238, 0.65)'
         : 'rgba(52, 211, 153, 0.45)';
     ctx.lineWidth = biome === 'city' ? 2 : 3;
     ctx.beginPath();
@@ -2012,6 +2143,8 @@ export class GameRenderer {
       ? '#f472b6'
       : biome === 'christmas'
       ? '#ef4444'
+      : biome === 'alien'
+      ? '#a3e635'
       : '#4ade80';
     ctx.strokeStyle = '#070b12';
     ctx.lineWidth = 2.5;
@@ -2828,133 +2961,86 @@ export class GameRenderer {
 
       ctx.restore();
       ctx.translate(-2, -22 - bob);
-    } else if (p.mountId === 'rudolph') {
-      // Mount 9: Rudolph the Red-Nosed Reindeer
+    } else if (p.mountId === 'rocket') {
+      // Mount 9: Fusée Araignée (Retro-futuristic Space Rocket)
       const inkR = '#070b12';
-      const bob = Math.sin(time * 9.5) * 3;
-      const gallop = Math.sin(time * 16) * 7.5;
+      const bob = Math.sin(time * 11) * 2.5;
+      const flame = 18 + Math.sin(time * 32) * 7;
       ctx.save();
       ctx.translate(0, bob);
 
-      // Soft warm red glowing nose aura
-      const rglow = ctx.createRadialGradient(34, -25, 4, 34, -25, 34);
-      rglow.addColorStop(0, 'rgba(239, 68, 68, 0.78)');
-      rglow.addColorStop(1, 'rgba(239, 68, 68, 0)');
-      ctx.fillStyle = rglow;
+      // Roaring plasma exhaust flame
+      const fglow = ctx.createRadialGradient(-34, -10, 4, -38, -10, flame + 14);
+      fglow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+      fglow.addColorStop(0.5, 'rgba(249, 115, 22, 0.72)');
+      fglow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = fglow;
       ctx.beginPath();
-      ctx.arc(34, -25, 34, 0, Math.PI * 2);
+      ctx.arc(-38, -10, flame + 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(-26, -18);
+      ctx.lineTo(-26 - flame - 14, -10);
+      ctx.lineTo(-26, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.moveTo(-26, -14);
+      ctx.lineTo(-26 - flame - 2, -10);
+      ctx.lineTo(-26, -6);
+      ctx.closePath();
       ctx.fill();
 
-      // Fluffy cream tail
-      ctx.fillStyle = '#fef3c7';
+      // Rear crimson stabilizer fins
+      ctx.fillStyle = '#dc2626';
       ctx.strokeStyle = inkR;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.ellipse(-25, -16, 6, 4.5, -0.4, 0, Math.PI * 2);
+      ctx.moveTo(-14, -20);
+      ctx.lineTo(-32, -32);
+      ctx.lineTo(-26, -14);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
-
-      // Galloping reindeer legs & dark hooves
-      ctx.strokeStyle = inkR;
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-14, -4);
-      ctx.lineTo(-18 - gallop, 10);
-      ctx.moveTo(10, -4);
-      ctx.lineTo(14 + gallop, 10);
-      ctx.stroke();
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 3.8;
-      ctx.stroke();
-      ctx.fillStyle = '#1c1917';
-      ctx.beginPath();
-      ctx.arc(-18 - gallop, 11, 3.2, 0, Math.PI * 2);
-      ctx.arc(14 + gallop, 11, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Chestnut reindeer body & neck
-      ctx.fillStyle = '#92400e';
-      ctx.strokeStyle = inkR;
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.ellipse(-2, -13, 23, 12.5, -0.05, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Cream chest fur
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath();
-      ctx.ellipse(12, -14, 9, 8, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#92400e';
-      ctx.beginPath();
-      ctx.moveTo(12, -18);
-      ctx.lineTo(22, -32);
-      ctx.lineTo(30, -24);
-      ctx.lineTo(20, -10);
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(-32, 12);
+      ctx.lineTo(-26, -6);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Red festive collar harness with golden sleigh bells
-      ctx.strokeStyle = '#dc2626';
-      ctx.lineWidth = 4.5;
+      // Silver-white cylindrical rocket fuselage
+      ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
-      ctx.moveTo(10, -20);
-      ctx.lineTo(22, -12);
-      ctx.stroke();
-      ctx.fillStyle = '#facc15';
-      ctx.strokeStyle = inkR;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(12, -19, 3.4, 0, Math.PI * 2);
-      ctx.arc(18, -15, 3.4, 0, Math.PI * 2);
+      ctx.ellipse(2, -10, 30, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Branched antlers
-      ctx.strokeStyle = '#451a03';
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
+      // Red nose cone
+      ctx.fillStyle = '#dc2626';
       ctx.beginPath();
-      ctx.moveTo(22, -34);
-      ctx.lineTo(14, -49);
-      ctx.moveTo(18, -41);
-      ctx.lineTo(24, -47);
-      ctx.moveTo(26, -34);
-      ctx.lineTo(32, -49);
-      ctx.moveTo(29, -42);
-      ctx.lineTo(36, -45);
-      ctx.stroke();
-
-      // Reindeer head
-      ctx.fillStyle = '#92400e';
-      ctx.strokeStyle = inkR;
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.ellipse(27, -27, 11, 7.5, 0.22, 0, Math.PI * 2);
+      ctx.moveTo(22, -20);
+      ctx.quadraticCurveTo(48, -10, 22, 0);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Eye
-      ctx.fillStyle = '#070b12';
+      // Glowing cyan cockpit porthole
+      ctx.fillStyle = '#38bdf8';
       ctx.beginPath();
-      ctx.arc(28, -29, 2.2, 0, Math.PI * 2);
+      ctx.arc(8, -11, 5.5, 0, Math.PI * 2);
       ctx.fill();
-
-      // Iconic pulsing glowing RED NOSE!
-      const nPulse = 5.4 + Math.sin(time * 12) * 0.9;
-      ctx.fillStyle = '#ef4444';
+      ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
       ctx.beginPath();
-      ctx.arc(38, -25, nPulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fecaca';
-      ctx.beginPath();
-      ctx.arc(37, -26.5, 1.8, 0, Math.PI * 2);
+      ctx.arc(6.5, -12.5, 2, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
-      ctx.translate(-2, -22 - bob);
+      ctx.translate(-4, -20 - bob);
     }
 
     const running = p.grounded && Math.abs(p.vx) > 25 && p.mountId === 'none' && !p.crouching;
@@ -3125,7 +3211,7 @@ export class GameRenderer {
       }
     }
 
-    // Spider-Man Père Noël swirling snowflakes aura
+    // Spider-Man Père Noël swirling snowflakes aura (legacy owners)
     if (suit.id === 'santa') {
       ctx.fillStyle = '#f8fafc';
       for (let i = 0; i < 6; i++) {
@@ -3136,6 +3222,29 @@ export class GameRenderer {
         ctx.arc(fx, fy, i % 2 === 0 ? 2.6 : 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
+    }
+
+    // Spider-Man 2027 New Year holographic gold & cyan firework aura
+    if (suit.id === 'spider2027') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(0, -34, 28, time * 1.4, time * 1.4 + Math.PI * 1.55);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let i = 0; i < 8; i++) {
+        const ang = time * 2.5 + (i * Math.PI * 2) / 8;
+        const rad = 25 + Math.sin(time * 5 + i * 1.3) * 4;
+        const sx = Math.cos(ang) * rad;
+        const sy = -34 + Math.sin(ang) * (rad * 0.78);
+        ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(sx, sy, i % 2 === 0 ? 2.4 : 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Equipped Backpack rendered right behind Spider-Man's torso!
@@ -3214,32 +3323,39 @@ export class GameRenderer {
         ctx.ellipse(-22, -26, 6, 3, -0.5, 0, Math.PI * 2);
         ctx.ellipse(-21, -36, 6, 3, 0.5, 0, Math.PI * 2);
         ctx.fill();
-      } else if (p.backpackId === 'santa_sack') {
-        // Overflowing Sac Père Noël with golden glow, white fur rim & peeking candy cane
-        const sglow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 23);
-        sglow.addColorStop(0, 'rgba(250, 204, 21, 0.58)');
-        sglow.addColorStop(1, 'rgba(220, 38, 38, 0)');
-        ctx.fillStyle = sglow;
+      } else if (p.backpackId === 'pack2027') {
+        // Futuristic Sac 2027 with cyan/gold glow & orbiting sparkle thruster
+        const pglow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 24);
+        pglow.addColorStop(0, 'rgba(34, 211, 238, 0.58)');
+        pglow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = pglow;
         ctx.beginPath();
-        ctx.arc(-14, -30, 23, 0, Math.PI * 2);
+        ctx.arc(-14, -30, 24, 0, Math.PI * 2);
         ctx.fill();
-        // Little candy cane sticking out top
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = 3.2;
+        // Twin gold micro-boosters at bottom corners
+        ctx.fillStyle = '#fde047';
         ctx.beginPath();
-        ctx.moveTo(-19, -39);
-        ctx.lineTo(-22, -47);
-        ctx.stroke();
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 2.8;
-        ctx.setLineDash([2.5, 2.5]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        // Fluffy white fur cuff at top of sack
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.roundRect(-22, -42, 15, 5.5, 3);
+        ctx.arc(-18, -19, 2.4 + Math.sin(time * 14) * 0.6, 0, Math.PI * 2);
+        ctx.arc(-11, -19, 2.4 + Math.cos(time * 14) * 0.6, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.backpackId === 'alien_pack') {
+        // Bioluminescent Alien bio-pod backpack with glowing lime aura & mini tentacles
+        const aglow = ctx.createRadialGradient(-14, -30, 2, -14, -30, 25);
+        aglow.addColorStop(0, 'rgba(74, 222, 128, 0.62)');
+        aglow.addColorStop(1, 'rgba(88, 28, 135, 0)');
+        ctx.fillStyle = aglow;
+        ctx.beginPath();
+        ctx.arc(-14, -30, 25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-19, -36);
+        ctx.quadraticCurveTo(-28, -44 + Math.sin(time * 8) * 3, -31, -38);
+        ctx.moveTo(-20, -26);
+        ctx.quadraticCurveTo(-29, -22 + Math.cos(time * 8) * 3, -31, -28);
+        ctx.stroke();
       }
 
       const bpFill =
@@ -3255,8 +3371,10 @@ export class GameRenderer {
           ? '#f8fafc'
           : p.backpackId === 'flower'
           ? '#f472b6'
-          : p.backpackId === 'santa_sack'
-          ? '#b91c1c'
+          : p.backpackId === 'pack2027'
+          ? '#0f172a'
+          : p.backpackId === 'alien_pack'
+          ? '#581c87'
           : '#f8fafc';
       const bpStroke =
         p.backpackId === 'gwen'
@@ -3269,8 +3387,10 @@ export class GameRenderer {
           ? '#facc15'
           : p.backpackId === 'flower'
           ? '#065f46'
-          : p.backpackId === 'santa_sack'
+          : p.backpackId === 'pack2027'
           ? '#facc15'
+          : p.backpackId === 'alien_pack'
+          ? '#a3e635'
           : ink;
       ctx.fillStyle = bpFill;
       ctx.strokeStyle = bpStroke;
@@ -3293,8 +3413,10 @@ export class GameRenderer {
           ? '#0284c7'
           : p.backpackId === 'flower'
           ? '#fde047'
-          : p.backpackId === 'santa_sack'
-          ? '#facc15'
+          : p.backpackId === 'pack2027'
+          ? '#22d3ee'
+          : p.backpackId === 'alien_pack'
+          ? '#a3e635'
           : '#0f172a';
       ctx.fillRect(-19, -29, 9, 5);
       ctx.restore();
@@ -3390,9 +3512,8 @@ export class GameRenderer {
     ctx.ellipse(0, -30, suit.id === 'symbiote' ? 4.8 : 3.2, suit.id === 'symbiote' ? 5.6 : 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Spider-Man Père Noël white fur trim & black/gold Santa belt
+    // Spider-Man Père Noël white fur trim & black/gold Santa belt (legacy owners)
     if (suit.id === 'santa') {
-      // Fluffy white fur hem along bottom of jacket & collar
       ctx.fillStyle = '#f8fafc';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.6;
@@ -3404,7 +3525,6 @@ export class GameRenderer {
       ctx.roundRect(-10.5, -41.5, 21, 5, 2.5);
       ctx.fill();
       ctx.stroke();
-      // Black leather belt + shining gold buckle
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(-10, -26.5, 20, 4.5);
       ctx.fillStyle = '#facc15';
@@ -3412,6 +3532,24 @@ export class GameRenderer {
       ctx.lineWidth = 1.2;
       ctx.fillRect(-3.6, -27.2, 7.2, 5.9);
       ctx.strokeRect(-3.6, -27.2, 7.2, 5.9);
+    }
+
+    // Spider-Man 2027 gold champagne cyber chest lines & cyan core
+    if (suit.id === 'spider2027') {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-9, -38);
+      ctx.lineTo(-4, -30);
+      ctx.lineTo(-9, -22);
+      ctx.moveTo(9, -38);
+      ctx.lineTo(4, -30);
+      ctx.lineTo(9, -22);
+      ctx.stroke();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(0, -30, 2.1, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Front arm
@@ -3446,7 +3584,9 @@ export class GameRenderer {
       suit.id === 'pharaoh' ||
       suit.id === 'omega' ||
       suit.id === 'aquaman' ||
-      suit.id === 'zeus'
+      suit.id === 'zeus' ||
+      suit.id === 'spider2027' ||
+      suit.id === 'astronaut'
         ? suit.accent
         : ink;
     ctx.lineWidth = 3;
@@ -3477,10 +3617,9 @@ export class GameRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Iconic swaying Santa hat with fluffy white trim & bouncing pom-pom
+    // Iconic swaying Santa hat with fluffy white trim & bouncing pom-pom (legacy owners)
     if (suit.id === 'santa') {
       const sway = Math.sin(time * 8 + (running ? 1.5 : 0)) * 2.5 - (p.vx * 0.008) * p.facing;
-      // Red conical hat
       ctx.fillStyle = '#dc2626';
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.4;
@@ -3491,18 +3630,71 @@ export class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // White fluffy headband trim
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
       ctx.roundRect(-12.5, -59.5, 26, 6.2, 3.2);
       ctx.fill();
       ctx.stroke();
-      // Bouncing white pom-pom
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(-16 + sway, -67, 4.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+    }
+
+    // Holographic floating "2027" crest above mask for Spider-Man 2027
+    if (suit.id === 'spider2027') {
+      const floatY = Math.sin(time * 4.2) * 1.8;
+      ctx.save();
+      ctx.translate(1, -67 + floatY);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-14, -6.5, 28, 12, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#22d3ee';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.scale(p.facing, 1);
+      ctx.fillText('2027', 0, 0);
+      ctx.restore();
+    }
+
+    // Space helmet outer dome & golden reflective visor for Spider-Man Astronaute
+    if (suit.id === 'astronaut') {
+      ctx.save();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.2)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(1, -48, 14.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Curved reflective golden-amber helmet visor
+      ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(5, -49, 6.2, 5.2, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      // Orange space collar ring
+      ctx.fillStyle = '#f97316';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-10, -37.5, 22, 4.5, 2);
+      ctx.fill();
+      ctx.stroke();
+      // Tiny orbiting stars
+      for (let i = 0; i < 3; i++) {
+        const ang = time * 2.4 + (i * Math.PI * 2) / 3;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * 24, -42 + Math.sin(ang) * 14, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     ctx.restore();
@@ -4740,6 +4932,90 @@ export class GameRenderer {
       ctx.stroke();
       ctx.fillStyle = '#facc15';
       ctx.fillRect(25, -7, 6, 4);
+    } else if (b.kind === 'alien_overlord') {
+      // World 11 Final Boss: Le Seigneur Alien in hovering UFO saucer (500 PV)
+      const aglow = ctx.createRadialGradient(0, 0, 12, 0, 0, 92);
+      aglow.addColorStop(0, 'rgba(163, 230, 53, 0.44)');
+      aglow.addColorStop(0.55, 'rgba(168, 85, 247, 0.28)');
+      aglow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = aglow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 92, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tractor beam glow underneath saucer
+      const tbeam = ctx.createLinearGradient(0, 20, 0, 72);
+      tbeam.addColorStop(0, 'rgba(163, 230, 53, 0.42)');
+      tbeam.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = tbeam;
+      ctx.beginPath();
+      ctx.moveTo(-26, 20);
+      ctx.lineTo(26, 20);
+      ctx.lineTo(48, 72);
+      ctx.lineTo(-48, 72);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glass dome cockpit
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(0, 6, 36, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Alien Overlord head inside glass dome
+      ctx.fillStyle = flash ? '#ffffff' : '#84cc16';
+      ctx.strokeStyle = '#070b12';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 17, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Antennae
+      ctx.strokeStyle = '#a3e635';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-9, -26);
+      ctx.lineTo(-17, -42);
+      ctx.moveTo(9, -26);
+      ctx.lineTo(17, -42);
+      ctx.stroke();
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.arc(-17, -42, 4, 0, Math.PI * 2);
+      ctx.arc(17, -42, 4, 0, Math.PI * 2);
+      ctx.fill();
+      // Huge dark-violet alien eyes
+      ctx.fillStyle = b.phase >= 2 ? '#ef4444' : '#0f172a';
+      ctx.beginPath();
+      ctx.ellipse(-7, -12, 6, 8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(7, -12, 6, 8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(-6, -14, 2.2, 0, Math.PI * 2);
+      ctx.arc(6, -14, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Metallic flying saucer hull
+      ctx.fillStyle = flash ? '#ffffff' : '#334155';
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 58, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Flashing saucer rim lights
+      for (let i = -2; i <= 2; i++) {
+        const blink = Math.floor(time * 8 + i + 4) % 2 === 0;
+        ctx.fillStyle = blink ? '#a3e635' : '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(i * 20, 16, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     ctx.restore();
@@ -4952,6 +5228,26 @@ export class GameRenderer {
       ctx.beginPath();
       ctx.arc(pr.x - pr.radius * 0.35, pr.y - pr.radius * 0.3, 3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (pr.kind === 'plasma_orb') {
+      const pglow = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, 24);
+      pglow.addColorStop(0, 'rgba(163, 230, 53, 0.92)');
+      pglow.addColorStop(0.6, 'rgba(192, 132, 252, 0.5)');
+      pglow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = pglow;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#a3e635';
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(pr.x - 3, pr.y - 3, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillStyle = '#ef4444';
       ctx.strokeStyle = '#fef08a';
@@ -5092,6 +5388,20 @@ export class GameRenderer {
           ctx.arc(mx, my, m.r * 1.15, 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (biome === 'alien') {
+        // Rising bioluminescent alien spores (neon lime, cyan, violet)
+        const mx = ((m.x + Math.sin(time * 1.6 + m.phase) * 0.03 + 1) % 1) * viewW;
+        const my = ((m.y - time * m.speedY * 0.45) % 1 + 1) % 1 * viewH;
+        const pulse = 0.45 + 0.55 * Math.sin(time * 5 + m.phase);
+        ctx.fillStyle =
+          m.r > 2.8
+            ? `rgba(163, 230, 53, ${pulse * 0.85})`
+            : m.r > 2.1
+            ? `rgba(34, 211, 238, ${pulse * 0.82})`
+            : `rgba(192, 132, 252, ${pulse * 0.8})`;
+        ctx.beginPath();
+        ctx.arc(mx, my, m.r * 1.25, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         const mx = ((m.x + time * m.speedX * 0.6) % 1) * viewW;
         const my = ((m.y + Math.sin(time + m.phase) * 0.03 + 1) % 1) * viewH;
